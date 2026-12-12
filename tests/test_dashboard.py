@@ -26,7 +26,11 @@ def test_wordmark_next_to_system(report, width):
     view = fetch.fetch_view(report, result, cli.messages("en"), [], width)
     first = view.splitlines()[0]
     assert "NO MACHINE LEFT BEHIND" in first
-    assert first.index("NO MACHINE LEFT BEHIND") >= max(map(len, fetch.LOGO))
+    assert first.index("NO MACHINE LEFT BEHIND") >= max(map(len, fetch.BLOCK_LOGO))
+    for index in range(0, len(fetch.BLOCK_LOGO), 7):
+        assert fetch.BLOCK_LOGO[index].rstrip() in view
+    assert "━━━━━━━━━━" in view
+    assert "Not dead. Just forgotten." in view
     assert all(len(line) <= width for line in view.splitlines())
 
 
@@ -48,3 +52,14 @@ def test_wifi_needs_a_link_not_ethernet(report, monkeypatch):
         rows = {r[0]: r[1] for r in evaluate_workloads(report, {"findings": []})}
         assert rows["home_server"] == expected
         assert rows["modern_games"] != "candidate"
+
+
+def test_actual_terminal_width(monkeypatch):
+    import os
+
+    monkeypatch.setenv("COLUMNS", "40")
+    monkeypatch.setattr(
+        os, "get_terminal_size", lambda *args: os.terminal_size((120, 40))
+    )
+    monkeypatch.setattr("sys.stdout.fileno", lambda: 1)
+    assert cli.terminal_width() == 120

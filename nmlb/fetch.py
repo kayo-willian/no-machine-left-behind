@@ -63,6 +63,39 @@ LOGO = (
 )
 
 
+# Filled letters for UTF-8 terminals; retain compact ASCII for narrower output.
+BLOCK_LOGO = (
+    "██      ██",
+    "████    ██",
+    "██ ██   ██",
+    "██  ██  ██",
+    "██   ██ ██",
+    "██    ████",
+    "██      ██",
+    "██      ██",
+    "███    ███",
+    "████  ████",
+    "██ ████ ██",
+    "██  ██  ██",
+    "██      ██",
+    "██      ██",
+    "██        ",
+    "██        ",
+    "██        ",
+    "██        ",
+    "██        ",
+    "██        ",
+    "██████████",
+    "████████  ",
+    "██      ██",
+    "██      ██",
+    "████████  ",
+    "██      ██",
+    "██      ██",
+    "████████  ",
+)
+
+
 def capture(argv, directory):
     """Limit runtime and total output; terminate the process group on failure."""
     deadline = time.monotonic() + TIMEOUT
@@ -580,10 +613,15 @@ def fetch_view(
     native=None,
     addresses=(),
     detail=False,
+    unicode_logo=True,
 ):
     width = max(2, width)
     beside = width >= 48
-    margin = 8 if beside else 0
+    filled = beside and width >= 60 and unicode_logo
+    logo = BLOCK_LOGO if filled else LOGO
+    height = 7 if filled else 4
+    logo_width = 10 if filled else 5
+    margin = logo_width + 3 if beside else 0
 
     def paint(value, code):
         return f"\033[{code}m{value}\033[0m" if color else value
@@ -591,27 +629,39 @@ def fetch_view(
     lines = []
 
     def emit(text, code=None):
-        for part in wrap(text, width - margin):
-            lines.append(" " * margin + (paint(part, code) if code else part))
+        indent = min(len(text) - len(text.lstrip()), max(0, width - margin - 2))
+        for part in wrap(text.strip(), width - margin - indent):
+            value = paint(part, code) if code else part
+            lines.append(" " * (margin + indent) + value)
 
     emit("NO MACHINE LEFT BEHIND", "1;33")
     sections = groups(machine, msg, rows, native or {}, addresses, detail)
     for i, section in enumerate(sections):
         lines.append("")
         start = len(lines)
-        emit(msg["group_" + str(i)], "1;33")
+        emit(msg["group_" + str(i)].upper(), "1;33")
         for text in section:
             emit(text)
         if beside:
-            for offset, letter in enumerate(LOGO[i * 4 : i * 4 + 4]):
-                index = start + offset
-                if index == len(lines):
-                    lines.append("")
-                lines[index] = (
-                    paint(letter, "1;31" if i == 3 else "1;33")
+            # Center the letter vertically against its own section. Pad only
+            # short groups, never truncate text to fit the artwork.
+            count = max(height, len(lines) - start)
+            while len(lines) < start + count:
+                lines.append("")
+            offset = (count - height) // 2
+            for index, letter in enumerate(logo[i * height : (i + 1) * height]):
+                row = start + offset + index
+                lines[row] = (
+                    paint(letter.ljust(logo_width), "1;33")
                     + "   "
-                    + lines[index][margin:]
+                    + lines[row][margin:]
                 ).rstrip()
+    if beside:
+        underline = "━" * logo_width if filled else "=" * logo_width
+        lines.append(paint(underline, "1;31"))
+    emit("Not dead. Just forgotten.", "2")
+    lines.append("")
+    margin = 0
     if not rows or detail:
         emit(msg["fetch_source" if rows else "fetch_unavailable"])
     for item in report["findings"]:
@@ -626,10 +676,9 @@ def fetch_view(
             emit(msg[item["message_key"]].format(**params))
     if not detail:
         lines.append("")
-        margin = 0
         emit(msg["uses"] + " · " + msg["heuristic_label"], "1;33")
         for text in grouped(machine, report, msg):
-            emit(text)
+            emit(text, "1;33" if text.endswith(":") else None)
         lines.append("")
         emit(msg["choices"], "1;33")
         for text in list(options(report, msg)) or [msg["no_choice"]]:

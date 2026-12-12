@@ -2,7 +2,7 @@
 
 [Português do Brasil](../pt-BR/fetch.md) · [Assessment](assess.md)
 
-Run `nmlb` or `nmlb fetch` for a single local overview. Neither waits for input or saves a report. At 80 columns or more, a vertical N/M/L/B mark follows the four hardware groups. Smaller terminals use the full width for text. Redirected output uses 80 columns, without color or IP addresses. Use `NO_COLOR=1` or `--no-color` to disable terminal colors.
+Run `nmlb` or `nmlb fetch` for a single local overview. Neither waits for input or saves a report. UTF-8 terminals at 60 columns or more display filled vertical N/M/L/B letters beside the four hardware groups. Compact ASCII is used from 48 to 59 columns and on non-UTF-8 streams; smaller terminals use the full width for text. The actual terminal size takes precedence over the COLUMNS environment variable. Redirected output uses 80 columns, without color or IP addresses. Use `NO_COLOR=1` or `--no-color` to disable terminal colors.
 
 - `nmlb info` shows the deeper inventory, data sources and all 14 local workload screens. `nmlb --verbose` adds technical evidence, image requirements and references.
 - `nmlb menu` opens interactive actions. Choose 7 to analyze, 1 for technical details, 2 for manual input, 3 to name and save the current inventory, 4 to open a saved or external file, 5 for recovery guidance, 6 for language or 0 to exit. Importing does not initiate a local scan. A local snapshot is collected on demand and reused until you choose 7.

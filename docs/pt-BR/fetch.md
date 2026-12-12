@@ -2,7 +2,7 @@
 
 [English](../en/fetch.md) · [Avaliação](assess.md)
 
-Execute `nmlb` ou `nmlb fetch` para ver a ficha local uma vez. O programa encerra sem esperar uma resposta nem salvar relatório. A partir de 80 colunas, a marca vertical N/M/L/B acompanha os quatro grupos de hardware. Terminais menores aproveitam toda a largura para o texto. A saída redirecionada usa 80 colunas, sem cores nem IP. Para desativar as cores no terminal, use `NO_COLOR=1` ou `--no-color`.
+Execute `nmlb` ou `nmlb fetch` para ver a ficha local uma vez. O programa encerra sem esperar uma resposta nem salvar relatório. Terminais UTF-8 a partir de 60 colunas exibem letras verticais N/M/L/B preenchidas, ao lado dos quatro grupos de hardware. De 48 a 59 colunas ou sem UTF-8, usa-se ASCII compacto; terminais menores aproveitam toda a largura para o texto. O tamanho real do terminal tem prioridade sobre a variável COLUMNS. A saída redirecionada usa 80 colunas, sem cores nem IP. Para desativar as cores no terminal, use `NO_COLOR=1` ou `--no-color`.
 
 - `nmlb info` mostra o inventário detalhado, as fontes e os 14 perfis locais de uso. `nmlb --verbose` acrescenta evidências técnicas, requisitos das imagens e referências.
 - `nmlb menu` abre as ações interativas. Escolha 7 para analisar, 1 para detalhes técnicos, 2 para entrada manual, 3 para nomear e salvar o inventário atual, 4 para abrir relatório salvo ou externo, 5 para orientações de recuperação, 6 para idioma ou 0 para sair. Importar não inicia uma coleta local. O inventário local é obtido sob demanda e reutilizado até escolher 7.

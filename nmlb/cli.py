@@ -425,9 +425,18 @@ def fetch_snapshot(root, context):
     return machine, display_report(machine, result, rules), rules, extra
 
 
+def terminal_width():
+    """Prefer the actual TTY size over stale COLUMNS environment values."""
+    try:
+        columns = os.get_terminal_size(sys.stdout.fileno()).columns
+    except (OSError, ValueError, AttributeError):
+        columns = 0
+    return min(160, columns or shutil.get_terminal_size().columns or 80)
+
+
 def print_fetch(machine, result, extra, msg, options, root):
     terminal = sys.stdout.isatty()
-    width = min(160, shutil.get_terminal_size().columns) if terminal else 80
+    width = terminal_width() if terminal else 80
     colors = palette(sys.stdout, options.no_color)
     addresses = (
         private_addresses(root)
@@ -435,6 +444,11 @@ def print_fetch(machine, result, extra, msg, options, root):
         and not any(os.getenv(k) for k in ("SSH_CLIENT", "SSH_CONNECTION", "SSH_TTY"))
         else ()
     )
+    try:
+        "██━".encode(sys.stdout.encoding or "ascii")
+        unicode_logo = terminal
+    except (UnicodeError, LookupError):
+        unicode_logo = False
     sys.stdout.write(
         fetch_view(
             machine,
@@ -446,6 +460,7 @@ def print_fetch(machine, result, extra, msg, options, root):
             native=observations(root),
             addresses=addresses,
             detail=options.command == "info" or options.verbose,
+            unicode_logo=unicode_logo,
         )
     )
     sys.stdout.flush()
