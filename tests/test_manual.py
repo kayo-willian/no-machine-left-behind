@@ -301,7 +301,7 @@ def test_external_import(home, report, monkeypatch, capsys):
     answers(monkeypatch, ["4", "i", str(path), "", "0"])
     monkeypatch.setattr(sys.stdin, "isatty", lambda: True)
     monkeypatch.setattr(sys.stdout, "isatty", lambda: True)
-    assert cli.main([], context=LINUX) == 0
+    assert cli.main(["menu"], context=LINUX) == 0
     out, err = capsys.readouterr()
     assert "Synthetic CPU" in out
     assert err.strip() == cli.messages("en")["details_prompt"]

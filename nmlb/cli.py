@@ -15,6 +15,7 @@ from .assessment import (
 )
 from .fetch import collect_extra, fetch_view
 from .io import publish, read_report
+from .live import observations, private_addresses
 from .manual import Cancelled, Form, ask_label, label, questionnaire
 from .model import dumps, walk_facts
 from .report_text import render, validate_text
@@ -53,8 +54,10 @@ def parse(argv):
             sub.add_argument("--format", choices=("text", "json"), default="text")
         if name == "assess":
             sub.add_argument("report", nargs="?")
-    fetch = commands.add_parser("fetch")
-    fetch.add_argument("--no-color", action="store_true", default=argparse.SUPPRESS)
+    for name in ("fetch", "info", "menu"):
+        sub = commands.add_parser(name)
+        for flag in ("--verbose", "--no-color"):
+            sub.add_argument(flag, action="store_true", default=argparse.SUPPRESS)
     return parser.parse_args(argv)
 
 
@@ -75,7 +78,7 @@ def main(argv=None, *, root=Path("/"), context=None):
     # Select translated usage errors even when argument parsing fails.
     language = None
     for index, token in enumerate(argv):
-        if token in ("scan", "assess", "check", "manual", "fetch"):
+        if token in ("scan", "assess", "check", "manual", "fetch", "info", "menu"):
             break
         if token == "--lang" and index + 1 < len(argv):
             language = argv[index + 1]
@@ -92,14 +95,12 @@ def main(argv=None, *, root=Path("/"), context=None):
             if args.version:
                 print("nmlb", VERSION)
                 return 0
-            if args.help or (
-                not args.command and not (sys.stdin.isatty() and sys.stdout.isatty())
-            ):
+            if args.help:
                 print(
                     msg[
-                        "manual_help"
-                        if args.command == "manual"
-                        else args.command or "help"
+                        {"manual": "manual_help", "menu": "menu_help"}.get(
+                            args.command, args.command or "help"
+                        )
                     ]
                 )
                 return 0
@@ -118,7 +119,7 @@ def main(argv=None, *, root=Path("/"), context=None):
         )
         if system != "linux" or android:
             raise NotImplementedError
-        if not args.command:
+        if args.command == "menu":
             return dashboard(args, msg, warn, root, context)
         return execute(args, msg, warn, root, context)
     except Cancelled:
@@ -142,25 +143,26 @@ def main(argv=None, *, root=Path("/"), context=None):
 
 
 def dashboard(options, msg, warn, root, context):
-    """Collect once, show the overview, then allow actions on that snapshot."""
-    machine, result, rules, extra = fetch_snapshot(root, context)
+    """Import, manual entry and help must never trigger a local scan."""
+    snapshot = None
 
-    def show():
-        print_fetch(machine, result, extra, msg, options.no_color)
-        if options.verbose:
-            print(
-                render(result, msg, rules["references"], hardware(machine, msg)).decode()
-            )
+    def local():
+        nonlocal snapshot
+        if snapshot is None:
+            snapshot = fetch_snapshot(root, context)
+        return snapshot
 
-    show()
     while True:
         print(msg["menu"])
         answer = input(msg["choose"] + " ").strip().lower()
         if answer in ("0", "q", "/q", ""):
             return 0
         if answer == "1":
+            machine, result, rules, _ = local()
             print(
-                render(result, msg, rules["references"], hardware(machine, msg)).decode()
+                render(
+                    result, msg, rules["references"], hardware(machine, msg)
+                ).decode()
             )
         elif answer == "2":
             args = parse(["manual"])
@@ -173,12 +175,13 @@ def dashboard(options, msg, warn, root, context):
         elif answer == "3":
             try:
                 name = ask_label(msg)
-                snapshot = dict(machine)
+                machine, *_ = local()
+                saved = dict(machine)
                 if name:
-                    snapshot["label"] = name
+                    saved["label"] = name
                 args = parse(["scan"])
                 args.verbose = options.verbose
-                save_machine(args, msg, warn, snapshot, dumps(snapshot))
+                save_machine(args, msg, warn, saved, dumps(saved))
             except Cancelled:
                 warn("cancelled")
         elif answer == "4":
@@ -194,12 +197,15 @@ def dashboard(options, msg, warn, root, context):
             choice = input("1 English   2 Português (Brasil) > ").strip()
             if choice in ("1", "2"):
                 msg.update(messages("en" if choice == "1" else "pt-BR"))
-                show()
+                if snapshot:
+                    print_fetch(
+                        snapshot[0], snapshot[1], snapshot[3], msg, options, root
+                    )
             elif choice and choice.casefold() != "/q":
                 warn("bad_answer")
         elif answer == "7":
-            machine, result, rules, extra = fetch_snapshot(root, context)
-            show()
+            snapshot = fetch_snapshot(root, context)
+            print_fetch(snapshot[0], snapshot[1], snapshot[3], msg, options, root)
         else:
             warn("retry")
         print()
@@ -230,7 +236,7 @@ def assess_manual(args, msg, warn, data):
 
 
 def execute(args, msg, warn, root, context):
-    if args.command == "fetch":
+    if args.command in (None, "fetch", "info"):
         return run_fetch(args, msg, warn, root, context)
     if args.command == "assess":
         return run_assessment(args, msg, warn)
@@ -416,17 +422,35 @@ def fetch_snapshot(root, context):
     return machine, result, rules, extra
 
 
-def print_fetch(machine, result, extra, msg, no_color):
+def print_fetch(machine, result, extra, msg, options, root):
     terminal = sys.stdout.isatty()
     width = min(160, shutil.get_terminal_size().columns) if terminal else 80
-    colors = palette(sys.stdout, no_color)
-    sys.stdout.write(fetch_view(machine, result, msg, extra, width, bool(colors)))
+    colors = palette(sys.stdout, options.no_color)
+    addresses = (
+        private_addresses(root)
+        if terminal
+        and not any(os.getenv(k) for k in ("SSH_CLIENT", "SSH_CONNECTION", "SSH_TTY"))
+        else ()
+    )
+    sys.stdout.write(
+        fetch_view(
+            machine,
+            result,
+            msg,
+            extra,
+            width,
+            bool(colors),
+            native=observations(root),
+            addresses=addresses,
+            detail=options.command == "info" or options.verbose,
+        )
+    )
     sys.stdout.flush()
 
 
 def run_fetch(args, msg, warn, root, context):
     machine, result, rules, extra = fetch_snapshot(root, context)
-    print_fetch(machine, result, extra, msg, args.no_color)
+    print_fetch(machine, result, extra, msg, args, root)
     if args.verbose:
         print(render(result, msg, rules["references"], hardware(machine, msg)).decode())
     if not has_hardware(machine):

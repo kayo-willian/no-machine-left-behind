@@ -147,13 +147,117 @@ def test_system_overview_fields():
     assert "PRIVATE" not in str(rows)
 
 
-def test_dashboard_overview_before_menu(tree, context, monkeypatch, capsys):
+def test_overview_exits_without_menu(tree, context, monkeypatch, capsys):
     import sys
 
     monkeypatch.setattr(sys.stdin, "isatty", lambda: True)
     monkeypatch.setattr(sys.stdout, "isatty", lambda: True)
-    monkeypatch.setattr("builtins.input", lambda prompt: "0")
+    monkeypatch.setattr(
+        "builtins.input", lambda prompt: pytest.fail("unexpected input")
+    )
     assert cli.main(["--lang", "en", "--no-color"], root=tree, context=context) == 0
     out = capsys.readouterr().out
     assert out.index("NO MACHINE LEFT BEHIND") < out.index("Office / study")
-    assert out.index("Office / study") < out.index("1  Technical details")
+    assert "1  Technical details" not in out
+
+
+@pytest.mark.parametrize("width", [24, 40, 60, 79, 80, 100, 132])
+@pytest.mark.parametrize("lang", ["en", "pt-BR"])
+def test_layout(report, width, lang):
+    from datetime import datetime, timezone
+
+    from nmlb.assessment import assess, load_rules
+    from nmlb.model import dumps
+
+    assessment = assess(
+        dumps(report), datetime(2026, 12, 12, tzinfo=timezone.utc), load_rules()
+    )
+    msg = messages(lang)
+    rows = [("fetch_gpu", "GPU"), ("fetch_memory", (0, 2048))]
+    for detail in (False, True):
+        view = fetch.fetch_view(report, assessment, msg, rows, width, detail=detail)
+        assert all(len(line) <= width for line in view.splitlines())
+        assert (LOGO[0] in view) == (width >= 80)
+        assert " ".join(view.split()).count("Synthetic CPU") == 1
+        assert "GPU: GPU" in view
+        if detail:
+            for key in ("fetch_dimm", "power_supply", "fetch_board", "computer"):
+                assert f"{msg[key]}: {msg['unknown_fact']}" in " ".join(view.split())
+
+
+def test_local_addresses_only(tree, context, monkeypatch, capsys):
+    import os
+    import sys
+
+    from nmlb.live import private_addresses
+
+    net = tree / f"proc/{os.getpid()}/net"
+    net.mkdir(parents=True)
+    (net / "fib_trie").write_text(
+        "".join(
+            f"|-- {ip}\n   /32 host LOCAL\n"
+            for ip in (
+                "127.0.0.1",
+                "8.8.8.8",
+                "100.64.0.1",
+                "192.168.1.42",
+                "172.32.0.1",
+                "169.254.1.1",
+                "10.1.1.2",
+                "172.16.1.1",
+            )
+        )
+        + "|-- 10.1.1.3\n /32 link BROADCAST"
+    )
+    (net / "if_inet6").write_text(
+        "fd000000000000000000000000000001 01 40 00 80 eth0\nfe800000000000000000000000000001 02 40 00 80 eth1"
+    )
+    addresses = private_addresses(tree)
+    assert addresses == ("192.168.1.42", "10.1.1.2", "172.16.1.1", "fd00::1")
+    for k in ("SSH_CLIENT", "SSH_CONNECTION", "SSH_TTY"):
+        monkeypatch.delenv(k, raising=False)
+    for tty, cmd, show in [
+        (False, [], False),
+        (False, ["info"], False),
+        (True, [], True),
+        (True, ["info"], True),
+        (True, ["scan", "-o", "-"], False),
+        (True, ["check", "--format", "json"], False),
+    ]:
+        monkeypatch.setattr(sys.stdout, "isatty", lambda: tty)
+        assert cli.main(cmd, root=tree, context=context) == 0
+        out, err = capsys.readouterr()
+        assert all((ip in out) == show and ip not in err for ip in addresses)
+    monkeypatch.setenv("SSH_TTY", "remote")
+    assert cli.main([], root=tree, context=context) == 0
+    assert addresses[0] not in capsys.readouterr().out
+
+
+def test_live_hardware_allowlist(tree):
+    from nmlb.live import observations
+
+    for path, value in (
+        ("class/dmi/id/board_name", "Model"),
+        ("class/dmi/id/board_serial", "PRIVATE"),
+        ("bus/usb/devices/1-2/idVendor", "0123"),
+        ("bus/usb/devices/1-2/idProduct", "abcd"),
+        ("bus/usb/devices/1-2/serial", "PRIVATE"),
+        ("devices/system/cpu/cpu0/cpufreq/cpuinfo_max_freq", "3400000"),
+    ):
+        leaf = tree / "sys" / path
+        leaf.parent.mkdir(parents=True, exist_ok=True)
+        leaf.write_text(value)
+    assert observations(tree) == {
+        "fetch_board": "Model",
+        "usb_ids": "0123:abcd",
+        "cpu0_freq": "3400 MHz",
+    }
+
+
+def test_unsolicited_addresses_are_not_names():
+    assert (
+        parse_extra(
+            b'[{"type":"GPU","result":[{"name":"fd00::23"},{"name":"10.1.1.2"}]}]'
+        )
+        == []
+    )

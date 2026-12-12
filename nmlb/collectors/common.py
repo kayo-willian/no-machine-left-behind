@@ -15,7 +15,7 @@ def description(text):
     ):
         raise ValueError
     if re.search(
-        r"/|(?:[0-9a-f]{2}[:-]){5}|[0-9a-f]{8}-[0-9a-f]{4}-|\b(?:\d{1,3}\.){3}\d{1,3}\b|\b(?:serial|wwn|uuid|ssid|mac)\b",
+        r"/|::|(?:[0-9a-f]{1,4}:){7}|(?:[0-9a-f]{2}[:-]){5}|[0-9a-f]{8}-[0-9a-f]{4}-|\b(?:\d{1,3}\.){3}\d{1,3}\b|\b(?:serial|wwn|uuid|ssid|mac)\b",
         value,
         re.I,
     ):

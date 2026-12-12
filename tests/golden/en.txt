@@ -5,7 +5,8 @@ Usage: nmlb [--lang en|pt-BR] [--no-color] [--verbose] COMMAND
   manual   Enter computer details on GNU/Linux.
   scan     Save a hardware report in JSON.
   assess   Read a saved report and suggest possible uses.
-  fetch    Experimental hardware overview with ASCII art.
+  fetch    Show the local overview and exit (default).
+  info     Inspect hardware and reuse criteria.
+  menu     Open interactive actions.
 
-Run nmlb for the hardware overview followed by interactive options, or nmlb COMMAND --help.
-Use --version to show the version.
+Use nmlb COMMAND --help for options or --version for the version.

@@ -53,11 +53,14 @@ def test_keyboard(terminal, private, tree, context, monkeypatch):
     )
     (private / "saved.json").write_bytes(dumps(cli.scan(context, tree)))
     monkeypatch.setattr("builtins.input", lambda prompt: next(answers))
-    assert cli.main(["--lang", "pt-BR", "--no-color"], root=tree, context=context) == 0
+    assert (
+        cli.main(["--lang", "pt-BR", "--no-color", "menu"], root=tree, context=context)
+        == 0
+    )
     out, err = terminal.readouterr()
     msg = cli.messages("pt-BR")
     assert msg["retry"] in err and err.count(msg["invalid"]) == 2
-    assert out.count(msg["uses"]) == 4 and "\033" not in out + err
+    assert out.count(msg["uses"]) == 3 and "\033" not in out + err
     assert "Lab" in out and cli.messages("en")["menu"] in out
     assert len(list((private / "NMLB/reports").glob("nmlb-report-*.json"))) == 1
 
@@ -65,7 +68,7 @@ def test_keyboard(terminal, private, tree, context, monkeypatch):
 def test_menu_slash_q_exits(terminal, monkeypatch):
     choices = iter(["/q"])
     monkeypatch.setattr("builtins.input", lambda prompt: next(choices))
-    assert cli.main([]) == 0
+    assert cli.main(["menu"]) == 0
     out, err = terminal.readouterr()
     assert cli.messages("en")["menu"] in out
 
@@ -73,7 +76,7 @@ def test_menu_slash_q_exits(terminal, monkeypatch):
 def test_menu_language_slash_q_goes_back(terminal, monkeypatch):
     choices = iter(["6", "/q", "0"])
     monkeypatch.setattr("builtins.input", lambda prompt: next(choices))
-    assert cli.main([]) == 0
+    assert cli.main(["menu"]) == 0
     out, err = terminal.readouterr()
     assert cli.messages("en")["bad_answer"] not in err
     assert out.count(cli.messages("en")["menu"]) == 2
@@ -111,7 +114,7 @@ def test_exit(terminal, monkeypatch, exception, status):
         raise exception
 
     monkeypatch.setattr("builtins.input", stop)
-    assert cli.main([]) == status
+    assert cli.main(["menu"]) == status
     out, err = terminal.readouterr()
     assert cli.messages("en")["menu"] in out
     assert "Traceback" not in err
@@ -121,7 +124,7 @@ def test_exit(terminal, monkeypatch, exception, status):
 def test_redirect(terminal, monkeypatch, stream):
     monkeypatch.setattr(getattr(sys, stream), "isatty", lambda: False)
     assert cli.main([]) == 0
-    assert terminal.readouterr().out.strip() == cli.messages("en")["help"]
+    assert "NO MACHINE LEFT BEHIND" in terminal.readouterr().out
 
 
 def test_colors(terminal, monkeypatch, tree, context):

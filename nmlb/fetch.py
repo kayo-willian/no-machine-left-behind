@@ -1,6 +1,7 @@
 """Experimental, display-only integration with the upstream C Fastfetch engine."""
 
 import json
+import math
 import os
 import selectors
 import signal
@@ -8,11 +9,13 @@ import subprocess
 import tempfile
 import textwrap
 import time
+import unicodedata
 from pathlib import Path
 
 from .collectors.common import description
-from .summary import hardware, size, summary
-from .workloads import workload_lines
+from .model import _check_depth, _unique
+from .summary import attention, hardware, size
+from .workloads import grouped, workload_lines
 
 LIMIT = 1024 * 1024
 TIMEOUT = 8
@@ -36,13 +39,23 @@ MODULES = (
     "PhysicalMemory",
 )
 
-# Compact NMLB wordmark. ASCII only, designed for 80-column terminals.
 LOGO = (
-    " _  _ __  __ _    ___ ",
-    "| \\| |  \\/  | |  | _ )",
-    "| .` | |\\/| | |__| _ \\",
-    "|_|\\_|_|  |_|____|___/",
-    "======================",
+    "N   N",
+    "NN  N",
+    "N N N",
+    "N  NN",
+    "M   M",
+    "MM MM",
+    "M M M",
+    "M   M",
+    "L    ",
+    "L    ",
+    "L    ",
+    "LLLLL",
+    "BBBB ",
+    "B   B",
+    "BBBB ",
+    "B___B",
 )
 
 
@@ -54,7 +67,7 @@ def capture(argv, directory):
     env = {
         "PATH": "/usr/bin:/bin",
         "LC_ALL": "C",
-        "HOME": os.environ.get("HOME", str(directory)),
+        "HOME": str(directory),
         "XDG_CONFIG_HOME": str(directory),
         "XDG_CACHE_HOME": str(directory),
         "XDG_DATA_HOME": str(directory),
@@ -151,7 +164,9 @@ def parse_extra(data):
     """Extract only named display fields; never retain raw Fastfetch JSON."""
     if len(data) > LIMIT:
         raise ValueError
-    doc = json.loads(data)
+    _check_depth(data)
+    doc = json.loads(data, object_pairs_hook=_unique)
+
     if not isinstance(doc, list):
         raise ValueError
     modules = {}
@@ -214,7 +229,11 @@ def parse_extra(data):
         height = positive(pixels.get("height"))
         if width and height:
             hz = pixels.get("refreshRate")
-            rate = f" @ {hz:g} Hz" if type(hz) in (int, float) and 0 < hz < 1000 else ""
+            rate = (
+                f" @ {hz:g} Hz"
+                if type(hz) in (int, float) and 0 < hz < 1000 and math.isfinite(hz)
+                else ""
+            )
             name = safe(item.get("name"))
             rows.append(("fetch_display", f"{name} {width}x{height}{rate}".strip()))
     kernel = mapping(modules.get("kernel"))
@@ -256,7 +275,7 @@ def parse_extra(data):
         parts = [mapping(part) for part in sequence(swap)]
         totals = [nonnegative(part.get("total")) for part in parts]
         used = [nonnegative(part.get("used")) for part in parts]
-        if all(v is not None for v in totals + used):
+        if parts and all(v is not None for v in totals + used):
             swap = {"total": sum(totals), "used": sum(used)}
     swap = mapping(swap)
     for key, value in (("fetch_memory", memory), ("fetch_swap", swap)):
@@ -321,67 +340,240 @@ def extra_lines(rows, msg):
     return lines
 
 
-def fetch_view(machine, report, msg, rows, width=100, color=False):
-    """Separate the system overview from the existing assessment."""
-    logo_width = max(map(len, LOGO))
-    beside = width >= 68
-    content_width = width - logo_width - 3 if beside else width
-    rows = rows or []
-    keys = {key for key, _ in rows}
-    skip = set()
-    for extra, native in (
-        ("fetch_os", "os_label"),
-        ("fetch_gpu", "display_label"),
-        ("fetch_memory", "usable"),
-    ):
-        if extra in keys:
-            skip.add(msg[native])
-    overview = []
-    configured_shell = safe(Path(os.environ.get("SHELL", "")).name) if rows else ""
+def wrap(text, width):
+    """Bound terminal cells, including wide glyphs and combining marks."""
+
+    def cells(c):
+        return (
+            0
+            if unicodedata.combining(c)
+            else 2
+            if unicodedata.east_asian_width(c) in "WF"
+            else 1
+        )
+
+    for line in textwrap.wrap(text, width=width, break_on_hyphens=False):
+        start = used = 0
+        for i, c in enumerate(line):
+            n = cells(c)
+            if used + n > width:
+                yield line[start:i]
+                start, used = i, 0
+            used += n
+        if line[start:]:
+            yield line[start:]
+
+
+def groups(machine, msg, rows, native, addresses, detail):
+    extra = {}
+    for key, value in rows or []:
+        if key == "fetch_dimm":
+            value = " ".join(filter(None, (size(value[0], msg), value[1])))
+        elif isinstance(value, tuple):
+            value = " / ".join(size(v, msg) for v in value)
+        extra.setdefault(key, []).append(value)
+    local = {}
     for line in hardware(machine, msg):
-        label, sep, value = line.partition(" · ")
-        if sep and label not in skip:
-            overview.append(f"{label}: {value}")
-    for line in extra_lines(rows, msg)[1:]:
-        overview.append(line.replace(" · ", ": ", 1))
-    if configured_shell:
-        overview.append(f"{msg['fetch_shell']}: {configured_shell}")
+        key, sep, value = line.partition(" · ")
+        if sep:
+            local.setdefault(key, []).append(value)
+    unknown = msg["unknown_fact"]
+    sections = [[], [], [], []]
 
-    def colored(text, code):
-        return f"\033[{code}m{text}\033[0m" if color else text
+    def put(section, key, *values, required=False, source=""):
+        text = " · ".join(dict.fromkeys(v for v in values if v))
+        if text or required:
+            suffix = f" [{source}]" if detail and source and text else ""
+            sections[section].append(f"{msg[key]}: {text or unknown}{suffix}")
 
-    def style_line(line):
-        label, sep, value = line.partition(": ")
-        return colored(label, "1;33") + sep + value if sep else line
+    def field(section, key, fallback=None, required=False):
+        values = extra.get(key, [])
+        source = "Fastfetch"
+        if key in native:
+            values = [native[key]]
+            source = "Linux"
+        if not values and fallback:
+            values = local.get(msg[fallback], [])
+            source = "Linux"
+        put(section, key, *values, required=required, source=source)
 
-    lines = [
-        colored("NO MACHINE LEFT BEHIND", "1;33"),
-        "-" * 23,
-    ]
-    for row in overview:
-        for part in textwrap.wrap(row, width=max(24, content_width)):
-            lines.append(style_line(part))
-    art = []
-    for index, row in enumerate(LOGO):
-        row = row.ljust(logo_width)
-        art.append(colored(row, "1;31" if index == len(LOGO) - 1 else "1;33"))
-    if beside:
-        output = []
-        for index in range(max(len(art), len(lines))):
-            left = art[index] if index < len(art) else " " * logo_width
-            right = lines[index] if index < len(lines) else ""
-            output.append((left + "   " + right).rstrip())
-        top = "\n".join(output)
+    put(0, "computer", *local.get(msg["computer"], []), required=True, source="Linux")
+    field(0, "fetch_os", "os_label", True)
+    field(0, "fetch_board", required=True)
+    if detail:
+        if "fetch_kernel" not in extra:
+            put(
+                0,
+                "fetch_kernel",
+                *(
+                    safe(machine["os"][k]["value"])
+                    for k in ("kernel_release", "kernel_arch")
+                ),
+                source="Linux",
+            )
+        for key in (
+            "fetch_kernel",
+            "fetch_uptime",
+            "fetch_packages",
+            "fetch_desktop",
+            "fetch_wm",
+            "fetch_terminal",
+        ):
+            field(0, key)
+    field(1, "processor", "processor", True)
+    field(1, "fetch_gpu", "display_label", True)
+    field(1, "fetch_memory" if "fetch_memory" in extra else "usable", "usable", True)
+    if detail:
+        for key in ("cpu0_freq", "fetch_cpu_frequency", "fetch_dimm", "fetch_swap"):
+            field(1, key, required=key == "fetch_dimm")
+        put(1, "power_supply", required=True)
+    field(2, "disks", "disks", True)
+    firmware = machine["firmware"]
+    mode = firmware["boot_mode"]["value"]
+    bits = firmware["uefi_bitness"]["value"]
+    put(
+        2,
+        "boot_mode",
+        mode.upper() if mode else "",
+        f"{bits} bit" if bits else "",
+        required=True,
+        source="Linux",
+    )
+    if "root_available" in native:
+        put(
+            2,
+            "root_available",
+            " / ".join(size(v, msg) for v in native["root_available"]),
+            source="Linux",
+        )
     else:
-        top = "\n".join(art) + "\n\n" + "\n".join(lines)
-    note = msg["fetch_source"] if rows else msg["fetch_unavailable"]
-    assessment = summary(
-        machine,
-        report,
-        msg,
-        {},
-        width,
-        include_hardware=False,
-        usage_lines=workload_lines(machine, report, msg),
-    ).decode()
-    return top + "\n\n" + note + "\n\n" + assessment
+        field(2, "fetch_root")
+    if detail:
+        field(2, "fetch_bios")
+        field(2, "fetch_filesystem")
+        for disk in machine["storage"]["devices"]:
+            put(
+                2,
+                "disk_model",
+                safe(disk["model"]["value"]),
+                required=True,
+                source="Linux",
+            )
+    field(3, "network_label", "network_label", True)
+    put(3, "private_ip", *addresses, source="Linux")
+    field(3, "fetch_display")
+    field(3, "usb_ids", required=detail)
+    battery = machine["battery"]["present"]["value"]
+    if battery is not None:
+        put(3, "battery_label", msg["yes" if battery else "no"], source="Linux")
+    if detail:
+        for group, key, index in (
+            ("network", "network_id", 3),
+            ("graphics", "gpu_id", 1),
+        ):
+            for item in machine[group]["adapters"]:
+                vendor, device = (item[k]["value"] for k in ("vendor_id", "device_id"))
+                pair = f"{vendor}:{device}" if vendor and device else ""
+                put(index, key, pair, safe(item["driver"]["value"]), source="Linux")
+    return sections
+
+
+def options(report, msg):
+    selected = {}
+    for item in report["distributions"]:
+        if not item["active"] or item["verdict"] not in ("candidate", "limited"):
+            continue
+        name = item["name"] + " " + item["image"]
+        selected.setdefault((name, item["verdict"]), []).append(item["mode"])
+    for (name, status), modes in selected.items():
+        if name == "Debian 12 i386" and any(
+            n == "Debian 13 amd64" and v == "candidate" and set(modes) <= set(other)
+            for (n, v), other in selected.items()
+        ):
+            continue
+        yield " · ".join(
+            (
+                name,
+                msg["both_modes" if len(modes) == 2 else modes[0]],
+                msg["workload_status_" + status],
+            )
+        )
+
+
+def fetch_view(
+    machine,
+    report,
+    msg,
+    rows,
+    width=100,
+    color=False,
+    *,
+    native=None,
+    addresses=(),
+    detail=False,
+):
+    width = max(2, width)
+    beside = width >= 80
+    margin = 8 if beside else 0
+
+    def paint(value, code):
+        return f"\033[{code}m{value}\033[0m" if color else value
+
+    lines = []
+
+    def emit(text, code=None):
+        for part in wrap(text, width - margin):
+            lines.append(" " * margin + (paint(part, code) if code else part))
+
+    emit("NO MACHINE LEFT BEHIND", "1;33")
+    sections = groups(machine, msg, rows, native or {}, addresses, detail)
+    for i, section in enumerate(sections):
+        lines.append("")
+        start = len(lines)
+        emit(msg["group_" + str(i)], "1;33")
+        for text in section:
+            emit(text)
+        if beside:
+            for offset, letter in enumerate(LOGO[i * 4 : i * 4 + 4]):
+                index = start + offset
+                if index == len(lines):
+                    lines.append("")
+                lines[index] = (
+                    paint(letter, "1;31" if i == 3 else "1;33")
+                    + "   "
+                    + lines[index][margin:]
+                ).rstrip()
+    if not rows or detail:
+        emit(msg["fetch_source" if rows else "fetch_unavailable"])
+    for item in report["findings"]:
+        if (
+            item["message_key"] in ("wear", "normal", "uninterpreted")
+            and item["evidence"][0]["fact"]["value"] is not None
+        ):
+            params = dict(item["params"])
+            params["indicator"] = {"life_a": "A", "life_b": "B", "pre_eol": "pre-EOL"}[
+                params["indicator"]
+            ]
+            emit(msg[item["message_key"]].format(**params))
+    if not detail:
+        lines.append("")
+        emit(msg["uses"] + " · " + msg["heuristic_label"], "1;33")
+        for text in grouped(machine, report, msg):
+            emit(text)
+        emit(msg["choices"], "1;33")
+        for text in list(options(report, msg)) or [msg["no_choice"]]:
+            emit(text)
+        emit(msg["attention"], "1;31")
+        checks = list(dict.fromkeys(attention(report, msg)))
+        for label, text in checks:
+            if label:
+                emit(label + " · " + text, "1;31")
+        for text in [t for label, t in checks if not label][:2]:
+            emit(text)
+        emit(msg["overview_hint"])
+    else:
+        lines.append("")
+        emit(msg["uses"], "1;33")
+        for text in workload_lines(machine, report, msg):
+            emit(text)
+    return "\n".join(lines) + "\n"

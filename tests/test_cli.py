@@ -27,7 +27,11 @@ def test_clone(lang, args):
         check=True,
     )
     assert not run.stderr
-    assert run.stdout == Path(f"tests/golden/{lang}.txt").read_text()
+    if args:
+        assert run.stdout == Path(f"tests/golden/{lang}.txt").read_text()
+    else:
+        assert cli.messages(lang)["uses"] in run.stdout
+        assert cli.messages(lang)["menu"] not in run.stdout
 
 
 def test_catalogs():
@@ -43,10 +47,10 @@ def test_catalogs():
 def test_language(monkeypatch, capsys):
     monkeypatch.setenv("LC_ALL", "pt_BR.UTF-8")
     monkeypatch.delenv("NMLB_LANG", raising=False)
-    assert cli.main([]) == 0
+    assert cli.main(["--help"]) == 0
     assert "Uso:" in capsys.readouterr().out
     monkeypatch.setenv("NMLB_LANG", "en")
-    assert cli.main([]) == 0
+    assert cli.main(["--help"]) == 0
     assert "Usage:" in capsys.readouterr().out
     assert cli.main(["--lang", "pt-BR", "scan", "--help"]) == 0
     assert "Uso:" in capsys.readouterr().out
