@@ -1,0 +1,2171 @@
+{
+  "version": 1,
+  "areas": [
+    {
+      "id": "servers",
+      "title": {
+        "en": "Servers & self-hosting",
+        "pt-BR": "Servidores e auto-hospedagem"
+      },
+      "groups": [
+        {
+          "id": "web",
+          "title": {
+            "en": "Web servers & reverse proxies",
+            "pt-BR": "Servidores web e proxies"
+          },
+          "apps": [
+            {
+              "id": "nginx",
+              "name": "Nginx",
+              "checks": [
+                "net"
+              ],
+              "scope": {
+                "en": "Concurrent clients, TLS and request rate",
+                "pt-BR": "Clientes simultâneos, TLS e taxa de requisições"
+              },
+              "penguin": "services/nginx.sh"
+            },
+            {
+              "id": "apache",
+              "name": "Apache HTTP Server",
+              "checks": [
+                "net"
+              ],
+              "scope": {
+                "en": "Worker model, dynamic content and concurrent clients",
+                "pt-BR": "Modelo de workers, conteúdo dinâmico e clientes simultâneos"
+              },
+              "penguin": "services/apache.sh"
+            },
+            {
+              "id": "caddy",
+              "name": "Caddy",
+              "checks": [
+                "net",
+                "64"
+              ],
+              "scope": {
+                "en": "TLS certificates, upstream services and traffic",
+                "pt-BR": "Certificados TLS, serviços upstream e tráfego"
+              }
+            },
+            {
+              "id": "haproxy",
+              "name": "HAProxy",
+              "checks": [
+                "net"
+              ],
+              "scope": {
+                "en": "Concurrent connections, TLS and backend latency",
+                "pt-BR": "Conexões simultâneas, TLS e latência dos backends"
+              }
+            },
+            {
+              "id": "traefik",
+              "name": "Traefik",
+              "checks": [
+                "net",
+                "64"
+              ],
+              "scope": {
+                "en": "Routes, provider API and TLS termination",
+                "pt-BR": "Rotas, API do provedor e terminação TLS"
+              }
+            }
+          ]
+        },
+        {
+          "id": "files",
+          "title": {
+            "en": "Files & storage",
+            "pt-BR": "Arquivos e armazenamento"
+          },
+          "apps": [
+            {
+              "id": "samba",
+              "name": "Samba",
+              "checks": [
+                "net",
+                "storage"
+              ],
+              "scope": {
+                "en": "Clients, share size, disk health and SMB throughput",
+                "pt-BR": "Clientes, tamanho do compartilhamento, saúde do disco e vazão SMB"
+              },
+              "penguin": "services/samba.sh"
+            },
+            {
+              "id": "nfs",
+              "name": "NFS server",
+              "checks": [
+                "net",
+                "storage"
+              ],
+              "scope": {
+                "en": "Exports, client count, file sizes and disk latency",
+                "pt-BR": "Exportações, clientes, tamanho de arquivos e latência do disco"
+              },
+              "penguin": "services/nfs.sh"
+            },
+            {
+              "id": "omv",
+              "name": "OpenMediaVault",
+              "checks": [
+                "64",
+                "storage",
+                "net"
+              ],
+              "scope": {
+                "en": "Dedicated installation, separate data disks and backup plan",
+                "pt-BR": "Instalação dedicada, discos de dados separados e plano de backup"
+              }
+            },
+            {
+              "id": "nextcloud",
+              "name": "Nextcloud",
+              "checks": [
+                "64",
+                "storage",
+                "net"
+              ],
+              "scope": {
+                "en": "Users, files, PHP workers, database and cache",
+                "pt-BR": "Usuários, arquivos, workers PHP, banco de dados e cache"
+              }
+            },
+            {
+              "id": "seafile",
+              "name": "Seafile",
+              "checks": [
+                "64",
+                "storage",
+                "net"
+              ],
+              "scope": {
+                "en": "Users, libraries, database and synchronization volume",
+                "pt-BR": "Usuários, bibliotecas, banco e volume de sincronização"
+              }
+            },
+            {
+              "id": "syncthing",
+              "name": "Syncthing",
+              "checks": [
+                "net",
+                "storage"
+              ],
+              "scope": {
+                "en": "File count, folder size, change rate and peers",
+                "pt-BR": "Quantidade de arquivos, tamanho de pastas, alterações e pares"
+              }
+            }
+          ]
+        },
+        {
+          "id": "backup",
+          "title": {
+            "en": "Backup & recovery",
+            "pt-BR": "Backup e recuperação"
+          },
+          "apps": [
+            {
+              "id": "borg",
+              "name": "BorgBackup",
+              "checks": [
+                "storage"
+              ],
+              "scope": {
+                "en": "Source size, deduplication, retention and tested restore",
+                "pt-BR": "Volume de origem, deduplicação, retenção e restauração testada"
+              }
+            },
+            {
+              "id": "restic",
+              "name": "Restic",
+              "checks": [
+                "storage"
+              ],
+              "scope": {
+                "en": "Repository destination, retention, memory and restore time",
+                "pt-BR": "Destino, retenção, memória e tempo de restauração"
+              }
+            },
+            {
+              "id": "rsync",
+              "name": "rsync",
+              "checks": [
+                "storage"
+              ],
+              "scope": {
+                "en": "Source and destination capacity, file count and transfer rate",
+                "pt-BR": "Capacidade de origem e destino, quantidade de arquivos e vazão"
+              }
+            }
+          ]
+        },
+        {
+          "id": "media_server",
+          "title": {
+            "en": "Media & downloads",
+            "pt-BR": "Mídia e downloads"
+          },
+          "apps": [
+            {
+              "id": "jellyfin",
+              "name": "Jellyfin",
+              "checks": [
+                "net",
+                "storage"
+              ],
+              "scope": {
+                "en": "Direct play versus transcoding; codec, resolution and simultaneous streams",
+                "pt-BR": "Reprodução direta ou transcodificação; codec, resolução e streams simultâneos"
+              },
+              "source": "https://jellyfin.org/docs/general/administration/hardware-selection/"
+            },
+            {
+              "id": "plex",
+              "name": "Plex Media Server",
+              "checks": [
+                "64",
+                "net",
+                "storage"
+              ],
+              "scope": {
+                "en": "Client compatibility, codecs, transcoding and library size",
+                "pt-BR": "Compatibilidade dos clientes, codecs, transcodificação e tamanho da biblioteca"
+              }
+            },
+            {
+              "id": "transmission",
+              "name": "Transmission",
+              "checks": [
+                "net",
+                "storage"
+              ],
+              "scope": {
+                "en": "Active transfers, connections and download volume",
+                "pt-BR": "Transferências ativas, conexões e volume de downloads"
+              }
+            },
+            {
+              "id": "qbittorrent",
+              "name": "qBittorrent-nox",
+              "checks": [
+                "net",
+                "storage"
+              ],
+              "scope": {
+                "en": "Peer count, cache and download capacity",
+                "pt-BR": "Quantidade de pares, cache e capacidade de downloads"
+              }
+            }
+          ]
+        },
+        {
+          "id": "apps",
+          "title": {
+            "en": "Self-hosted applications",
+            "pt-BR": "Aplicações auto-hospedadas"
+          },
+          "apps": [
+            {
+              "id": "forgejo",
+              "name": "Forgejo",
+              "checks": [
+                "64",
+                "net",
+                "storage"
+              ],
+              "scope": {
+                "en": "Repository count, users, database and CI runner separation",
+                "pt-BR": "Repositórios, usuários, banco e separação de runners CI"
+              }
+            },
+            {
+              "id": "gitea",
+              "name": "Gitea",
+              "checks": [
+                "64",
+                "net",
+                "storage"
+              ],
+              "scope": {
+                "en": "Repository count, database and concurrent Git operations",
+                "pt-BR": "Repositórios, banco e operações Git simultâneas"
+              }
+            },
+            {
+              "id": "gitlab",
+              "name": "GitLab",
+              "checks": [
+                "64",
+                "net",
+                "storage"
+              ],
+              "scope": {
+                "en": "Users, background workers, database, cache and CI runners",
+                "pt-BR": "Usuários, workers, banco, cache e runners CI"
+              }
+            },
+            {
+              "id": "homeassistant",
+              "name": "Home Assistant",
+              "checks": [
+                "64",
+                "net",
+                "storage"
+              ],
+              "scope": {
+                "en": "Installation type, integrations, history and supported radios",
+                "pt-BR": "Tipo de instalação, integrações, histórico e rádios suportados"
+              }
+            },
+            {
+              "id": "mosquitto",
+              "name": "Mosquitto",
+              "checks": [
+                "net"
+              ],
+              "scope": {
+                "en": "MQTT clients, message rate, QoS and retained messages",
+                "pt-BR": "Clientes MQTT, taxa de mensagens, QoS e mensagens retidas"
+              }
+            },
+            {
+              "id": "n8n",
+              "name": "n8n",
+              "checks": [
+                "64",
+                "net",
+                "storage"
+              ],
+              "scope": {
+                "en": "Concurrent workflows, execution history and database",
+                "pt-BR": "Fluxos simultâneos, histórico de execução e banco"
+              }
+            },
+            {
+              "id": "cups",
+              "name": "CUPS",
+              "checks": [
+                "net"
+              ],
+              "scope": {
+                "en": "Printer compatibility, drivers and print queue size",
+                "pt-BR": "Compatibilidade da impressora, drivers e tamanho da fila"
+              }
+            },
+            {
+              "id": "portainer",
+              "name": "Portainer",
+              "checks": [
+                "64",
+                "net"
+              ],
+              "scope": {
+                "en": "Supported container endpoint and managed workload",
+                "pt-BR": "Endpoint de contêineres suportado e cargas gerenciadas"
+              }
+            },
+            {
+              "id": "prosody",
+              "name": "Prosody",
+              "checks": [
+                "net"
+              ],
+              "scope": {
+                "en": "XMPP users, federation and message retention",
+                "pt-BR": "Usuários XMPP, federação e retenção de mensagens"
+              }
+            },
+            {
+              "id": "synapse",
+              "name": "Matrix Synapse",
+              "checks": [
+                "64",
+                "net",
+                "storage"
+              ],
+              "scope": {
+                "en": "Federation, users, media storage and database",
+                "pt-BR": "Federação, usuários, armazenamento de mídia e banco"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "networking",
+      "title": {
+        "en": "Networking & infrastructure",
+        "pt-BR": "Redes e infraestrutura"
+      },
+      "groups": [
+        {
+          "id": "dns",
+          "title": {
+            "en": "DNS & DHCP",
+            "pt-BR": "DNS e DHCP"
+          },
+          "apps": [
+            {
+              "id": "bind",
+              "name": "BIND9",
+              "checks": [
+                "net"
+              ],
+              "scope": {
+                "en": "Authoritative or recursive role, zones and query rate",
+                "pt-BR": "Função autoritativa ou recursiva, zonas e taxa de consultas"
+              },
+              "penguin": "services/bind.sh"
+            },
+            {
+              "id": "powerdns",
+              "name": "PowerDNS",
+              "checks": [
+                "net"
+              ],
+              "scope": {
+                "en": "Authoritative or recursor mode, zones and backend",
+                "pt-BR": "Modo autoritativo ou recursivo, zonas e backend"
+              }
+            },
+            {
+              "id": "unbound",
+              "name": "Unbound",
+              "checks": [
+                "net"
+              ],
+              "scope": {
+                "en": "Recursive cache, DNSSEC and query rate",
+                "pt-BR": "Cache recursivo, DNSSEC e taxa de consultas"
+              }
+            },
+            {
+              "id": "dnsmasq",
+              "name": "dnsmasq",
+              "checks": [
+                "net"
+              ],
+              "scope": {
+                "en": "Lease count, local zones and DNS cache",
+                "pt-BR": "Quantidade de concessões, zonas locais e cache DNS"
+              }
+            },
+            {
+              "id": "pihole",
+              "name": "Pi-hole",
+              "checks": [
+                "net"
+              ],
+              "scope": {
+                "en": "Client count, block lists and query logging",
+                "pt-BR": "Clientes, listas de bloqueio e registro de consultas"
+              }
+            },
+            {
+              "id": "adguard",
+              "name": "AdGuard Home",
+              "checks": [
+                "net"
+              ],
+              "scope": {
+                "en": "Client count, filtering and query retention",
+                "pt-BR": "Clientes, filtragem e retenção de consultas"
+              }
+            },
+            {
+              "id": "kea",
+              "name": "Kea DHCP",
+              "checks": [
+                "net"
+              ],
+              "scope": {
+                "en": "Address pools, leases, backend and high availability",
+                "pt-BR": "Pools de endereços, concessões, backend e alta disponibilidade"
+              },
+              "penguin": "services/kea.sh"
+            }
+          ]
+        },
+        {
+          "id": "vpn",
+          "title": {
+            "en": "VPN & remote networks",
+            "pt-BR": "VPN e redes remotas"
+          },
+          "apps": [
+            {
+              "id": "wireguard",
+              "name": "WireGuard",
+              "checks": [
+                "net"
+              ],
+              "scope": {
+                "en": "Peers, encryption throughput and routing policy",
+                "pt-BR": "Pares, vazão criptografada e política de roteamento"
+              },
+              "penguin": "networking/wireguard.sh"
+            },
+            {
+              "id": "openvpn",
+              "name": "OpenVPN",
+              "checks": [
+                "net"
+              ],
+              "scope": {
+                "en": "Concurrent tunnels, cipher and CPU throughput",
+                "pt-BR": "Túneis simultâneos, cifra e vazão da CPU"
+              }
+            },
+            {
+              "id": "tailscale",
+              "name": "Tailscale",
+              "checks": [
+                "net"
+              ],
+              "scope": {
+                "en": "Subnet routes, exit-node load and account connectivity",
+                "pt-BR": "Rotas de sub-rede, carga de exit node e conectividade da conta"
+              },
+              "penguin": "networking/tailscale.sh"
+            }
+          ]
+        },
+        {
+          "id": "routing",
+          "title": {
+            "en": "Routing & network appliances",
+            "pt-BR": "Roteamento e appliances"
+          },
+          "apps": [
+            {
+              "id": "frr",
+              "name": "FRRouting",
+              "checks": [
+                "net"
+              ],
+              "scope": {
+                "en": "Routing protocols, route table size and convergence",
+                "pt-BR": "Protocolos, tamanho da tabela de rotas e convergência"
+              }
+            },
+            {
+              "id": "bird",
+              "name": "BIRD",
+              "checks": [
+                "net"
+              ],
+              "scope": {
+                "en": "BGP peers, routing table size and filters",
+                "pt-BR": "Pares BGP, tabela de rotas e filtros"
+              }
+            },
+            {
+              "id": "opnsense",
+              "name": "OPNsense (dedicated OS)",
+              "checks": [
+                "64",
+                "ethernet2"
+              ],
+              "scope": {
+                "en": "Dedicated installation, interface support and firewall/VPN throughput",
+                "pt-BR": "Instalação dedicada, interfaces e vazão de firewall/VPN"
+              }
+            }
+          ]
+        },
+        {
+          "id": "lab",
+          "title": {
+            "en": "Labs & diagnostics",
+            "pt-BR": "Laboratórios e diagnóstico"
+          },
+          "apps": [
+            {
+              "id": "gns3",
+              "name": "GNS3",
+              "checks": [
+                "64",
+                "virt"
+              ],
+              "scope": {
+                "en": "Node images, per-node RAM, virtualization and total topology",
+                "pt-BR": "Imagens, RAM por nó, virtualização e topologia total"
+              }
+            },
+            {
+              "id": "containerlab",
+              "name": "Containerlab",
+              "checks": [
+                "64"
+              ],
+              "scope": {
+                "en": "Image architecture, container count and topology",
+                "pt-BR": "Arquitetura das imagens, quantidade de contêineres e topologia"
+              }
+            },
+            {
+              "id": "vpcs",
+              "name": "VPCS",
+              "checks": [],
+              "scope": {
+                "en": "Number of simulated endpoints and topology",
+                "pt-BR": "Quantidade de endpoints simulados e topologia"
+              }
+            },
+            {
+              "id": "namespaces",
+              "name": "Linux namespaces",
+              "checks": [],
+              "scope": {
+                "en": "Kernel support, privileges and virtual interfaces",
+                "pt-BR": "Suporte do kernel, privilégios e interfaces virtuais"
+              }
+            },
+            {
+              "id": "wireshark",
+              "name": "Wireshark",
+              "checks": [
+                "graphics"
+              ],
+              "scope": {
+                "en": "Capture rate, display filters and trace size",
+                "pt-BR": "Taxa de captura, filtros e tamanho das capturas"
+              }
+            },
+            {
+              "id": "tcpdump",
+              "name": "tcpdump",
+              "checks": [
+                "net"
+              ],
+              "scope": {
+                "en": "Capture rate, packet drops and capture file size",
+                "pt-BR": "Taxa de captura, perdas e tamanho dos arquivos"
+              }
+            },
+            {
+              "id": "iperf3",
+              "name": "iperf3",
+              "checks": [
+                "net"
+              ],
+              "scope": {
+                "en": "Peer capability, negotiated link and test direction",
+                "pt-BR": "Capacidade do par, link negociado e direção do teste"
+              }
+            },
+            {
+              "id": "nmap",
+              "name": "Nmap / Ncat",
+              "checks": [
+                "net"
+              ],
+              "scope": {
+                "en": "Authorized scope, hosts and network latency",
+                "pt-BR": "Escopo autorizado, hosts e latência da rede"
+              }
+            },
+            {
+              "id": "nettools",
+              "name": "MTR / traceroute / dig / ethtool",
+              "checks": [],
+              "scope": {
+                "en": "Interface drivers, DNS reachability and local privileges",
+                "pt-BR": "Drivers, acesso DNS e privilégios locais"
+              }
+            }
+          ]
+        },
+        {
+          "id": "infra",
+          "title": {
+            "en": "Infrastructure services",
+            "pt-BR": "Serviços de infraestrutura"
+          },
+          "apps": [
+            {
+              "id": "chrony",
+              "name": "Chrony",
+              "checks": [
+                "net"
+              ],
+              "scope": {
+                "en": "Time sources, clients and clock stability",
+                "pt-BR": "Fontes de horário, clientes e estabilidade do relógio"
+              }
+            },
+            {
+              "id": "freeradius",
+              "name": "FreeRADIUS",
+              "checks": [
+                "net"
+              ],
+              "scope": {
+                "en": "Authentication rate, backend and network clients",
+                "pt-BR": "Taxa de autenticação, backend e clientes de rede"
+              }
+            },
+            {
+              "id": "netbox",
+              "name": "NetBox",
+              "checks": [
+                "64",
+                "net",
+                "storage"
+              ],
+              "scope": {
+                "en": "Inventory size, PostgreSQL, Redis and workers",
+                "pt-BR": "Tamanho do inventário, PostgreSQL, Redis e workers"
+              }
+            },
+            {
+              "id": "pxe",
+              "name": "PXE / iPXE / TFTP",
+              "checks": [
+                "net",
+                "storage"
+              ],
+              "scope": {
+                "en": "Boot images, DHCP coordination and simultaneous clients",
+                "pt-BR": "Imagens de boot, coordenação DHCP e clientes simultâneos"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "monitoring",
+      "title": {
+        "en": "Monitoring & observability",
+        "pt-BR": "Monitoramento e observabilidade"
+      },
+      "groups": [
+        {
+          "id": "central",
+          "title": {
+            "en": "Monitoring servers",
+            "pt-BR": "Servidores de monitoramento"
+          },
+          "apps": [
+            {
+              "id": "zabbix_server",
+              "name": "Zabbix Server",
+              "checks": [
+                "64",
+                "net",
+                "storage"
+              ],
+              "scope": {
+                "en": "Hosts, items, collection intervals, database and retention",
+                "pt-BR": "Hosts, itens, intervalos de coleta, banco e retenção"
+              },
+              "penguin": "monitoring/zabbix-server.sh",
+              "source": "https://www.zabbix.com/documentation/current/en/manual/installation/requirements"
+            },
+            {
+              "id": "checkmk",
+              "name": "Checkmk",
+              "checks": [
+                "64",
+                "net",
+                "storage"
+              ],
+              "scope": {
+                "en": "Monitored hosts, services, check frequency and history",
+                "pt-BR": "Hosts, serviços, frequência de checagens e histórico"
+              }
+            },
+            {
+              "id": "nagios",
+              "name": "Nagios Core",
+              "checks": [
+                "net"
+              ],
+              "scope": {
+                "en": "Hosts, checks, plugins and check intervals",
+                "pt-BR": "Hosts, verificações, plugins e intervalos"
+              }
+            },
+            {
+              "id": "prometheus",
+              "name": "Prometheus",
+              "checks": [
+                "64",
+                "net",
+                "storage"
+              ],
+              "scope": {
+                "en": "Active series, scrape interval, retention and WAL",
+                "pt-BR": "Séries ativas, intervalo, retenção e WAL"
+              },
+              "penguin": "monitoring/prometheus.sh",
+              "source": "https://prometheus.io/docs/prometheus/latest/storage/"
+            },
+            {
+              "id": "victoria",
+              "name": "VictoriaMetrics",
+              "checks": [
+                "64",
+                "net",
+                "storage"
+              ],
+              "scope": {
+                "en": "Samples per second, series cardinality and retention",
+                "pt-BR": "Amostras por segundo, cardinalidade e retenção"
+              }
+            },
+            {
+              "id": "grafana",
+              "name": "Grafana",
+              "checks": [
+                "64",
+                "net"
+              ],
+              "scope": {
+                "en": "Dashboard users, queries and external data sources",
+                "pt-BR": "Usuários de dashboards, consultas e fontes externas"
+              },
+              "penguin": "monitoring/grafana.sh"
+            },
+            {
+              "id": "librenms",
+              "name": "LibreNMS",
+              "checks": [
+                "64",
+                "net",
+                "storage"
+              ],
+              "scope": {
+                "en": "Devices, SNMP polling, database and retention",
+                "pt-BR": "Dispositivos, coleta SNMP, banco e retenção"
+              }
+            }
+          ]
+        },
+        {
+          "id": "agents",
+          "title": {
+            "en": "Agents & availability",
+            "pt-BR": "Agentes e disponibilidade"
+          },
+          "apps": [
+            {
+              "id": "zabbix_agent",
+              "name": "Zabbix Agent",
+              "checks": [
+                "net"
+              ],
+              "scope": {
+                "en": "Item count, polling frequency and active/passive mode",
+                "pt-BR": "Quantidade de itens, frequência e modo ativo/passivo"
+              },
+              "penguin": "monitoring/zabbix-agent.sh"
+            },
+            {
+              "id": "node_exporter",
+              "name": "Node Exporter",
+              "checks": [
+                "net"
+              ],
+              "scope": {
+                "en": "Enabled collectors and scrape frequency",
+                "pt-BR": "Coletores habilitados e frequência de coleta"
+              },
+              "penguin": "monitoring/node-exporter.sh"
+            },
+            {
+              "id": "uptime_kuma",
+              "name": "Uptime Kuma",
+              "checks": [
+                "64",
+                "net",
+                "storage"
+              ],
+              "scope": {
+                "en": "Monitor count, intervals, notifications and history",
+                "pt-BR": "Quantidade de monitores, intervalos, notificações e histórico"
+              }
+            },
+            {
+              "id": "blackbox",
+              "name": "Blackbox Exporter",
+              "checks": [
+                "net"
+              ],
+              "scope": {
+                "en": "Probe types, timeout and concurrent checks",
+                "pt-BR": "Tipos de sondagem, timeout e verificações simultâneas"
+              }
+            },
+            {
+              "id": "alertmanager",
+              "name": "Alertmanager",
+              "checks": [
+                "net"
+              ],
+              "scope": {
+                "en": "Alert rate, grouping and notification routes",
+                "pt-BR": "Taxa de alertas, agrupamento e rotas de notificação"
+              }
+            },
+            {
+              "id": "smokeping",
+              "name": "SmokePing",
+              "checks": [
+                "net",
+                "storage"
+              ],
+              "scope": {
+                "en": "Targets, probe frequency and history",
+                "pt-BR": "Alvos, frequência de sondagem e histórico"
+              }
+            }
+          ]
+        },
+        {
+          "id": "logs",
+          "title": {
+            "en": "Logs & local metrics",
+            "pt-BR": "Logs e métricas locais"
+          },
+          "apps": [
+            {
+              "id": "rsyslog",
+              "name": "rsyslog",
+              "checks": [
+                "net",
+                "storage"
+              ],
+              "scope": {
+                "en": "Messages per second, rotation and destination",
+                "pt-BR": "Mensagens por segundo, rotação e destino"
+              }
+            },
+            {
+              "id": "loki",
+              "name": "Grafana Loki",
+              "checks": [
+                "64",
+                "net",
+                "storage"
+              ],
+              "scope": {
+                "en": "Ingestion volume, label cardinality and retention",
+                "pt-BR": "Volume de ingestão, cardinalidade e retenção"
+              }
+            },
+            {
+              "id": "netdata",
+              "name": "Netdata",
+              "checks": [
+                "64",
+                "storage"
+              ],
+              "scope": {
+                "en": "Collectors, sampling frequency and retention",
+                "pt-BR": "Coletores, frequência de amostragem e retenção"
+              }
+            },
+            {
+              "id": "smartmontools",
+              "name": "Smartmontools",
+              "checks": [
+                "storage"
+              ],
+              "scope": {
+                "en": "Disk protocol, device support and permitted read-only health query",
+                "pt-BR": "Protocolo do disco, suporte e consulta de saúde autorizada"
+              }
+            },
+            {
+              "id": "localmetrics",
+              "name": "btop / htop",
+              "checks": [],
+              "scope": {
+                "en": "Local process metrics and terminal availability",
+                "pt-BR": "Métricas locais de processos e disponibilidade do terminal"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "virtualization",
+      "title": {
+        "en": "Virtualization & containers",
+        "pt-BR": "Virtualização e contêineres"
+      },
+      "groups": [
+        {
+          "id": "vm",
+          "title": {
+            "en": "Virtual machines",
+            "pt-BR": "Máquinas virtuais"
+          },
+          "apps": [
+            {
+              "id": "kvm",
+              "name": "KVM / QEMU / libvirt",
+              "checks": [
+                "64",
+                "virt"
+              ],
+              "scope": {
+                "en": "Guest RAM, vCPUs, disk images and host reserve",
+                "pt-BR": "RAM dos convidados, vCPUs, imagens e reserva do host"
+              }
+            },
+            {
+              "id": "virtualbox",
+              "name": "VirtualBox",
+              "checks": [
+                "64",
+                "virt"
+              ],
+              "scope": {
+                "en": "Kernel modules, guest RAM and host reserve",
+                "pt-BR": "Módulos do kernel, RAM dos convidados e reserva do host"
+              }
+            },
+            {
+              "id": "boxes",
+              "name": "GNOME Boxes / virt-manager",
+              "checks": [
+                "64",
+                "virt",
+                "graphics"
+              ],
+              "scope": {
+                "en": "KVM access, graphical session and guest resources",
+                "pt-BR": "Acesso KVM, sessão gráfica e recursos dos convidados"
+              }
+            },
+            {
+              "id": "proxmox",
+              "name": "Proxmox VE (dedicated OS)",
+              "checks": [
+                "64",
+                "virt",
+                "storage",
+                "net"
+              ],
+              "scope": {
+                "en": "Dedicated installation, guest resources, storage backend and network",
+                "pt-BR": "Instalação dedicada, recursos dos convidados, storage e rede"
+              }
+            }
+          ]
+        },
+        {
+          "id": "containers",
+          "title": {
+            "en": "Containers & orchestration",
+            "pt-BR": "Contêineres e orquestração"
+          },
+          "apps": [
+            {
+              "id": "docker",
+              "name": "Docker Engine",
+              "checks": [
+                "64"
+              ],
+              "scope": {
+                "en": "Image architecture, container limits, cgroups and disk growth",
+                "pt-BR": "Arquitetura das imagens, limites, cgroups e crescimento do disco"
+              },
+              "penguin": "services/docker.sh"
+            },
+            {
+              "id": "compose",
+              "name": "Docker Compose",
+              "checks": [
+                "64"
+              ],
+              "scope": {
+                "en": "Combined service resources, networks and persistent volumes",
+                "pt-BR": "Recursos combinados, redes e volumes persistentes"
+              }
+            },
+            {
+              "id": "podman",
+              "name": "Podman",
+              "checks": [
+                "64"
+              ],
+              "scope": {
+                "en": "Rootless support, user namespaces and image storage",
+                "pt-BR": "Suporte rootless, namespaces de usuário e armazenamento"
+              },
+              "penguin": "services/podman.sh"
+            },
+            {
+              "id": "incus",
+              "name": "Incus / LXC",
+              "checks": [
+                "64"
+              ],
+              "scope": {
+                "en": "System containers, kernel features and storage backend",
+                "pt-BR": "Contêineres de sistema, recursos do kernel e storage"
+              }
+            },
+            {
+              "id": "distrobox",
+              "name": "Distrobox / Toolbox",
+              "checks": [
+                "64"
+              ],
+              "scope": {
+                "en": "Container engine, image architecture and shared home space",
+                "pt-BR": "Motor de contêineres, arquitetura e espaço do diretório pessoal"
+              }
+            },
+            {
+              "id": "k3s",
+              "name": "K3s",
+              "checks": [
+                "64",
+                "net",
+                "storage"
+              ],
+              "scope": {
+                "en": "Server/agent role, cluster size, datastore and pod requests",
+                "pt-BR": "Função server/agent, cluster, datastore e recursos dos pods"
+              }
+            },
+            {
+              "id": "minikube",
+              "name": "Minikube / kind",
+              "checks": [
+                "64"
+              ],
+              "scope": {
+                "en": "Driver, cluster nodes, image cache and pod resources",
+                "pt-BR": "Driver, nós, cache de imagens e recursos dos pods"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "development",
+      "title": {
+        "en": "Development & databases",
+        "pt-BR": "Desenvolvimento e bancos de dados"
+      },
+      "groups": [
+        {
+          "id": "databases",
+          "title": {
+            "en": "Database engines",
+            "pt-BR": "Motores de banco de dados"
+          },
+          "apps": [
+            {
+              "id": "sqlite",
+              "name": "SQLite",
+              "checks": [
+                "storage"
+              ],
+              "scope": {
+                "en": "Embedded database size, writer concurrency and filesystem",
+                "pt-BR": "Tamanho do banco embarcado, concorrência de escrita e sistema de arquivos"
+              }
+            },
+            {
+              "id": "postgresql",
+              "name": "PostgreSQL",
+              "checks": [
+                "net",
+                "storage"
+              ],
+              "scope": {
+                "en": "Database size, shared buffers, work memory, connections and I/O latency",
+                "pt-BR": "Tamanho do banco, shared buffers, work_mem, conexões e latência"
+              },
+              "penguin": "services/postgresql.sh",
+              "source": "https://www.postgresql.org/docs/current/runtime-config-resource.html"
+            },
+            {
+              "id": "mariadb",
+              "name": "MariaDB",
+              "checks": [
+                "net",
+                "storage"
+              ],
+              "scope": {
+                "en": "InnoDB buffer pool, concurrent clients, dataset and write rate",
+                "pt-BR": "Buffer pool InnoDB, clientes simultâneos, dados e escrita"
+              },
+              "penguin": "services/mariadb.sh"
+            },
+            {
+              "id": "mysql",
+              "name": "MySQL",
+              "checks": [
+                "64",
+                "net",
+                "storage"
+              ],
+              "scope": {
+                "en": "Buffer pool, connections, replication and disk latency",
+                "pt-BR": "Buffer pool, conexões, replicação e latência"
+              }
+            },
+            {
+              "id": "mongodb",
+              "name": "MongoDB",
+              "checks": [
+                "64",
+                "storage"
+              ],
+              "scope": {
+                "en": "Version-specific CPU instructions, working set and WiredTiger cache",
+                "pt-BR": "Instruções da CPU exigidas pela versão, working set e cache WiredTiger"
+              }
+            },
+            {
+              "id": "redis",
+              "name": "Redis / Valkey",
+              "checks": [
+                "64"
+              ],
+              "scope": {
+                "en": "Dataset in RAM, persistence, eviction and replication",
+                "pt-BR": "Dados em RAM, persistência, descarte e replicação"
+              }
+            }
+          ]
+        },
+        {
+          "id": "languages",
+          "title": {
+            "en": "Languages & build tools",
+            "pt-BR": "Linguagens e compilação"
+          },
+          "apps": [
+            {
+              "id": "go",
+              "name": "Go",
+              "checks": [],
+              "scope": {
+                "en": "Target architecture, compiler version, module cache and build size",
+                "pt-BR": "Arquitetura alvo, versão do compilador, cache e tamanho do build"
+              }
+            },
+            {
+              "id": "python",
+              "name": "Python / pipx",
+              "checks": [],
+              "scope": {
+                "en": "Interpreter version, dependencies and native extensions",
+                "pt-BR": "Versão do interpretador, dependências e extensões nativas"
+              }
+            },
+            {
+              "id": "rust",
+              "name": "Rust / Cargo",
+              "checks": [],
+              "scope": {
+                "en": "Compiler target, dependency graph, parallel jobs and build cache",
+                "pt-BR": "Alvo, dependências, jobs paralelos e cache"
+              }
+            },
+            {
+              "id": "c",
+              "name": "GCC / G++ / Make",
+              "checks": [],
+              "scope": {
+                "en": "Target architecture, optimization and parallel compilation",
+                "pt-BR": "Arquitetura alvo, otimização e compilação paralela"
+              }
+            },
+            {
+              "id": "node",
+              "name": "Node.js / npm",
+              "checks": [
+                "64"
+              ],
+              "scope": {
+                "en": "Runtime version, dependencies and development server memory",
+                "pt-BR": "Versão do runtime, dependências e memória do servidor"
+              }
+            },
+            {
+              "id": "php",
+              "name": "PHP",
+              "checks": [],
+              "scope": {
+                "en": "Extensions, worker model and application dependencies",
+                "pt-BR": "Extensões, modelo de workers e dependências"
+              }
+            },
+            {
+              "id": "git",
+              "name": "Git / GitHub CLI",
+              "checks": [],
+              "scope": {
+                "en": "Repository size, authentication and remote access",
+                "pt-BR": "Tamanho do repositório, autenticação e acesso remoto"
+              }
+            }
+          ]
+        },
+        {
+          "id": "ide",
+          "title": {
+            "en": "Editors, IDEs & tooling",
+            "pt-BR": "Editores, IDEs e ferramentas"
+          },
+          "apps": [
+            {
+              "id": "vim",
+              "name": "Vim / Neovim / Geany",
+              "checks": [],
+              "scope": {
+                "en": "Plugins, language servers and project size",
+                "pt-BR": "Plugins, servidores de linguagem e tamanho do projeto"
+              }
+            },
+            {
+              "id": "vscode",
+              "name": "VS Code",
+              "checks": [
+                "64",
+                "graphics"
+              ],
+              "scope": {
+                "en": "Electron support, extensions and language servers",
+                "pt-BR": "Suporte Electron, extensões e servidores de linguagem"
+              }
+            },
+            {
+              "id": "jetbrains",
+              "name": "GoLand / IntelliJ IDEA / PyCharm",
+              "checks": [
+                "64",
+                "graphics"
+              ],
+              "scope": {
+                "en": "JVM heap, indexing and project size",
+                "pt-BR": "Heap JVM, indexação e tamanho do projeto"
+              }
+            },
+            {
+              "id": "dbadmin",
+              "name": "DBeaver / pgAdmin",
+              "checks": [
+                "graphics"
+              ],
+              "scope": {
+                "en": "Client runtime, query result size and database connection",
+                "pt-BR": "Runtime cliente, tamanho de resultados e conexão ao banco"
+              }
+            },
+            {
+              "id": "gdal",
+              "name": "GDAL / QGIS",
+              "checks": [
+                "64"
+              ],
+              "scope": {
+                "en": "Raster size, processing algorithms and temporary storage",
+                "pt-BR": "Tamanho raster, algoritmos e armazenamento temporário"
+              }
+            },
+            {
+              "id": "arduino",
+              "name": "Arduino IDE",
+              "checks": [
+                "64",
+                "graphics"
+              ],
+              "scope": {
+                "en": "Board tools, serial/USB access and compile dependencies",
+                "pt-BR": "Ferramentas da placa, acesso serial/USB e dependências"
+              }
+            },
+            {
+              "id": "jenkins",
+              "name": "Jenkins",
+              "checks": [
+                "64",
+                "net",
+                "storage"
+              ],
+              "scope": {
+                "en": "Executors, JVM heap, plugins and build artifacts",
+                "pt-BR": "Executores, heap JVM, plugins e artefatos"
+              }
+            },
+            {
+              "id": "runner",
+              "name": "GitHub Actions self-hosted runner",
+              "checks": [
+                "64",
+                "net",
+                "storage"
+              ],
+              "scope": {
+                "en": "Job concurrency, trust boundary, build toolchain and cache",
+                "pt-BR": "Jobs simultâneos, fronteira de confiança, ferramentas e cache"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "security",
+      "title": {
+        "en": "Security & administration",
+        "pt-BR": "Segurança e administração"
+      },
+      "groups": [
+        {
+          "id": "admin",
+          "title": {
+            "en": "Administration & access",
+            "pt-BR": "Administração e acesso"
+          },
+          "apps": [
+            {
+              "id": "openssh",
+              "name": "OpenSSH server",
+              "checks": [
+                "net"
+              ],
+              "scope": {
+                "en": "Authorized clients, authentication and session workload",
+                "pt-BR": "Clientes autorizados, autenticação e carga das sessões"
+              },
+              "penguin": "services/openssh.sh"
+            },
+            {
+              "id": "cockpit",
+              "name": "Cockpit",
+              "checks": [
+                "net"
+              ],
+              "scope": {
+                "en": "Supported distribution, modules and administrator access",
+                "pt-BR": "Distribuição suportada, módulos e acesso administrativo"
+              }
+            },
+            {
+              "id": "ansible",
+              "name": "Ansible",
+              "checks": [
+                "net"
+              ],
+              "scope": {
+                "en": "Inventory size, forks and target connectivity",
+                "pt-BR": "Tamanho do inventário, forks e conectividade dos alvos"
+              }
+            },
+            {
+              "id": "updates",
+              "name": "unattended-upgrades / DNF Automatic",
+              "checks": [],
+              "scope": {
+                "en": "Distribution support, package policy and maintenance window",
+                "pt-BR": "Suporte da distribuição, política de pacotes e janela de manutenção"
+              }
+            }
+          ]
+        },
+        {
+          "id": "firewall",
+          "title": {
+            "en": "Host security",
+            "pt-BR": "Segurança do host"
+          },
+          "apps": [
+            {
+              "id": "nftables",
+              "name": "nftables",
+              "checks": [],
+              "scope": {
+                "en": "Kernel support, rule set and forwarding rate",
+                "pt-BR": "Suporte do kernel, regras e taxa de encaminhamento"
+              },
+              "penguin": "security/firewall.sh"
+            },
+            {
+              "id": "firewalld",
+              "name": "firewalld",
+              "checks": [],
+              "scope": {
+                "en": "Supported backend, zones and existing firewall manager",
+                "pt-BR": "Backend, zonas e gerenciador de firewall existente"
+              },
+              "penguin": "security/firewall.sh"
+            },
+            {
+              "id": "ufw",
+              "name": "UFW",
+              "checks": [],
+              "scope": {
+                "en": "Supported distribution, firewall backend and exposure policy",
+                "pt-BR": "Distribuição, backend e política de exposição"
+              },
+              "penguin": "security/firewall.sh"
+            },
+            {
+              "id": "fail2ban",
+              "name": "Fail2ban",
+              "checks": [],
+              "scope": {
+                "en": "Log volume, enabled jails and firewall integration",
+                "pt-BR": "Volume de logs, jails habilitadas e integração com firewall"
+              },
+              "penguin": "security/fail2ban.sh"
+            },
+            {
+              "id": "lynis",
+              "name": "Lynis / OpenSCAP",
+              "checks": [],
+              "scope": {
+                "en": "Audit scope, platform profiles and permissions",
+                "pt-BR": "Escopo da auditoria, perfis da plataforma e permissões"
+              }
+            },
+            {
+              "id": "crypto",
+              "name": "GnuPG / LUKS",
+              "checks": [],
+              "scope": {
+                "en": "CPU crypto features, key handling and storage throughput",
+                "pt-BR": "Recursos de criptografia da CPU, chaves e vazão de armazenamento"
+              }
+            }
+          ]
+        },
+        {
+          "id": "ids",
+          "title": {
+            "en": "Security monitoring",
+            "pt-BR": "Monitoramento de segurança"
+          },
+          "apps": [
+            {
+              "id": "suricata",
+              "name": "Suricata",
+              "checks": [
+                "net",
+                "storage"
+              ],
+              "scope": {
+                "en": "Traffic rate, rules, packet loss and log retention",
+                "pt-BR": "Taxa de tráfego, regras, perdas e retenção de logs"
+              }
+            },
+            {
+              "id": "snort",
+              "name": "Snort",
+              "checks": [
+                "net"
+              ],
+              "scope": {
+                "en": "Traffic rate, rule set and capture engine",
+                "pt-BR": "Taxa de tráfego, regras e motor de captura"
+              }
+            },
+            {
+              "id": "zeek",
+              "name": "Zeek",
+              "checks": [
+                "net",
+                "storage"
+              ],
+              "scope": {
+                "en": "Traffic rate, protocol mix, workers and log volume",
+                "pt-BR": "Taxa de tráfego, protocolos, workers e volume de logs"
+              }
+            },
+            {
+              "id": "wazuh",
+              "name": "Wazuh",
+              "checks": [
+                "64",
+                "net",
+                "storage"
+              ],
+              "scope": {
+                "en": "Agents, event rate, indexer, dashboard and retention",
+                "pt-BR": "Agentes, eventos, indexador, dashboard e retenção"
+              }
+            },
+            {
+              "id": "kali",
+              "name": "Kali Linux (lab VM)",
+              "checks": [
+                "64",
+                "virt"
+              ],
+              "scope": {
+                "en": "Authorized lab, guest memory, disk and networking isolation",
+                "pt-BR": "Laboratório autorizado, RAM, disco e isolamento de rede"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "desktop",
+      "title": {
+        "en": "Desktop & education",
+        "pt-BR": "Desktop e educação"
+      },
+      "groups": [
+        {
+          "id": "office",
+          "title": {
+            "en": "Office & learning",
+            "pt-BR": "Escritório e estudos"
+          },
+          "apps": [
+            {
+              "id": "libreoffice",
+              "name": "LibreOffice / OnlyOffice",
+              "checks": [
+                "graphics"
+              ],
+              "scope": {
+                "en": "Document size, embedded media and graphical environment",
+                "pt-BR": "Tamanho dos documentos, mídia e ambiente gráfico"
+              }
+            },
+            {
+              "id": "firefox",
+              "name": "Firefox / Chromium",
+              "checks": [
+                "graphics"
+              ],
+              "scope": {
+                "en": "Browser version, tabs, web codecs and extensions",
+                "pt-BR": "Versão, abas, codecs e extensões"
+              }
+            },
+            {
+              "id": "kiwix",
+              "name": "Kiwix / Kolibri",
+              "checks": [
+                "storage"
+              ],
+              "scope": {
+                "en": "Offline collection size and concurrent learners",
+                "pt-BR": "Tamanho das coleções offline e estudantes simultâneos"
+              }
+            },
+            {
+              "id": "reading",
+              "name": "Okular / Evince / Calibre",
+              "checks": [
+                "graphics"
+              ],
+              "scope": {
+                "en": "Document formats, library size and rendering",
+                "pt-BR": "Formatos, tamanho da biblioteca e renderização"
+              }
+            },
+            {
+              "id": "notes",
+              "name": "Obsidian / Joplin",
+              "checks": [
+                "graphics"
+              ],
+              "scope": {
+                "en": "Vault size, plugins and synchronization",
+                "pt-BR": "Tamanho do vault, plugins e sincronização"
+              }
+            },
+            {
+              "id": "geogebra",
+              "name": "GeoGebra",
+              "checks": [
+                "graphics"
+              ],
+              "scope": {
+                "en": "Graph complexity, browser/runtime and rendering",
+                "pt-BR": "Complexidade dos gráficos, runtime e renderização"
+              }
+            },
+            {
+              "id": "keepass",
+              "name": "KeePassXC",
+              "checks": [
+                "graphics"
+              ],
+              "scope": {
+                "en": "Desktop support and encrypted database size",
+                "pt-BR": "Suporte ao desktop e tamanho da base criptografada"
+              }
+            }
+          ]
+        },
+        {
+          "id": "desktop_env",
+          "title": {
+            "en": "Desktop environments & clients",
+            "pt-BR": "Ambientes gráficos e clientes"
+          },
+          "apps": [
+            {
+              "id": "xfce",
+              "name": "Xfce / LXQt / MATE",
+              "checks": [
+                "graphics"
+              ],
+              "scope": {
+                "en": "Graphics driver, display resolution and application load",
+                "pt-BR": "Driver gráfico, resolução e carga dos aplicativos"
+              }
+            },
+            {
+              "id": "gnome",
+              "name": "GNOME / KDE Plasma",
+              "checks": [
+                "graphics"
+              ],
+              "scope": {
+                "en": "Compositor, graphics acceleration and memory headroom",
+                "pt-BR": "Compositor, aceleração gráfica e folga de memória"
+              }
+            },
+            {
+              "id": "remmina",
+              "name": "Remmina / FreeRDP",
+              "checks": [
+                "graphics",
+                "net"
+              ],
+              "scope": {
+                "en": "Remote display resolution, latency and protocol support",
+                "pt-BR": "Resolução remota, latência e protocolos"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "multimedia",
+      "title": {
+        "en": "Multimedia & productivity",
+        "pt-BR": "Multimídia e produtividade"
+      },
+      "groups": [
+        {
+          "id": "playback",
+          "title": {
+            "en": "Playback & audio",
+            "pt-BR": "Reprodução e áudio"
+          },
+          "apps": [
+            {
+              "id": "vlc",
+              "name": "VLC / MPV",
+              "checks": [
+                "graphics"
+              ],
+              "scope": {
+                "en": "Codec, resolution, decode acceleration and dropped frames",
+                "pt-BR": "Codec, resolução, aceleração e quadros perdidos"
+              }
+            },
+            {
+              "id": "audio",
+              "name": "Audacious / Strawberry",
+              "checks": [],
+              "scope": {
+                "en": "Audio formats, library size and output device",
+                "pt-BR": "Formatos, biblioteca e dispositivo de saída"
+              }
+            },
+            {
+              "id": "audacity",
+              "name": "Audacity",
+              "checks": [
+                "graphics"
+              ],
+              "scope": {
+                "en": "Track count, sample rate, effects and project size",
+                "pt-BR": "Faixas, taxa de amostragem, efeitos e tamanho do projeto"
+              }
+            }
+          ]
+        },
+        {
+          "id": "creation",
+          "title": {
+            "en": "Media creation",
+            "pt-BR": "Criação de mídia"
+          },
+          "apps": [
+            {
+              "id": "gimp",
+              "name": "GIMP / Krita",
+              "checks": [
+                "graphics"
+              ],
+              "scope": {
+                "en": "Image resolution, layers and memory pressure",
+                "pt-BR": "Resolução, camadas e pressão de memória"
+              }
+            },
+            {
+              "id": "inkscape",
+              "name": "Inkscape",
+              "checks": [
+                "graphics"
+              ],
+              "scope": {
+                "en": "Vector complexity, filters and rendering",
+                "pt-BR": "Complexidade vetorial, filtros e renderização"
+              }
+            },
+            {
+              "id": "obs",
+              "name": "OBS Studio",
+              "checks": [
+                "graphics"
+              ],
+              "scope": {
+                "en": "Encoder support, resolution, FPS and target bitrate",
+                "pt-BR": "Suporte ao encoder, resolução, FPS e bitrate"
+              }
+            },
+            {
+              "id": "ffmpeg",
+              "name": "FFmpeg",
+              "checks": [],
+              "scope": {
+                "en": "Input/output codecs, resolution, filters and acceleration",
+                "pt-BR": "Codecs, resolução, filtros e aceleração"
+              }
+            },
+            {
+              "id": "videoedit",
+              "name": "Kdenlive / Shotcut",
+              "checks": [
+                "graphics"
+              ],
+              "scope": {
+                "en": "Timeline complexity, proxy files, codecs and render time",
+                "pt-BR": "Complexidade da timeline, proxies, codecs e renderização"
+              }
+            },
+            {
+              "id": "blender",
+              "name": "Blender",
+              "checks": [
+                "64",
+                "graphics"
+              ],
+              "scope": {
+                "en": "Version-specific GPU API, scene complexity and render backend",
+                "pt-BR": "API gráfica exigida pela versão, cena e backend de renderização"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gaming",
+      "title": {
+        "en": "Gaming & emulation",
+        "pt-BR": "Jogos e emulação"
+      },
+      "groups": [
+        {
+          "id": "platforms",
+          "title": {
+            "en": "Game platforms",
+            "pt-BR": "Plataformas de jogos"
+          },
+          "apps": [
+            {
+              "id": "steam",
+              "name": "Steam / Heroic / Lutris",
+              "checks": [
+                "64",
+                "graphics"
+              ],
+              "scope": {
+                "en": "Game-specific CPU/GPU/API requirements and storage",
+                "pt-BR": "Requisitos específicos de CPU/GPU/API e armazenamento"
+              }
+            },
+            {
+              "id": "wine",
+              "name": "Wine / Proton",
+              "checks": [
+                "64",
+                "graphics"
+              ],
+              "scope": {
+                "en": "Application version, graphics API and compatibility",
+                "pt-BR": "Versão do aplicativo, API gráfica e compatibilidade"
+              }
+            }
+          ]
+        },
+        {
+          "id": "emulation",
+          "title": {
+            "en": "Emulators",
+            "pt-BR": "Emuladores"
+          },
+          "apps": [
+            {
+              "id": "retroarch",
+              "name": "RetroArch / DOSBox",
+              "checks": [
+                "graphics"
+              ],
+              "scope": {
+                "en": "Emulated platform, core, resolution and timing",
+                "pt-BR": "Plataforma emulada, core, resolução e temporização"
+              }
+            },
+            {
+              "id": "duckstation",
+              "name": "DuckStation",
+              "checks": [
+                "64",
+                "graphics"
+              ],
+              "scope": {
+                "en": "Renderer, game and internal resolution",
+                "pt-BR": "Renderizador, jogo e resolução interna"
+              }
+            },
+            {
+              "id": "ppsspp",
+              "name": "PPSSPP",
+              "checks": [
+                "graphics"
+              ],
+              "scope": {
+                "en": "Game, graphics backend and internal resolution",
+                "pt-BR": "Jogo, backend gráfico e resolução interna"
+              }
+            },
+            {
+              "id": "pcsx2",
+              "name": "PCSX2",
+              "checks": [
+                "64",
+                "graphics"
+              ],
+              "scope": {
+                "en": "CPU single-thread performance, game and renderer",
+                "pt-BR": "Desempenho por thread, jogo e renderizador"
+              }
+            },
+            {
+              "id": "dolphin",
+              "name": "Dolphin",
+              "checks": [
+                "64",
+                "graphics"
+              ],
+              "scope": {
+                "en": "Game, CPU performance and graphics API",
+                "pt-BR": "Jogo, desempenho da CPU e API gráfica"
+              }
+            }
+          ]
+        },
+        {
+          "id": "game_servers",
+          "title": {
+            "en": "Game servers",
+            "pt-BR": "Servidores de jogos"
+          },
+          "apps": [
+            {
+              "id": "minecraft",
+              "name": "Minecraft server",
+              "checks": [
+                "64",
+                "net",
+                "storage"
+              ],
+              "scope": {
+                "en": "Edition, players, world size, mods and tick rate",
+                "pt-BR": "Edição, jogadores, mundo, mods e taxa de ticks"
+              }
+            },
+            {
+              "id": "terraria",
+              "name": "Terraria server",
+              "checks": [
+                "net",
+                "storage"
+              ],
+              "scope": {
+                "en": "Players, world size, mods and server version",
+                "pt-BR": "Jogadores, tamanho do mundo, mods e versão"
+              }
+            },
+            {
+              "id": "luanti",
+              "name": "Luanti (Minetest) server",
+              "checks": [
+                "net",
+                "storage"
+              ],
+              "scope": {
+                "en": "Players, world growth, mods and map generation",
+                "pt-BR": "Jogadores, crescimento do mundo, mods e geração de mapa"
+              }
+            },
+            {
+              "id": "lightgames",
+              "name": "OpenTTD / OpenArena",
+              "checks": [
+                "graphics"
+              ],
+              "scope": {
+                "en": "Game version, resolution and graphics driver",
+                "pt-BR": "Versão do jogo, resolução e driver gráfico"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "builds",
+      "title": {
+        "en": "Recommended builds",
+        "pt-BR": "Configurações recomendadas"
+      },
+      "groups": [
+        {
+          "id": "plans",
+          "title": {
+            "en": "Combined workload plans",
+            "pt-BR": "Planos de cargas combinadas"
+          },
+          "apps": [
+            {
+              "id": "build_home",
+              "name": "Home infrastructure",
+              "checks": [
+                "net",
+                "storage"
+              ],
+              "scope": {
+                "en": "OpenSSH + Pi-hole + WireGuard + Nginx; budget all services together",
+                "pt-BR": "OpenSSH + Pi-hole + WireGuard + Nginx; dimensione os serviços em conjunto"
+              }
+            },
+            {
+              "id": "build_noc",
+              "name": "Mini NOC",
+              "checks": [
+                "64",
+                "net",
+                "storage"
+              ],
+              "scope": {
+                "en": "Zabbix Server + PostgreSQL + Grafana + Node Exporter; size ingestion and retention",
+                "pt-BR": "Zabbix Server + PostgreSQL + Grafana + Node Exporter; dimensione ingestão e retenção"
+              }
+            },
+            {
+              "id": "build_cloud",
+              "name": "Private cloud",
+              "checks": [
+                "64",
+                "net",
+                "storage"
+              ],
+              "scope": {
+                "en": "Nextcloud + PostgreSQL + Redis + Nginx; size users and storage",
+                "pt-BR": "Nextcloud + PostgreSQL + Redis + Nginx; dimensione usuários e armazenamento"
+              }
+            },
+            {
+              "id": "build_lab",
+              "name": "Network engineering lab",
+              "checks": [
+                "64",
+                "virt",
+                "net"
+              ],
+              "scope": {
+                "en": "GNS3 + Wireshark + FRRouting + KVM; size topology and guests",
+                "pt-BR": "GNS3 + Wireshark + FRRouting + KVM; dimensione topologia e convidados"
+              }
+            },
+            {
+              "id": "build_storage",
+              "name": "Storage & backup",
+              "checks": [
+                "net",
+                "storage"
+              ],
+              "scope": {
+                "en": "Samba + NFS + BorgBackup + Smartmontools; independent backup destination",
+                "pt-BR": "Samba + NFS + BorgBackup + Smartmontools; destino de backup independente"
+              }
+            },
+            {
+              "id": "build_container",
+              "name": "Container host",
+              "checks": [
+                "64",
+                "net",
+                "storage"
+              ],
+              "scope": {
+                "en": "Docker + Compose + Portainer + Prometheus; sum resource budgets",
+                "pt-BR": "Docker + Compose + Portainer + Prometheus; some os recursos"
+              }
+            },
+            {
+              "id": "build_education",
+              "name": "Digital inclusion workstation",
+              "checks": [
+                "graphics",
+                "storage"
+              ],
+              "scope": {
+                "en": "Xfce + LibreOffice + Firefox + Kiwix; size offline libraries",
+                "pt-BR": "Xfce + LibreOffice + Firefox + Kiwix; dimensione bibliotecas offline"
+              }
+            },
+            {
+              "id": "build_security",
+              "name": "Security monitoring lab",
+              "checks": [
+                "64",
+                "net",
+                "storage"
+              ],
+              "scope": {
+                "en": "Suricata + Zeek + Wazuh; size authorized capture and logs",
+                "pt-BR": "Suricata + Zeek + Wazuh; dimensione captura autorizada e logs"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
