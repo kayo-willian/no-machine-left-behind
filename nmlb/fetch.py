@@ -629,6 +629,7 @@ def fetch_view(
     command="nmlb",
     inventory_only=False,
     saved=False,
+    show_hint=True,
 ):
     width = max(2, width)
     beside = width >= 48
@@ -705,7 +706,7 @@ def fetch_view(
             emit(text, "1;33")
         else:
             emit(text)
-    if not saved:
+    if not saved and show_hint:
         lines.append("")
         emit(msg["overview_hint"].replace("nmlb ", command + " "))
     return "\n".join(lines) + "\n"

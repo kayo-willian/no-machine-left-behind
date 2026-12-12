@@ -295,20 +295,19 @@ def test_ignore_invalid_saved(home, report, monkeypatch, capsys):
 
 
 def test_external_import(home, report, monkeypatch, capsys):
+    path = home / "external.json"
+    path.write_bytes(dumps(report))
     monkeypatch.setattr(cli, "scan", forbid)
     monkeypatch.setattr(cli, "observations", forbid)
     monkeypatch.setattr(cli, "private_addresses", forbid)
     monkeypatch.setattr(cli, "collect_extra", forbid)
-    path = home / "external.json"
-    path.write_bytes(dumps(report))
-    answers(monkeypatch, ["4", "i", str(path), "0"])
-    monkeypatch.setattr(sys.stdin, "isatty", lambda: True)
-    monkeypatch.setattr(sys.stdout, "isatty", lambda: True)
-    assert cli.main(["menu"], context=LINUX) == 0
+    options = cli.parse(["--no-color"])
+    msg = cli.messages("en")
+    assert cli.show_saved_report(path.read_bytes(), msg, forbid, options) == 0
     out, err = capsys.readouterr()
     assert "Synthetic CPU" in out
     assert "NO MACHINE LEFT BEHIND" in out
-    assert cli.messages("en")["saved_view"] in out
+    assert msg["saved_view"] in out
     assert not err.strip()
     assert not (home / "NMLB").exists()
 

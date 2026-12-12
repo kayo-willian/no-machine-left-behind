@@ -80,30 +80,32 @@ def test_menu_language_slash_q_goes_back(terminal, monkeypatch):
     assert out.count(cli.messages("en")["menu"]) == 2
 
 
-def test_assessment_details_after_summary(terminal, tree, context, monkeypatch):
-    choices = iter(["v", ""])
-    monkeypatch.setattr("builtins.input", lambda prompt: next(choices))
+def test_check_is_noninteractive(terminal, tree, context, monkeypatch):
+    monkeypatch.setattr("builtins.input", lambda prompt: pytest.fail("unexpected input"))
     assert cli.main(["check"], root=tree, context=context) == 0
     out, err = terminal.readouterr()
-    assert cli.messages("en")["details_prompt"] in err
+    assert cli.messages("en")["details_prompt"] not in err
+    assert "SHA-256" not in out
+
+
+def test_check_verbose_is_noninteractive(terminal, tree, context, monkeypatch):
+    monkeypatch.setattr("builtins.input", lambda prompt: pytest.fail("unexpected input"))
+    assert cli.main(["check", "--verbose"], root=tree, context=context) == 0
+    out, err = terminal.readouterr()
+    assert cli.messages("en")["details_prompt"] not in err
     assert "SHA-256" in out
 
 
-def test_assessment_back_after_summary(terminal, tree, context, monkeypatch):
-    monkeypatch.setattr("builtins.input", lambda prompt: "")
-    assert cli.main(["check"], root=tree, context=context) == 0
-    out, err = terminal.readouterr()
-    assert cli.messages("en")["details_prompt"] in err
-    assert "SHA-256" not in out
-
-
-def test_assessment_details_bad_answer(terminal, tree, context, monkeypatch):
-    choices = iter(["x", "/q"])
+def test_menu_separates_upgrades_and_os(terminal, tree, context, monkeypatch):
+    choices = iter(["2", "3", "0"])
     monkeypatch.setattr("builtins.input", lambda prompt: next(choices))
-    assert cli.main(["check"], root=tree, context=context) == 0
+    assert cli.main(["--no-color"], root=tree, context=context) == 0
     out, err = terminal.readouterr()
-    assert cli.messages("en")["bad_answer"] in err
-    assert "SHA-256" not in out
+    msg = cli.messages("en")
+    assert out.index(msg["menu"]) < out.index(msg["catalog_bottlenecks"])
+    assert out.index(msg["catalog_bottlenecks"]) < out.index(msg["choices"])
+    assert out.count("NO MACHINE LEFT BEHIND") == 1
+    assert not err
 
 
 @pytest.mark.parametrize("exception,status", [(KeyboardInterrupt, 130), (EOFError, 0)])

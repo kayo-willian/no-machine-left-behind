@@ -149,7 +149,9 @@ def main(argv=None, *, root=Path("/"), context=None):
 def dashboard(options, msg, warn, root, context):
     """Collect once, then offer independent actions."""
     snapshot = fetch_snapshot(root, context)
-    print_fetch(snapshot[0], snapshot[1], snapshot[3], msg, options, root)
+    print_fetch(
+        snapshot[0], snapshot[1], snapshot[3], msg, options, root, show_hint=False
+    )
     color = bool(palette(sys.stdout, options.no_color))
 
     def local():
@@ -459,7 +461,16 @@ def show_saved_report(data, msg, warn, options):
 
 
 def print_fetch(
-    machine, result, extra, msg, options, root, *, inventory_only=False, saved=False
+    machine,
+    result,
+    extra,
+    msg,
+    options,
+    root,
+    *,
+    inventory_only=False,
+    saved=False,
+    show_hint=True,
 ):
     terminal = sys.stdout.isatty()
     width = terminal_width() if terminal else 80
@@ -492,6 +503,7 @@ def print_fetch(
             saved=saved,
             unicode_logo=unicode_logo,
             command=command_name(),
+            show_hint=show_hint,
         )
     )
     sys.stdout.flush()
