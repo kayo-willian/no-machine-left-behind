@@ -164,7 +164,9 @@ def test_overview_and_menu(tree, context, monkeypatch, capsys):
 
 
 def test_info_is_inventory_only(tree, context, monkeypatch, capsys):
-    monkeypatch.setattr("builtins.input", lambda prompt: pytest.fail("unexpected input"))
+    monkeypatch.setattr(
+        "builtins.input", lambda prompt: pytest.fail("unexpected input")
+    )
     assert cli.main(["info"], root=tree, context=context) == 0
     out = capsys.readouterr().out
     assert "Synthetic CPU" in out
