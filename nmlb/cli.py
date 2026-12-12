@@ -379,10 +379,13 @@ def run_assessment(args, msg, warn, data=None, *, to_stderr=False):
                 warn("bad_answer")
     return 0
 
+
 def run_fetch(args, msg, warn, root, context):
     machine = scan(context or Context.local(root, os.environ), root)
     rules = load_rules()
-    machine, result = assess_with_machine(dumps(machine), datetime.now(timezone.utc), rules)
+    machine, result = assess_with_machine(
+        dumps(machine), datetime.now(timezone.utc), rules
+    )
     validate_assessment(result, rules)
     extra = collect_extra() if root == Path("/") and context is None else None
     terminal = sys.stdout.isatty()

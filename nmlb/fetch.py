@@ -171,9 +171,7 @@ def parse_extra(data):
     base = positive(frequency.get("base"))
     maximum = positive(frequency.get("max"))
     if base or maximum:
-        rows.append(
-            ("fetch_cpu_frequency", f"{base or '?'} / {maximum or '?'} MHz")
-        )
+        rows.append(("fetch_cpu_frequency", f"{base or '?'} / {maximum or '?'} MHz"))
     for gpu in sequence(modules.get("gpu"))[:8]:
         gpu = mapping(gpu)
         text = " · ".join(

@@ -2,6 +2,7 @@ import json
 
 import pytest
 
+from nmlb import cli, fetch
 from nmlb.cli import messages, parse
 from nmlb.fetch import LIMIT, LOGO, extra_lines, parse_extra
 
@@ -67,3 +68,54 @@ def test_invalid_and_missing_data():
 def test_logo_ascii():
     assert all(line.isascii() for line in LOGO)
     assert any("Not dead. Just forgotten." in line for line in LOGO)
+
+
+@pytest.mark.parametrize("lang", ["en", "pt-BR"])
+def test_fetch_command(tree, context, capsys, lang):
+    assert (
+        cli.main(["--lang", lang, "fetch", "--no-color"], root=tree, context=context)
+        == 0
+    )
+    out, err = capsys.readouterr()
+    msg = messages(lang)
+    assert "Not dead. Just forgotten." in out
+    assert "Synthetic CPU" in out
+    assert msg["fetch_unavailable"] in out
+    assert msg["uses"] in out
+    assert "PRIVATE-CANARY" not in out + err
+    assert "\x1b" not in out
+
+
+def test_fixed_configuration(monkeypatch, tmp_path):
+    binary = tmp_path / "fastfetch"
+    binary.write_text("placeholder")
+    binary.chmod(0o700)
+    monkeypatch.setattr(fetch, "BINARIES", (binary,))
+    monkeypatch.setattr(fetch.os, "geteuid", lambda: 1000)
+
+    def capture(argv, directory):
+        assert argv[0] == str(binary)
+        assert argv[1] == "--config"
+        assert argv[3:] == ["--format", "json"]
+        config = json.loads((directory / "config.jsonc").read_text())
+        assert config["modules"] == list(fetch.MODULES)
+        return b'[{"type":"GPU","result":[{"name":"Test GPU"}]}]'
+
+    monkeypatch.setattr(fetch, "capture", capture)
+    assert fetch.collect_extra() == [("fetch_gpu", "Test GPU")]
+    monkeypatch.setattr(fetch.os, "geteuid", lambda: 0)
+    assert fetch.collect_extra() is None
+
+
+def test_failed_backend_falls_back(monkeypatch, tmp_path):
+    binary = tmp_path / "fastfetch"
+    binary.touch()
+    binary.chmod(0o700)
+    monkeypatch.setattr(fetch, "BINARIES", (binary,))
+    monkeypatch.setattr(fetch.os, "geteuid", lambda: 1000)
+
+    def fail(*args):
+        raise TimeoutError
+
+    monkeypatch.setattr(fetch, "capture", fail)
+    assert fetch.collect_extra() is None

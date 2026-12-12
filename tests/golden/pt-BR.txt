@@ -5,6 +5,7 @@ Uso: nmlb [--lang en|pt-BR] [--no-color] [--verbose] COMANDO
   manual   Informa o hardware do computador no GNU/Linux.
   scan     Salva um relatório de hardware em JSON.
   assess   Lê um relatório salvo e sugere possíveis usos.
+  fetch    Visão experimental de hardware com arte ASCII.
 
 Use nmlb para abrir o menu ou nmlb COMANDO --help para ver as opções.
 Use --version para ver a versão.
