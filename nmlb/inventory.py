@@ -273,8 +273,11 @@ def extended_inventory(root, machine, msg, *, private=False, verbose=False):
             capacity = integer(reader, path + "size")
             if capacity:
                 add(
-                    "memory", "inv_edac_dimm", controller + "/" + dimm,
-                    f"{capacity} MiB", text(reader, path + "dimm_mem_type"),
+                    "memory",
+                    "inv_edac_dimm",
+                    controller + "/" + dimm,
+                    f"{capacity} MiB",
+                    text(reader, path + "dimm_mem_type"),
                     text(reader, path + "dimm_dev_type"),
                     text(reader, path + "dimm_edac_mode"),
                 )
@@ -422,8 +425,13 @@ def extended_inventory(root, machine, msg, *, private=False, verbose=False):
         group = "platform" if cls.startswith(("0600", "0601")) else "expansion"
         label = pci_names.get(identity.lower()) or PCI_CLASSES.get(cls[:4], "")
         add(
-            group, "inv_pci", label, name, identity, cls,
-            driver(reader, path.rstrip("/"))
+            group,
+            "inv_pci",
+            label,
+            name,
+            identity,
+            cls,
+            driver(reader, path.rstrip("/")),
         )
         current = text(reader, path + "current_link_speed")
         width = integer(reader, path + "current_link_width", 64)
@@ -470,5 +478,7 @@ def merge_extra(groups, rows, msg, *, verbose=False):
         if key in categories:
             source = "vainfo" if key == "inv_va_profile" else "Fastfetch"
             suffix = f" [{source}]" if verbose else ""
-            groups.setdefault(categories[key], []).append(f"{msg[key]}: {value}{suffix}")
+            groups.setdefault(categories[key], []).append(
+                f"{msg[key]}: {value}{suffix}"
+            )
     return groups

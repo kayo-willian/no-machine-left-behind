@@ -555,7 +555,9 @@ COMPONENT_KEYS = {
 }
 
 
-def groups(machine, msg, rows, native, addresses, detail, *, component=False, sources=None):
+def groups(
+    machine, msg, rows, native, addresses, detail, *, component=False, sources=None
+):
     extra = {}
     for key, value in rows or []:
         if key.startswith("inv_"):
@@ -593,7 +595,9 @@ def groups(machine, msg, rows, native, addresses, detail, *, component=False, so
             suffix = f" [{source}]" if sources and source else ""
             line = f"{msg[key]}: {text}{suffix}"
             if component:
-                group = COMPONENT_KEYS.get(key, ("system", "cpu", "storage", "network")[section])
+                group = COMPONENT_KEYS.get(
+                    key, ("system", "cpu", "storage", "network")[section]
+                )
                 split.setdefault(group, []).append(line)
             else:
                 sections[section].append(line)

@@ -98,8 +98,14 @@ def test_shell_process_is_not_a_shell(report):
 
 def test_component_groups_without_sources(report):
     sections = groups(
-        report, messages("en"), [("fetch_gpu", "Example GPU")], {}, (), True,
-        component=True, sources=False,
+        report,
+        messages("en"),
+        [("fetch_gpu", "Example GPU")],
+        {},
+        (),
+        True,
+        component=True,
+        sources=False,
     )
     assert "GPU: Example GPU" in sections["graphics"]
     assert not any("[Linux]" in line for lines in sections.values() for line in lines)

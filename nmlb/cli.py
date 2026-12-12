@@ -497,8 +497,14 @@ def inventory_data(machine, extra, msg, root, *, verbose=False, collect_apis=Fal
         else ()
     )
     data = groups(
-        machine, msg, extra, native, addresses, True,
-        component=True, sources=verbose,
+        machine,
+        msg,
+        extra,
+        native,
+        addresses,
+        True,
+        component=True,
+        sources=verbose,
     )
     extended = extended_inventory(
         root, machine, msg, private=bool(addresses), verbose=verbose
@@ -509,7 +515,9 @@ def inventory_data(machine, extra, msg, root, *, verbose=False, collect_apis=Fal
         else None
     )
     codecs = collect_video_profiles() if collect_apis and root == Path("/") else []
-    merge_extra(extended, [*(extra or []), *(probes or []), *codecs], msg, verbose=verbose)
+    merge_extra(
+        extended, [*(extra or []), *(probes or []), *codecs], msg, verbose=verbose
+    )
     for group, lines in extended.items():
         data.setdefault(group, []).extend(lines)
     return data
@@ -531,13 +539,12 @@ def inventory_menu(machine, extra, msg, options, root, warn, context):
     color = bool(palette(sys.stdout, options.no_color))
     labels = [msg["inv_group_" + group] for group in INVENTORY_GROUPS]
     while True:
-        index = choose(
-            msg["inv_title"], [*labels, msg["inv_all"]], msg, warn, color
-        )
+        index = choose(msg["inv_title"], [*labels, msg["inv_all"]], msg, warn, color)
         if index is None:
             return
         selection = (
-            INVENTORY_GROUPS if index == len(INVENTORY_GROUPS)
+            INVENTORY_GROUPS
+            if index == len(INVENTORY_GROUPS)
             else (INVENTORY_GROUPS[index],)
         )
         show_inventory(data, msg, options, selection)
@@ -558,8 +565,12 @@ def print_fetch(
 ):
     if inventory_only and not saved:
         data = inventory_data(
-            machine, extra, msg, root,
-            verbose=options.verbose, collect_apis=collect_apis,
+            machine,
+            extra,
+            msg,
+            root,
+            verbose=options.verbose,
+            collect_apis=collect_apis,
         )
         print(heading(msg["inv_title"], bool(palette(sys.stdout, options.no_color))))
         show_inventory(data, msg, options)
