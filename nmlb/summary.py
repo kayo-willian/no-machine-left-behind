@@ -4,6 +4,7 @@ import os
 import textwrap
 from decimal import Decimal
 
+from .assess import comparisons
 from .collectors.common import description
 
 
@@ -294,7 +295,7 @@ def summary(
         line(text, "- ")
     section("choices")
     choices = {}
-    for item in report["distributions"]:
+    for item in comparisons(report):
         if item["active"] and item["verdict"] in ("candidate", "limited"):
             choices.setdefault(
                 item["name"]

@@ -60,10 +60,13 @@ def observations(root):
     if re.fullmatch("[1-9][0-9]{2,8}", khz):
         result["cpu0_freq"] = f"{int(khz) / 1000:g} MHz"
     try:
-        if root != Path("/"):
-            raise OSError
-        stats = os.statvfs(root)
-        if stats.f_frsize and 0 <= stats.f_bavail <= stats.f_blocks and stats.f_blocks:
+        stats = os.statvfs(root) if root == Path("/") else None
+        if (
+            stats
+            and stats.f_frsize
+            and 0 <= stats.f_bavail <= stats.f_blocks
+            and stats.f_blocks
+        ):
             result["root_available"] = (
                 stats.f_bavail * stats.f_frsize,
                 stats.f_blocks * stats.f_frsize,

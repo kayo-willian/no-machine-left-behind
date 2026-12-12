@@ -1,0 +1,70 @@
+{
+  "version": "0.1",
+  "records": [
+    {
+      "id": "debian13-install",
+      "subject": "Debian 13",
+      "url": "https://www.debian.org/releases/trixie/amd64/ch03s04.en.html",
+      "retrieved_at": "2026-12-12",
+      "redistribution_basis": "Independently encoded facts and links only. No source text or third-party dataset redistributed.",
+      "record_license": "GPL-3.0-only",
+      "evidence_class": "documented_requirement",
+      "facts": {
+        "catalog_id": "debian13"
+      }
+    },
+    {
+      "id": "debian12-install",
+      "subject": "Debian 12",
+      "url": "https://www.debian.org/releases/bookworm/i386/ch03s04.en.html",
+      "retrieved_at": "2026-12-12",
+      "redistribution_basis": "Independently encoded facts and links only. No source text or third-party dataset redistributed.",
+      "record_license": "GPL-3.0-only",
+      "evidence_class": "documented_requirement",
+      "facts": {
+        "catalog_id": "debian12"
+      }
+    },
+    {
+      "id": "mint223",
+      "subject": "Linux Mint 22.3",
+      "url": "https://blog.linuxmint.com/?p=4981",
+      "retrieved_at": "2026-12-12",
+      "redistribution_basis": "Independently encoded facts and links only. No source text or third-party dataset redistributed.",
+      "record_license": "GPL-3.0-only",
+      "evidence_class": "documented_requirement",
+      "facts": {
+        "image": "Xfce amd64",
+        "architecture": "amd64",
+        "mode": "desktop",
+        "minimum": "2 GB",
+        "disk": "20 GB",
+        "display": "1024x768",
+        "support_month": "2029-04",
+        "support_url": "https://linuxmint.com/download_all.php",
+        "architecture_url": "https://linuxmint-installation-guide.readthedocs.io/en/latest/choose.html"
+      }
+    },
+    {
+      "id": "ubuntu2404",
+      "subject": "Ubuntu Server 24.04 LTS",
+      "url": "https://documentation.ubuntu.com/server/reference/installation/system-requirements/",
+      "retrieved_at": "2026-12-12",
+      "redistribution_basis": "Independently encoded facts and links only. No source text or third-party dataset redistributed.",
+      "record_license": "GPL-3.0-only",
+      "evidence_class": "documented_requirement",
+      "facts": {
+        "image": "ISO amd64",
+        "architecture": "amd64",
+        "mode": "no_desktop",
+        "minimum": "1.5 GB",
+        "recommended": "3 GB",
+        "disk": "5 GB",
+        "suggested_disk": "25 GB",
+        "support_month": "2029-05",
+        "support_url": "https://ubuntu.com/about/release-cycle",
+        "architecture_url": "https://documentation.ubuntu.com/server/reference/installation/system-requirements/"
+      }
+    }
+  ]
+}

@@ -1,0 +1,167 @@
+{
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": "0.1"
+    },
+    "records": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256,
+            "pattern": "^[a-z][a-z0-9_-]+$"
+          },
+          "subject": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "url": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256,
+            "pattern": "^https://[a-z0-9.-]+/[^\\s]*$"
+          },
+          "retrieved_at": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256,
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          },
+          "redistribution_basis": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "record_license": {
+            "const": "GPL-3.0-only"
+          },
+          "evidence_class": {
+            "enum": [
+              "documented_requirement",
+              "manufacturer_specification",
+              "observed_compatibility",
+              "local_heuristic"
+            ]
+          },
+          "facts": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "catalog_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
+                  }
+                },
+                "required": [
+                  "catalog_id"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "image": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
+                  },
+                  "architecture": {
+                    "const": "amd64"
+                  },
+                  "mode": {
+                    "enum": [
+                      "desktop",
+                      "no_desktop"
+                    ]
+                  },
+                  "minimum": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256,
+                    "pattern": "^[1-9][0-9]{0,4}(\\.[0-9])? (GB|MB)$"
+                  },
+                  "recommended": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256,
+                    "pattern": "^[1-9][0-9]{0,4}(\\.[0-9])? (GB|MB)$"
+                  },
+                  "disk": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256,
+                    "pattern": "^[1-9][0-9]{0,4}(\\.[0-9])? (GB|MB)$"
+                  },
+                  "suggested_disk": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256,
+                    "pattern": "^[1-9][0-9]{0,4}(\\.[0-9])? (GB|MB)$"
+                  },
+                  "display": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
+                  },
+                  "support_month": {
+                    "type": "string",
+                    "pattern": "^[0-9]{4}-[0-9]{2}$"
+                  },
+                  "support_url": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256,
+                    "pattern": "^https://[a-z0-9.-]+/[^\\s]*$"
+                  },
+                  "architecture_url": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256,
+                    "pattern": "^https://[a-z0-9.-]+/[^\\s]*$"
+                  }
+                },
+                "required": [
+                  "image",
+                  "architecture",
+                  "mode",
+                  "minimum",
+                  "disk",
+                  "support_month",
+                  "support_url",
+                  "architecture_url"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "subject",
+          "url",
+          "retrieved_at",
+          "redistribution_basis",
+          "record_license",
+          "evidence_class",
+          "facts"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1,
+      "maxItems": 256
+    }
+  },
+  "required": [
+    "version",
+    "records"
+  ],
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

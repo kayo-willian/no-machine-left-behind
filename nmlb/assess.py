@@ -2,6 +2,7 @@
 
 import re
 from datetime import date, timezone
+from decimal import Decimal
 
 from .findings import basis, evidence, findings
 
@@ -11,6 +12,9 @@ def clock_status(today, updated, entry):
     if today < updated or today < verified:
         return "untrusted"
     end = entry.get("support_end")
+    # Month precision upstream. Stop screening at the start of that month.
+    if entry.get("support_month") and today.isoformat()[:7] >= entry["support_month"]:
+        return "stale"
     if (today - verified).days > 180 or (end and today >= date.fromisoformat(end)):
         return "stale"
     return "trusted_for_rules"
@@ -18,7 +22,7 @@ def clock_status(today, updated, entry):
 
 def byte_count(amount):
     number, unit = amount.split()
-    return int(number) * {"MB": 2**20, "GB": 2**30}[unit]
+    return int(Decimal(number) * {"MB": 2**20, "GB": 2**30}[unit])
 
 
 def value(fact):
@@ -226,14 +230,21 @@ def decide(report, entry, mode, clock, alerts):
         missing.append("catalog." + clock)
     requirements = entry.get("requirements") or {}
     limits = requirements.get(mode)
-    if not limits or not {"minimum", "recommended", "disk"} <= limits.keys():
+    required = (
+        {"minimum", "disk"}
+        if entry.get("minimum_only")
+        else {"minimum", "recommended", "disk"}
+    )
+    if not limits or not required <= limits.keys():
         limits = None
     if not entry["active"] or not limits:
         missing.append("catalog." + entry.get("id", "debian13") + "." + mode)
     ram = disk_state = "unknown"
     if limits:
         ram, pending = ram_result(
-            memory, byte_count(limits["minimum"]), byte_count(limits["recommended"])
+            memory,
+            byte_count(limits["minimum"]),
+            byte_count(limits.get("recommended", limits["minimum"])),
         )
         missing.extend(pending)
         target, disk_state, pending = select_disk(
@@ -414,3 +425,36 @@ def evaluate(report, *, sha256, now, tool, rules):
         profiles=profiles,
         distributions=distributions,
     )
+
+
+def display_report(machine, report, rules):
+    """Add separate image comparisons only after validating the v0.1 report."""
+    today = date.fromisoformat(report["generated_at"][:10])
+    updated = date.fromisoformat(rules["updated_at"])
+    rows = []
+    for entry in rules["images"]:
+        clock = clock_status(today, updated, entry)
+        for mode in entry["requirements"]:
+            result = decide(machine, entry, mode, clock, report["findings"])
+            result["basis"]["url"] = rules["references"][entry["reference"]]
+            rows.append(
+                dict(
+                    result,
+                    id=entry["id"] + "_" + mode,
+                    **{
+                        k: entry[k]
+                        for k in (
+                            "name",
+                            "image",
+                            "active",
+                            "verified_at",
+                            "support_month",
+                        )
+                    },
+                )
+            )
+    return dict(report, supplemental=rows)
+
+
+def comparisons(report):
+    return [*report["distributions"], *report.get("supplemental", ())]

@@ -2,6 +2,7 @@
 
 import hashlib
 
+from .assess import comparisons
 from .render import clean
 
 HEADER = "NMLB AssessmentReport 0.1"
@@ -42,7 +43,7 @@ def render(report, msg, references, hardware=()):
     ]
     for group in ("findings", "profiles", "distributions"):
         lines.extend(["", msg[group].upper()])
-        for item in report[group]:
+        for item in comparisons(report) if group == "distributions" else report[group]:
             params = dict(item["params"])
             if "indicator" in params:
                 params["indicator"] = {
@@ -67,10 +68,20 @@ def render(report, msg, references, hardware=()):
                     lines.append("  " + msg["checked"].format(date=item["verified_at"]))
                     if item["clock_status"] != "trusted_for_rules":
                         lines.append("  " + msg[item["clock_status"]])
+                if "support_month" in item:
+                    lines.append(
+                        "  " + msg["support_month"].format(month=item["support_month"])
+                    )
                 if sentence != msg[item["verdict"]]:
                     lines.append("  " + sentence)
                 if "minimum" in params:
-                    lines.append("  " + msg["requirements"].format(**params))
+                    template = (
+                        "requirements" if "recommended" in params else "minimum_only"
+                    )
+                    lines.append("  " + msg[template].format(**params))
+                    for check in item["checks"]:
+                        if check.startswith(("display_", "suggested_")):
+                            lines.append("  " + msg[check])
                     lines.append(
                         "  "
                         + msg["ram_" + params["ram"]]

@@ -241,7 +241,7 @@
   "workload_reason_ram": "RAM",
   "workload_reason_cores": "CPU cores",
   "workload_reason_disk": "disk capacity",
-  "workload_reason_network": "network driver",
+  "workload_reason_network": "network driver and active link",
   "workload_reason_graphics": "graphics driver",
   "workload_reason_64bit": "64-bit CPU",
   "workload_reason_virtualization": "CPU virtualization",
@@ -278,5 +278,11 @@
   "cpu0_freq": "CPU0 maximum",
   "budget_met": "within local resource budget",
   "heuristic_label": "Local estimates",
-  "overview_hint": "nmlb info · detailed criteria     nmlb menu · save or import"
+  "overview_hint": "nmlb info · detailed criteria     nmlb menu · save or import",
+  "minimum_only": "Minimum RAM {minimum}, disk {disk_requirement}.",
+  "suggested_25_GB": "Ubuntu suggests 25 GB or more for storage. Verify free space before installing.",
+  "display_1024x768": "Check the 1024×768 display requirement. Mint documents a workaround for smaller screens.",
+  "support_month": "Support horizon {month} (month precision).",
+  "cpu_arch": "CPU architecture",
+  "target_capacity": "needs one {amount} drive"
 }

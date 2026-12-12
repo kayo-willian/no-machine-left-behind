@@ -1,4 +1,4 @@
-"""Conservative workload screening for the interactive overview.
+"""Conservative workload screening for the overview.
 
 These are local heuristic starting budgets, not application requirements or
 benchmarks. They do not change the versioned assessment report.
@@ -35,7 +35,7 @@ def evaluate_workloads(machine, report):
         ram = None
     cores = value(cpu["physical_cores"])
     network = any(
-        value(adapter["driver_bound"]) is True
+        value(adapter["driver_bound"]) is True and value(adapter["operstate"]) == "up"
         for adapter in machine["network"]["adapters"]
     )
     graphics = any(
@@ -89,9 +89,10 @@ def evaluate_workloads(machine, report):
 
 def workload_lines(machine, report, msg):
     lines = [msg["workload_note"]]
-    for name, status, reasons, memory, cores, disk in evaluate_workloads(
-        machine, report
+    for profile, result in zip(
+        PROFILES, evaluate_workloads(machine, report), strict=True
     ):
+        name, status, reasons, memory, cores, disk = result
         budget = f"{memory} GiB RAM / {cores} {msg['cores']} / {disk} GiB"
         detail = ", ".join(msg["workload_reason_" + key] for key in reasons)
         text = f"{msg['workload_' + name]}: {msg['workload_status_' + status]}"
@@ -100,10 +101,7 @@ def workload_lines(machine, report, msg):
                 None,
                 (
                     budget,
-                    ", ".join(
-                        msg["workload_reason_" + key]
-                        for key in next(p[4] for p in PROFILES if p[0] == name)
-                    ),
+                    ", ".join(msg["workload_reason_" + key] for key in profile[4]),
                 ),
             )
         )

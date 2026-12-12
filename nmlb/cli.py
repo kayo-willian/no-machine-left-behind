@@ -7,6 +7,7 @@ from datetime import datetime, timezone
 from importlib.resources import files
 from pathlib import Path
 
+from .assess import display_report
 from .assessment import (
     assess_with_machine,
     load_rules,
@@ -353,6 +354,8 @@ def run_assessment(args, msg, warn, data=None, *, to_stderr=False):
         return 3
     validate_assessment(result, rules)
     interactive = False
+    if args.format == "text":
+        result = display_report(machine, result, rules)
     if args.format == "json":
         output = (
             json.dumps(
@@ -419,7 +422,7 @@ def fetch_snapshot(root, context):
     )
     validate_assessment(result, rules)
     extra = collect_extra() if root == Path("/") and context is None else None
-    return machine, result, rules, extra
+    return machine, display_report(machine, result, rules), rules, extra
 
 
 def print_fetch(machine, result, extra, msg, options, root):
@@ -452,7 +455,7 @@ def run_fetch(args, msg, warn, root, context):
     machine, result, rules, extra = fetch_snapshot(root, context)
     print_fetch(machine, result, extra, msg, args, root)
     if args.verbose:
-        print(render(result, msg, rules["references"], hardware(machine, msg)).decode())
+        print(render(result, msg, rules["references"]).decode())
     if not has_hardware(machine):
         warn("empty")
         return 6

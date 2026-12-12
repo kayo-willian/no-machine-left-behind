@@ -26,6 +26,8 @@ jobs:
           python -m venv isolated
           isolated/bin/python -m pip install --no-index --no-deps wheels/*.whl
           isolated/bin/nmlb --lang pt-BR --help | grep "Uso:"
+          isolated/bin/nmlb --lang en | grep 'NO MACHINE LEFT BEHIND'
+          isolated/bin/nmlb --lang pt-BR info | grep 'Placa-mãe'
           isolated/bin/nmlb --lang pt-BR check | grep 'Possibilidades de uso'
           python -c 'print("\n" * 14 + "s")' | isolated/bin/nmlb manual --label Lab -o - > manual.json
           isolated/bin/nmlb assess manual.json | grep 'Manually declared'

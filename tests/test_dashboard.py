@@ -28,3 +28,23 @@ def test_wordmark_next_to_system(report, width):
     assert "NO MACHINE LEFT BEHIND" in first
     assert first.index("NO MACHINE LEFT BEHIND") >= max(map(len, fetch.LOGO))
     assert all(len(line) <= width for line in view.splitlines())
+
+
+def test_wifi_needs_a_link_not_ethernet(report, monkeypatch):
+    from nmlb.model import detected
+
+    report["memory"]["usable_bytes"] = detected(4 * 2**30, "proc:meminfo")
+    report["cpu"]["physical_cores"] = detected(2, "sysfs:cpu")
+    monkeypatch.setattr(
+        "nmlb.workloads.select_disk", lambda *args: (None, "enough", [])
+    )
+    adapter = {
+        "kind": detected("wifi", "sysfs:net"),
+        "driver_bound": detected(True, "sysfs:net"),
+    }
+    report["network"]["adapters"] = [adapter]
+    for state, expected in [("down", "unknown"), ("up", "candidate")]:
+        adapter["operstate"] = detected(state, "sysfs:net")
+        rows = {r[0]: r[1] for r in evaluate_workloads(report, {"findings": []})}
+        assert rows["home_server"] == expected
+        assert rows["modern_games"] != "candidate"

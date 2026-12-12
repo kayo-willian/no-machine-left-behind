@@ -261,3 +261,36 @@ def test_unsolicited_addresses_are_not_names():
         )
         == []
     )
+
+
+def test_host_allowlist():
+    data = [
+        {
+            "type": "Host",
+            "result": {
+                "vendor": "Example",
+                "name": "Notebook",
+                "serial": "PRIVATE",
+                "uuid": "PRIVATE",
+                "hostname": "PRIVATE",
+            },
+        }
+    ]
+    assert parse_extra(json.dumps(data).encode()) == [("computer", "Example Notebook")]
+
+
+def test_backend_output_and_runtime_bounds(tmp_path, monkeypatch):
+    import sys
+
+    monkeypatch.setattr(fetch, "LIMIT", 512)
+    with pytest.raises(ValueError):
+        fetch.capture(
+            [sys.executable, "-c", "import sys;sys.stderr.write('x'*513)"], tmp_path
+        )
+    monkeypatch.setattr(fetch, "TIMEOUT", 0.15)
+    with pytest.raises(TimeoutError):
+        fetch.capture([sys.executable, "-c", "import time;time.sleep(10)"], tmp_path)
+
+
+def test_units_stay_with_numbers():
+    assert list(fetch.wrap("Available 7.8 GiB", 15)) == ["Available", "7.8 GiB"]

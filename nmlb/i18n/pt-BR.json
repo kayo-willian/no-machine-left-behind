@@ -241,7 +241,7 @@
   "workload_reason_ram": "RAM",
   "workload_reason_cores": "núcleos da CPU",
   "workload_reason_disk": "capacidade do disco",
-  "workload_reason_network": "driver de rede",
+  "workload_reason_network": "driver de rede e link ativo",
   "workload_reason_graphics": "driver de vídeo",
   "workload_reason_64bit": "CPU 64 bits",
   "workload_reason_virtualization": "virtualização da CPU",
@@ -278,5 +278,11 @@
   "cpu0_freq": "Máximo da CPU0",
   "budget_met": "dentro da estimativa local",
   "heuristic_label": "Estimativas locais",
-  "overview_hint": "nmlb info · critérios detalhados     nmlb menu · salvar ou importar"
+  "overview_hint": "nmlb info · critérios detalhados     nmlb menu · salvar ou importar",
+  "minimum_only": "RAM mínima de {minimum}, disco de {disk_requirement}.",
+  "suggested_25_GB": "O Ubuntu sugere 25 GB ou mais de armazenamento. Verifique o espaço livre antes de instalar.",
+  "display_1024x768": "Confira o requisito de tela de 1024×768. O Mint documenta uma alternativa para telas menores.",
+  "support_month": "Horizonte de suporte {month} (precisão mensal).",
+  "cpu_arch": "Arquitetura da CPU",
+  "target_capacity": "requer {amount} em um único disco"
 }

@@ -3,6 +3,7 @@
 import json
 import math
 import os
+import re
 import selectors
 import signal
 import subprocess
@@ -12,6 +13,7 @@ import time
 import unicodedata
 from pathlib import Path
 
+from .assess import comparisons
 from .collectors.common import description
 from .model import _check_depth, _unique
 from .summary import attention, hardware, size
@@ -29,6 +31,7 @@ MODULES = (
     "DE",
     "WM",
     "Terminal",
+    "Host",
     "Board",
     "Bios",
     "CPU",
@@ -237,6 +240,12 @@ def parse_extra(data):
             name = safe(item.get("name"))
             rows.append(("fetch_display", f"{name} {width}x{height}{rate}".strip()))
     kernel = mapping(modules.get("kernel"))
+    host = mapping(modules.get("host"))
+    model = safe(host.get("name"))
+    if model:
+        rows.append(
+            ("computer", " ".join(filter(None, (safe(host.get("vendor")), model))))
+        )
     board = mapping(modules.get("board"))
     bios = mapping(modules.get("bios"))
     for key, values in (
@@ -312,6 +321,8 @@ def collect_extra():
     if binary is None:
         return None
     try:
+        if binary.stat().st_mode & 0o6022:
+            return None
         with tempfile.TemporaryDirectory(prefix="nmlb-fetch-") as name:
             directory = Path(name)
             config = directory / "config.jsonc"
@@ -352,7 +363,9 @@ def wrap(text, width):
             else 1
         )
 
+    text = re.sub(r"(?<=\d) (?=(?:[KMGTPE]i?B|MHz|GHz|Mb/s|Hz)\b)", "\u00a0", text)
     for line in textwrap.wrap(text, width=width, break_on_hyphens=False):
+        line = line.replace("\u00a0", " ")
         start = used = 0
         for i, c in enumerate(line):
             n = cells(c)
@@ -397,10 +410,26 @@ def groups(machine, msg, rows, native, addresses, detail):
             source = "Linux"
         put(section, key, *values, required=required, source=source)
 
-    put(0, "computer", *local.get(msg["computer"], []), required=True, source="Linux")
+    if machine["machine"]["model"]["value"] is None and "computer" in extra:
+        field(0, "computer", required=True)
+    else:
+        put(
+            0,
+            "computer",
+            *local.get(msg["computer"], []),
+            required=True,
+            source="Linux",
+        )
     field(0, "fetch_os", "os_label", True)
     field(0, "fetch_board", required=True)
     if detail:
+        if rows:
+            put(
+                0,
+                "fetch_shell",
+                safe(Path(os.getenv("SHELL", "")).name),
+                source="SHELL",
+            )
         if "fetch_kernel" not in extra:
             put(
                 0,
@@ -427,6 +456,17 @@ def groups(machine, msg, rows, native, addresses, detail):
         for key in ("cpu0_freq", "fetch_cpu_frequency", "fetch_dimm", "fetch_swap"):
             field(1, key, required=key == "fetch_dimm")
         put(1, "power_supply", required=True)
+        cpu = machine["cpu"]
+        arch = cpu["architecture"]["value"]
+        capable = cpu["cpu_64bit_capable"]["value"]
+        put(
+            1,
+            "cpu_arch",
+            arch,
+            ("64 bit" if capable else "32 bit") if capable is not None else "",
+            required=True,
+            source="Linux",
+        )
     field(2, "disks", "disks", True)
     firmware = machine["firmware"]
     mode = firmware["boot_mode"]["value"]
@@ -480,22 +520,32 @@ def groups(machine, msg, rows, native, addresses, detail):
 
 def options(report, msg):
     selected = {}
-    for item in report["distributions"]:
+    for item in comparisons(report):
         if not item["active"] or item["verdict"] not in ("candidate", "limited"):
             continue
         name = item["name"] + " " + item["image"]
-        selected.setdefault((name, item["verdict"]), []).append(item["mode"])
-    for (name, status), modes in selected.items():
+        reasons = []
+        params = item["params"]
+        if params["ram"] in ("low", "below"):
+            reasons.append(msg["short_ram_" + params["ram"]])
+        if params["disk"] == "below":
+            reasons.append(
+                msg["target_capacity"].format(amount=params["disk_requirement"])
+            )
+        selected.setdefault((name, item["verdict"], ", ".join(reasons)), []).append(
+            item["mode"]
+        )
+    for (name, status, reason), modes in selected.items():
         if name == "Debian 12 i386" and any(
             n == "Debian 13 amd64" and v == "candidate" and set(modes) <= set(other)
-            for (n, v), other in selected.items()
+            for (n, v, _), other in selected.items()
         ):
             continue
         yield " · ".join(
             (
                 name,
                 msg["both_modes" if len(modes) == 2 else modes[0]],
-                msg["workload_status_" + status],
+                msg["workload_status_" + status] + (f" ({reason})" if reason else ""),
             )
         )
 

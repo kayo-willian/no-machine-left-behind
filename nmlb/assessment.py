@@ -7,6 +7,7 @@ import platform
 from datetime import date
 from importlib.resources import files
 
+from . import catalog as knowledge
 from .assess import evaluate
 from .model import _check_depth, _matches, _unique, loads
 from .scan import VERSION
@@ -26,10 +27,17 @@ def load_rules():
         catalog = read("distributions")
     except FileNotFoundError:
         catalog = []
+    references = read("references")
+    images = (
+        knowledge.images(catalog, references, knowledge.read("sources"))
+        if catalog
+        else []
+    )
     return dict(
         **read("profiles"),
         distributions=catalog,
-        references=read("references"),
+        images=images,
+        references=references,
     )
 
 
