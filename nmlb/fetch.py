@@ -192,11 +192,22 @@ def parse_extra(data):
     if uptime is not None:
         minutes = uptime // 60000
         rows.append(
-            ("fetch_uptime", f"{minutes // 1440}d {minutes // 60 % 24}h {minutes % 60}m")
+            (
+                "fetch_uptime",
+                f"{minutes // 1440}d {minutes // 60 % 24}h {minutes % 60}m",
+            )
         )
     packages = mapping(modules.get("packages"))
     counts = []
-    for name in ("rpm", "dpkg", "pacman", "flatpakSystem", "flatpakUser", "snap", "apk"):
+    for name in (
+        "rpm",
+        "dpkg",
+        "pacman",
+        "flatpakSystem",
+        "flatpakUser",
+        "snap",
+        "apk",
+    ):
         count = positive(packages.get(name))
         if count:
             counts.append(f"{count} ({name})")
@@ -211,7 +222,9 @@ def parse_extra(data):
         item = mapping(modules.get(module))
         name = safe(item.get("prettyName")) or safe(item.get("processName"))
         text = " ".join(
-            filter(None, (name, safe(item.get("version")), safe(item.get("protocolName"))))
+            filter(
+                None, (name, safe(item.get("version")), safe(item.get("protocolName")))
+            )
         )
         if text:
             rows.append((key, text))
@@ -243,7 +256,15 @@ def parse_extra(data):
     for gpu in sequence(modules.get("gpu"))[:8]:
         gpu = mapping(gpu)
         text = " · ".join(
-            filter(None, (safe(gpu.get("vendor")), safe(gpu.get("name")), safe(gpu.get("driver")), safe(gpu.get("type"))))
+            filter(
+                None,
+                (
+                    safe(gpu.get("vendor")),
+                    safe(gpu.get("name")),
+                    safe(gpu.get("driver")),
+                    safe(gpu.get("type")),
+                ),
+            )
         )
         if text:
             freq = positive(gpu.get("frequency"))
@@ -343,8 +364,6 @@ def fetch_view(machine, report, msg, rows, width=100, color=False):
             overview.append(f"{label}: {value}")
     for line in extra_lines(rows, msg)[1:]:
         overview.append(line.replace(" · ", ": ", 1))
-    if not rows:
-        overview.append(msg["fetch_unavailable"])
 
     def colored(text, code):
         return f"\033[{code}m{text}\033[0m" if color else text
