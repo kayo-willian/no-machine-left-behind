@@ -1,38 +1,36 @@
-# NMLB architecture: hardware knowledge and reuse
+# NMLB architecture
 
-Status: experimental design, not a release specification. Keep the stable main branch and all existing report compatibility until an explicit merge decision.
+[Português do Brasil](../pt-BR/architecture.md)
 
-## Product contract
+Current development contract for `main` (package version 0.1.0). This is not a guarantee of hardware or workload compatibility.
 
-Running `nmlb` should immediately display a readable hardware inventory, useful reuse suggestions, compatible Linux options and the highest-priority limitations. It must then exit by default. Interactive actions can be offered through an explicit `nmlb menu`, with existing commands retained. No forced menu or repeated evidence paragraphs. The interface is bilingual (English and Brazilian Portuguese), uses a narrow vertical N/M/L/B wordmark beside four separated groups, respects terminal width and NO_COLOR, and never assumes that an unavailable fact is false.
+## Product and interface
 
-## Boundaries
+NMLB is an offline GNU/Linux toolkit for inventory, hardware assessment and reuse. `nmlb` displays a compact hardware overview and broad reuse roles, then opens the menu when stdin and stdout are interactive. Redirected output exits without prompting. The main menu separates reuse, detailed inventory, upgrades, operating systems, saved reports, contributions and language. The detailed inventory opens one component at a time or all components through its first option. `nmlb info` prints all sections without the logo; verbose output includes provenance. Keep the yellow visual identity, readable terminal widths, NO_COLOR support and EN/PT-BR parity. `menu` and `fetch` are compatibility aliases.
 
-- Collection: use native read-only Linux collectors, plus optional Fastfetch C executable with bounded output and runtime. Prefer stable hardware identifiers and precise provenance. No privileged subprocess or installation at runtime. No automatic SMART queries until the physical validation issue is resolved.
-- Knowledge: version-controlled JSON source records in a packaged knowledge directory; SQLite may be generated locally when scale requires it, rather than becoming a mandatory runtime service. Each record has a stable ID, subject, facts, source URL, retrieval date, redistribution basis and evidence class (manufacturer specification, documented requirement, observed compatibility or local heuristic). Never import entire third-party datasets without reviewing their license. Unknown or stale records do not establish compatibility.
-- Evaluation: pure deterministic functions. Match CPU/GPU/device IDs when evidence is strong; distinguish detected facts from external specifications. Compare verified requirements by OS image, architecture, supported lifetime, workload and actual available resources. Capacity, filesystem free space, CPU instruction flags and graphics capabilities are different facts. Do not rank CPU performance by core count alone or imply that a driver proves game compatibility.
-- Presentation: short grouped output. Display details, sources and reasons only on demand. Keep exported reports versioned, sanitized and compatible; no IPs, serial numbers, MAC addresses or hostnames in saved reports. An optional local-only RFC1918 IPv4 or IPv6 ULA display does not prove internet connectivity and must not trigger network traffic.
+## Boundaries and components
 
-## First implementation milestone
+| Layer | Location | Responsibility |
+| --- | --- | --- |
+| CLI and localization | `cli.py`, `i18n/` | Commands, menus, translations and exit codes |
+| Versioned collection | `scan.py`, `collectors/`, `model.py` | Read-only Linux facts and structured unknowns |
+| Live inventory | `live.py`, `fetch.py`, `inventory.py` | Supplementary system details, optional Fastfetch/vainfo and grouped display |
+| Knowledge | `knowledge/`, `rules/`, `catalog.py` | Source-backed records, distribution comparisons and reuse scenarios |
+| Assessment | `assess.py`, `assessment.py`, `findings.py` | Deterministic report evaluation and evidence |
+| Reuse planning | `reuse.py`, `reuse_capacity.py` | Application scenarios, resource budgets, bottlenecks and optional references |
+| Reports and rendering | `reports.py`, `io.py`, `summary.py`, `render.py`, `report_text.py` | Validated inputs, safe publication, human-readable output |
+| Contracts and tests | `schemas/`, packaged schemas, `tests/` | Schema validation, synthetic hardware fixtures and regressions |
 
-1. Repair the existing experimental CI and run the full suite. Do not weaken tests to obtain a green run.
-2. Replace the current fetch layout with four compact sections: system; CPU/GPU/RAM; storage/firmware; network/peripherals. Render a narrow vertical wordmark beside the groups at 80+ columns; use full-width plain text on smaller terminals. Avoid repeated CPU/GPU rows, long lines, and the default eight-option menu.
-3. Provide a deeper inventory command (`nmlb info`), preserving `scan`, `assess`, `manual`, `check`, and `fetch`. Add `nmlb menu` for interactive actions. Missing motherboard, DIMM, power supply and hardware model facts must be reported as unknown, never guessed or fetched with root. Allow private local addresses only as a display-only observation.
-4. Create the initial public knowledge schema and validation tests. Migrate or reference existing Debian records rather than silently changing their meaning. Add a small set of individually verified distribution requirements from official upstream documentation, with explicit supported architectures and dates; distinguish research-only entries. Consider Linux Mint, Lubuntu, Fedora, antiX and MX Linux; do not activate entries until requirements and support are checked. Prefer the appropriate 64-bit image when supported.
-5. Group use cases by actionable outcome (candidate, needs verification, limited), not a long flat list of arbitrary thresholds. Provide a concise reason per group; keep full criteria in the detail view. Distinguish documented software requirements from local screening heuristics. Preserve the safety of existing JSON reports.
-6. Validate on the current Fedora host, a narrow terminal, redirected output and synthetic old-machine fixtures. Test the Debian host separately when available. Document actual tests and unknowns.
+Module paths above are relative to `nmlb/` except the top-level schema and test directories.
 
-## Candidate sources for review
+## Evidence and safety
 
-- Official distribution install/release documentation; the current catalog contains Debian source links.
-- PCI ID Repository: https://pci-ids.ucw.cz/
-- USB IDs: https://usb-ids.gowdy.us/
-- Linux Hardware Project: https://linux-hardware.org/
-- Linux Kernel Driver Database: https://cateee.net/lkddb/
-- Intel product specifications: https://www.intel.com/content/www/us/en/ark.html
+The versioned MachineReport and AssessmentReport are separate from supplemental live inventory. Imported reports must not borrow current-host facts. Local IP display is limited to eligible local terminal sessions; redirected inventory and saved reports omit it. Never store serials, MACs, hostnames or secrets. Optional subprocesses must remain bounded and fail gracefully; runtime uses the Python standard library and does not modify system configuration, install software, elevate privileges or upload data. Active SMART is disabled pending physical validation.
 
-These are research leads, not a permission to redistribute their contents or proof of compatibility. Record license and evidence scope before any ingestion. Do not upload hardware probes automatically.
+Knowledge records distinguish manufacturer specifications, documented requirements, observations and heuristics. Preserve source links, dates, units and redistribution terms. The 157 reuse profiles in ten areas and 29 groups use local planning budgets; they are not official requirements or measured performance. Selected workloads have calculators. Distribution recommendations depend on recorded requirements and available evidence. Penguin Scripts links are optional and restricted to exact supported targets; NMLB never executes them.
 
-## Acceptance
+## Validation and development
 
-Full lint and tests green, clean output on Fedora, no regressions to report safety or legacy commands, explicit source provenance and missing-data handling. Keep work on experimental/fastfetch-core; no main merge or release without review. Prioritize a coherent working slice over additional unvalidated features.
+Upstream development is on `main`. Contributions use the [contribution guide](../../CONTRIBUTING.md). Test changes with Ruff, Pytest and isolated wheel installation; see [verification](../verification.md). Preserve old report readability, schemas, privacy and safety. Physical coverage remains incomplete, including SMART, DIMMs, graphical APIs and legacy machines. Missing facts are not inferred as confirmed.
+
+Research leads include official distribution and manufacturer documentation, PCI/USB identifiers and the Linux kernel documentation. Review licensing before incorporating any third-party data. Do not automatically upload hardware probes.

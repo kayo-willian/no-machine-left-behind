@@ -6,11 +6,13 @@ Descubra se um computador Linux antigo pode servir como desktop leve ou servidor
 
 ## Instale para seu usuário
 
-Use Linux, Python 3.11 ou superior e o `pipx` da sua distribuição. Em uma cópia confiável deste repositório, abra o terminal na pasta que contém `pyproject.toml` e execute sem sudo.
+Use Linux, Python 3.11 ou superior e o `pipx` da sua distribuição. Instale também o Git e execute sem sudo:
 
 ```sh
-pipx install .
+pipx install git+https://github.com/kayo-willian/no-machine-left-behind.git@main
 ```
+
+Em uma cópia local confiável, use `pipx install .` na pasta de `pyproject.toml`.
 
 O pipx cria um ambiente isolado. Se ele avisar que a pasta dos comandos está fora do PATH, execute `pipx ensurepath` e reabra o terminal. A instalação pode baixar ferramentas de compilação. O NMLB usa apenas a biblioteca padrão do Python em execução. Para experimentar sem instalar, use `python3 -B -m nmlb` na pasta do projeto.
 
@@ -37,6 +39,8 @@ Execute `nmlb` para ver o inventário local, o resumo compacto e o menu interati
 - **7** Contribuir com informações de hardware
 - **8** Alterar idioma
 - **0** Sair
+
+Na opção 2, escolha 1 para exibir o inventário completo ou 2–12 para consultar um componente. Use `nmlb info --verbose` para ver fontes e `nmlb --no-color info > hardware.txt` para exportar texto revisável.
 
 Os relatórios de hardware ficam na pasta Documentos configurada, em `NMLB/reports`. Se ela estiver indisponível, o destino será `~/NMLB/reports`. Revise os relatórios antes de compartilhar.
 

@@ -1,0 +1,30 @@
+name: Feature or improvement
+description: Propose an improvement to inventory, assessment, documentation or usability.
+title: "[Enhancement] "
+body:
+  - type: markdown
+    attributes:
+      value: English or Brazilian Portuguese is welcome. Keep submissions free of private machine data.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem should this solve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+      description: Describe the use case, expected behavior and affected components.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence, references and alternatives
+      description: Include official sources for hardware or software requirements; distinguish estimates from observations.
+  - type: textarea
+    id: validation
+    attributes:
+      label: Suggested validation
+      description: How could this be tested safely?

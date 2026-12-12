@@ -17,7 +17,7 @@ As perguntas vão para stderr e as respostas vêm de stdin. Fim da entrada ou ca
 
 ## Encontrar e importar relatórios
 
-No Linux, o destino padrão de `scan` e `manual` é **Documentos/NMLB/reports**. O NMLB lê a entrada XDG_DOCUMENTS_DIR entre aspas no arquivo user-dirs.dirs em XDG_CONFIG_HOME ou ~/.config. Aceita caminhos absolutos e iniciados por $HOME/ sem executar comandos. Na ausência do arquivo, procura uma pasta Documents ou Documentos existente. Se Documentos estiver indisponível ou insegura, usa **~/NMLB/reports**. Gravar sem `-o` mostra a pasta exata da biblioteca (relativa a `~` quando possível) e o nome do arquivo, que é o mesmo destino reaberto pela opção **4**.
+No Linux, o destino padrão de `scan` e `manual` é **Documentos/NMLB/reports**. O NMLB lê a entrada XDG_DOCUMENTS_DIR entre aspas no arquivo user-dirs.dirs em XDG_CONFIG_HOME ou ~/.config. Aceita caminhos absolutos e iniciados por $HOME/ sem executar comandos. Na ausência do arquivo, procura uma pasta Documents ou Documentos existente. Se Documentos estiver indisponível ou insegura, usa **~/NMLB/reports**. Gravar sem `-o` mostra a pasta exata da biblioteca (relativa a `~` quando possível) e o nome do arquivo, que é o mesmo destino reaberto pela opção **6**.
 
 Só a gravação cria as subpastas do NMLB, com modo 0700 ou mais restrito. Uma biblioteca existente insegura é recusada. Nomes automáticos usam horário UTC e um sufixo numérico em caso de colisão. O apelido fica dentro do JSON. Destinos explícitos com `-o` seguem as verificações de segurança existentes. Use `--force` apenas para substituir intencionalmente um relatório de hardware válido em caminho explícito.
 

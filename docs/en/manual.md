@@ -17,7 +17,7 @@ The questionnaire uses stdin and stderr. EOF or cancellation before saving retur
 
 ## Find and import reports
 
-On Linux, the default for both `scan` and `manual` is **Documents/NMLB/reports**. NMLB reads the quoted XDG_DOCUMENTS_DIR entry in user-dirs.dirs under XDG_CONFIG_HOME or ~/.config, accepting absolute paths and $HOME/ paths without running shell code. Without a configuration file it looks for an existing Documents or Documentos folder. An unavailable or unsafe documents directory falls back to **~/NMLB/reports**. Saving without `-o` prints the exact library folder (shown relative to `~` where possible) and the file name, so the destination is the same one reopened by **4**.
+On Linux, the default for both `scan` and `manual` is **Documents/NMLB/reports**. NMLB reads the quoted XDG_DOCUMENTS_DIR entry in user-dirs.dirs under XDG_CONFIG_HOME or ~/.config, accepting absolute paths and $HOME/ paths without running shell code. Without a configuration file it looks for an existing Documents or Documentos folder. An unavailable or unsafe documents directory falls back to **~/NMLB/reports**. Saving without `-o` prints the exact library folder (shown relative to `~` where possible) and the file name, so the destination is the same one reopened by **6**.
 
 Only saving creates the NMLB subdirectories, with mode 0700 or stricter. An unsafe existing library is rejected. Default filenames use UTC and a numeric suffix on collision. Nicknames stay inside JSON. Explicit `-o` destinations follow the usual safety checks. Only request `--force` when deliberately replacing a valid machine report at an explicit path.
 
