@@ -33,6 +33,7 @@ MODULES = (
     "DE",
     "WM",
     "Terminal",
+    "Shell",
     "Host",
     "Board",
     "Bios",
@@ -41,7 +42,7 @@ MODULES = (
     "Memory",
     {"type": "Swap", "separate": False},
     {"type": "Disk", "folders": "/", "useAvailable": True},
-    "PhysicalMemory",
+    {"type": "PhysicalMemory", "showEmptySlots": True},
 )
 
 LOGO = (
@@ -260,6 +261,12 @@ def parse_extra(data):
         )
         if text:
             rows.append((key, text))
+    shell = mapping(modules.get("shell"))
+    shell_name = safe(shell.get("prettyName")) or safe(shell.get("processName"))
+    if shell_name:
+        rows.append(
+            ("fetch_shell", " ".join(filter(None, (shell_name, safe(shell.get("version"))))))
+        )
     for item in sequence(modules.get("display"))[:8]:
         item = mapping(item)
         pixels = mapping(item.get("output"))
@@ -273,7 +280,18 @@ def parse_extra(data):
                 else ""
             )
             name = safe(item.get("name"))
-            rows.append(("fetch_display", f"{name} {width}x{height}{rate}".strip()))
+            physical = mapping(item.get("physical"))
+            mm_width = positive(physical.get("width"))
+            mm_height = positive(physical.get("height"))
+            dimensions = ""
+            if mm_width and mm_height and max(mm_width, mm_height) < 10000:
+                dimensions = f' · {math.hypot(mm_width, mm_height) / 25.4:.1f}"'
+            display_type = item.get("type")
+            if display_type in ("Builtin", "External"):
+                dimensions += " · " + display_type
+            rows.append(
+                ("fetch_display", f"{name} {width}x{height}{rate}{dimensions}".strip())
+            )
     kernel = mapping(modules.get("kernel"))
     host = mapping(modules.get("host"))
     model = safe(host.get("name"))
@@ -313,6 +331,11 @@ def parse_extra(data):
             if freq:
                 text += f" · {freq} MHz"
             rows.append(("fetch_gpu", text))
+            memory = mapping(gpu.get("memory"))
+            for memory_type, key in (("dedicated", "inv_gpu_dedicated"), ("shared", "inv_gpu_shared")):
+                capacity = positive(mapping(memory.get(memory_type)).get("total"))
+                if capacity is not None:
+                    rows.append((key, f"{safe(gpu.get('name'))}: {capacity / 2**30:.2f} GiB"))
     memory = mapping(modules.get("memory"))
     swap = modules.get("swap")
     if isinstance(swap, list):
@@ -340,15 +363,50 @@ def parse_extra(data):
             if filesystem:
                 rows.append(("fetch_filesystem", filesystem))
         break
-    for item in sequence(modules.get("physicalmemory"))[:16]:
+    dimms = sequence(modules.get("physicalmemory"))[:32]
+    for item in dimms:
         item = mapping(item)
         capacity = positive(item.get("size"))
         if capacity is not None and item.get("installed") is not False:
             rows.append(("fetch_dimm", (capacity, safe(item.get("type")))))
+        if item.get("installed") is False:
+            locator = safe(item.get("locator"))
+            if locator:
+                rows.append(("inv_empty_slot", locator))
+        if capacity is not None and item.get("installed") is not False:
+            fields = [
+                safe(item.get("locator")),
+                safe(item.get("formFactor")),
+                safe(item.get("vendor")),
+                safe(item.get("partNumber")),
+            ]
+            running = positive(item.get("runningSpeed"))
+            maximum = positive(item.get("maxSpeed"))
+            if running and running <= 20000:
+                fields.append(f"{running} MT/s")
+            if maximum and maximum <= 20000:
+                fields.append(f"max {maximum} MT/s")
+            if item.get("ecc") is True:
+                fields.append("ECC")
+            if any(fields):
+                rows.append(("inv_dimm_details", " · ".join(filter(None, fields))))
+    opengl = mapping(modules.get("opengl"))
+    for key, field in (("inv_opengl", "version"), ("inv_gl_renderer", "renderer")):
+        label = safe(opengl.get(field))
+        if label:
+            rows.append((key, label))
+    vulkan = mapping(modules.get("vulkan"))
+    version = safe(vulkan.get("apiVersion"))
+    if version:
+        rows.append(("inv_vulkan", version))
+        for gpu in sequence(vulkan.get("gpus"))[:8]:
+            label = safe(mapping(gpu).get("name"))
+            if label:
+                rows.append(("inv_vulkan_device", label))
     return rows
 
 
-def collect_extra():
+def collect_extra(modules=MODULES):
     # Do not run a third-party collector with elevated privileges.
     if os.geteuid() == 0:
         return None
@@ -361,7 +419,7 @@ def collect_extra():
         with tempfile.TemporaryDirectory(prefix="nmlb-fetch-") as name:
             directory = Path(name)
             config = directory / "config.jsonc"
-            config.write_text(json.dumps({"modules": MODULES}), encoding="utf-8")
+            config.write_text(json.dumps({"modules": modules}), encoding="utf-8")
             output = capture(
                 [str(binary), "--config", str(config), "--format", "json"], directory
             )
@@ -415,10 +473,15 @@ def wrap(text, width):
 def groups(machine, msg, rows, native, addresses, detail):
     extra = {}
     for key, value in rows or []:
+        if key.startswith("inv_"):
+            continue
         if key == "fetch_dimm":
             value = " ".join(filter(None, (size(value[0], msg), value[1])))
         elif isinstance(value, tuple):
+            used, total = value
             value = " / ".join(size(v, msg) for v in value)
+            if key in ("fetch_memory", "fetch_swap") and total:
+                value += f" ({used / total:.0%})"
         extra.setdefault(key, []).append(value)
     local = {}
     for line in hardware(machine, msg):
@@ -464,12 +527,11 @@ def groups(machine, msg, rows, native, addresses, detail):
         )
     field(0, "fetch_os", "os_label")
     field(0, "fetch_board")
-    put(
-        0,
-        "fetch_shell",
-        safe(Path(os.getenv("SHELL", "")).name) if rows else "",
-        source="SHELL",
-    )
+    if "fetch_shell" in extra:
+        field(0, "fetch_shell")
+    elif native:
+        field(0, "fetch_shell")
+    field(0, "inv_locale")
     if "fetch_kernel" not in extra:
         put(
             0,
@@ -491,7 +553,7 @@ def groups(machine, msg, rows, native, addresses, detail):
         field(0, key)
     field(1, "processor", "processor")
     field(1, "fetch_gpu", "display_label")
-    field(1, "fetch_memory" if "fetch_memory" in extra else "usable", "usable")
+    field(1, "fetch_memory" if "fetch_memory" in extra or "fetch_memory" in native else "usable", "usable")
     for key in ("fetch_cpu_frequency", "fetch_dimm", "fetch_swap"):
         field(1, key)
     cpu = machine["cpu"]
@@ -521,6 +583,13 @@ def groups(machine, msg, rows, native, addresses, detail):
             source="Intel",
         )
         if detail:
+            put(1, "inv_cpu_socket", facts.get("socket", ""), source="Intel")
+            if "tdp_w" in facts:
+                put(1, "inv_cpu_tdp", f"{facts['tdp_w']} W", source="Intel")
+            if "sdp_w" in facts:
+                put(1, "inv_cpu_sdp", f"{facts['sdp_w']} W", source="Intel")
+            if "cache_mb" in facts:
+                put(1, "inv_cpu_catalog_cache", f"{facts['cache_mb']} MB", source="Intel")
             put(1, "spec_source", spec["url"])
     if detail:
         field(1, "cpu0_freq")
@@ -544,6 +613,10 @@ def groups(machine, msg, rows, native, addresses, detail):
         )
     else:
         field(2, "fetch_root")
+    if "root_used" in native:
+        used, total = native["root_used"]
+        if total:
+            put(2, "inv_root_used", f"{size(used, msg)} ({used / total:.0%})", source="Linux")
     field(2, "fetch_bios")
     field(2, "fetch_filesystem")
     for disk in machine["storage"]["devices"][:4]:
@@ -630,6 +703,7 @@ def fetch_view(
     inventory_only=False,
     saved=False,
     show_hint=True,
+    extended=None,
 ):
     width = max(2, width)
     beside = width >= 48
@@ -696,6 +770,18 @@ def fetch_view(
                 params["indicator"]
             ]
             emit(msg[item["message_key"]].format(**params))
+    if extended:
+        # Technical detail is separated by component, not mixed into the logo.
+        for group in (
+            "platform", "cpu", "memory", "storage", "graphics", "network",
+            "virtualization", "power", "thermal", "expansion",
+        ):
+            extra_rows = extended.get(group, ())
+            if extra_rows:
+                lines.append("")
+                emit(msg["inv_group_" + group], "1;33")
+                for line in extra_rows:
+                    emit(line)
     if inventory_only:
         return "\n".join(lines) + "\n"
     lines.append("")

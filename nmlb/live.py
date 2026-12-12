@@ -87,6 +87,13 @@ def private_addresses(root):
 def observations(root):
     reader = Reader(root, time.monotonic() + 2)
     result = {}
+    if root == Path("/"):
+        shell = Path(os.getenv("SHELL", "")).name
+        if re.fullmatch(r"[A-Za-z0-9_.+-]{1,40}", shell):
+            result["fetch_shell"] = shell
+        locale = os.getenv("LC_ALL") or os.getenv("LC_MESSAGES") or os.getenv("LANG", "")
+        if re.fullmatch(r"[A-Za-z0-9_.@-]{1,64}", locale):
+            result["inv_locale"] = locale
     board = []
     for field in ("board_vendor", "board_name"):
         try:
@@ -110,6 +117,11 @@ def observations(root):
                 stats.f_bavail * stats.f_frsize,
                 stats.f_blocks * stats.f_frsize,
             )
+            if 0 <= stats.f_bfree <= stats.f_blocks:
+                result["root_used"] = (
+                    (stats.f_blocks - stats.f_bfree) * stats.f_frsize,
+                    stats.f_blocks * stats.f_frsize,
+                )
     except OSError:
         pass
     try:

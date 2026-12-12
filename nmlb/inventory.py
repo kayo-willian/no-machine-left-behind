@@ -274,3 +274,21 @@ def extended_inventory(root, machine, msg, *, private=False):
             speed = read(reader, path + "speed")
             add("expansion", "inv_usb", pair, f"{speed} Mb/s" if re.fullmatch(r"\d{1,6}(?:\.\d{1,3})?", speed) else "")
     return groups
+
+
+def merge_extra(groups, rows, msg):
+    """Only already allowlisted Fastfetch values may reach the extended view."""
+    categories = {
+        "inv_empty_slot": "memory",
+        "inv_dimm_details": "memory",
+        "inv_gpu_dedicated": "graphics",
+        "inv_gpu_shared": "graphics",
+        "inv_opengl": "graphics",
+        "inv_gl_renderer": "graphics",
+        "inv_vulkan": "graphics",
+        "inv_vulkan_device": "graphics",
+    }
+    for key, value in rows or []:
+        if key in categories:
+            groups.setdefault(categories[key], []).append(f"{msg[key]}: {value}")
+    return groups

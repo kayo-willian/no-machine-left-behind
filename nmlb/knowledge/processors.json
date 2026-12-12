@@ -16,7 +16,10 @@
         "base_mhz": 3400,
         "max_mhz": 3900,
         "max_memory_gb": 32,
-        "memory_type": "DDR3 1333/1600"
+        "memory_type": "DDR3 1333/1600",
+        "socket": "FCLGA1155",
+        "tdp_w": 77,
+        "cache_mb": 8
       }
     },
     {
@@ -34,7 +37,10 @@
         "base_mhz": 1440,
         "max_mhz": 1920,
         "max_memory_gb": 2,
-        "memory_type": "DDR3L-RS 1600"
+        "memory_type": "DDR3L-RS 1600",
+        "socket": "UTFCBGA592",
+        "sdp_w": 2,
+        "cache_mb": 2
       }
     }
   ]
