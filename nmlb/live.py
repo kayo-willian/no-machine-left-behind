@@ -12,6 +12,10 @@ from pathlib import Path
 from .collectors.common import description
 from .collectors.reader import Reader
 
+SHELL_NAMES = frozenset(
+    ("bash", "sh", "dash", "zsh", "fish", "ksh", "mksh", "tcsh", "csh", "ash", "nu")
+)
+
 PRIVATE = tuple(
     map(
         ipaddress.ip_network,
@@ -89,7 +93,7 @@ def observations(root):
     result = {}
     if root == Path("/"):
         shell = Path(os.getenv("SHELL", "")).name
-        if re.fullmatch(r"[A-Za-z0-9_.+-]{1,40}", shell):
+        if shell in SHELL_NAMES:
             result["fetch_shell"] = shell
         locale = (
             os.getenv("LC_ALL") or os.getenv("LC_MESSAGES") or os.getenv("LANG", "")

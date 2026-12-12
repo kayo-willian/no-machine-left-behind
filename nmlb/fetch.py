@@ -16,6 +16,7 @@ from pathlib import Path
 from .assess import comparisons
 from .collectors.common import description
 from .device_names import device_name
+from .live import SHELL_NAMES
 from .model import _check_depth, _unique
 from .processors import processor_spec
 from .reuse import compact_overview
@@ -263,7 +264,7 @@ def parse_extra(data):
             rows.append((key, text))
     shell = mapping(modules.get("shell"))
     shell_name = safe(shell.get("prettyName")) or safe(shell.get("processName"))
-    if shell_name:
+    if shell_name.casefold() in SHELL_NAMES:
         rows.append(
             (
                 "fetch_shell",
@@ -436,6 +437,31 @@ def collect_extra(modules=MODULES):
         return None
 
 
+def configured_shell_version(name):
+    """Read a known system shell's version, without loading startup files."""
+    patterns = {
+        "bash": r"GNU bash, version (\d+(?:\.\d+){1,3})",
+        "zsh": r"zsh (\d+(?:\.\d+){1,3})",
+        "fish": r"fish, version (\d+(?:\.\d+){1,3})",
+    }
+    if name not in patterns or os.geteuid() == 0:
+        return name
+    binary = Path("/usr/bin") / name
+    try:
+        if not binary.is_file() or not os.access(binary, os.X_OK):
+            return name
+        if binary.stat().st_mode & 0o6022:
+            return name
+        with tempfile.TemporaryDirectory(prefix="nmlb-shell-") as folder:
+            raw = capture([str(binary), "--version"], Path(folder))
+        match = re.match(patterns[name], raw.decode("utf-8", errors="replace"))
+        if match:
+            return f"{name} {match[1]}"
+    except (OSError, ValueError, subprocess.SubprocessError):
+        pass
+    return name
+
+
 def video_profiles(data):
     """Extract advertised VA-API profiles only, never raw driver output."""
     if len(data) > LIMIT:
@@ -570,8 +596,9 @@ def groups(machine, msg, rows, native, addresses, detail):
         )
     field(0, "fetch_os", "os_label")
     field(0, "fetch_board")
-    if "fetch_shell" in extra:
-        put(0, "fetch_shell", *extra["fetch_shell"], source="Fastfetch")
+    shell = extra.get("fetch_shell", [""])[0]
+    if shell and shell.split()[0].casefold() in SHELL_NAMES:
+        put(0, "fetch_shell", shell, source="Fastfetch")
     elif native:
         field(0, "fetch_shell")
     field(0, "inv_locale")

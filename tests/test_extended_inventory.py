@@ -79,3 +79,18 @@ def test_video_profile_allowlist():
     assert video_profiles(raw) == [
         ("inv_va_profile", "VAProfileH264Main: VAEntrypointVLD")
     ]
+
+
+def test_shell_process_is_not_a_shell(report):
+    payload = [{"type": "Shell", "result": {"prettyName": "nmlb", "version": "0.1.0"}}]
+    assert parse_extra(json.dumps(payload).encode()) == []
+    sections = groups(
+        report,
+        messages("en"),
+        [("fetch_shell", "nmlb")],
+        {"fetch_shell": "bash 5.3.15"},
+        (),
+        False,
+    )
+    assert "Shell: bash 5.3.15" in sections[0]
+    assert not any("Shell: nmlb" in line for line in sections[0])

@@ -14,7 +14,12 @@ from .assessment import (
     validate_assessment,
     validate_previous,
 )
-from .fetch import collect_extra, collect_video_profiles, fetch_view
+from .fetch import (
+    collect_extra,
+    collect_video_profiles,
+    configured_shell_version,
+    fetch_view,
+)
 from .inventory import extended_inventory, merge_extra
 from .io import publish, read_report
 from .live import observations, private_addresses
@@ -511,6 +516,10 @@ def print_fetch(
         )
         codecs = collect_video_profiles() if collect_apis and root == Path("/") else []
         merge_extra(extended, [*(extra or []), *(probes or []), *codecs], msg)
+    native = {} if saved else observations(root)
+    if root == Path("/") and native.get("fetch_shell"):
+        if not any(key == "fetch_shell" for key, _ in extra or []):
+            native["fetch_shell"] = configured_shell_version(native["fetch_shell"])
     sys.stdout.write(
         fetch_view(
             machine,
@@ -519,7 +528,7 @@ def print_fetch(
             extra,
             width,
             bool(colors),
-            native={} if saved else observations(root),
+            native=native,
             addresses=addresses,
             detail=not saved
             and (inventory_only or options.command == "info" or options.verbose),
