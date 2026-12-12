@@ -1,8 +1,8 @@
 # Scenario-based reuse assessment
 
-Open `nmlb menu`, select 2, then an area, group and application. Each of the 157 existing profiles has a stated light-use scenario and an independently authored local planning budget for total usable host RAM (including a host allowance), physical cores and free space on the current root. Selected file/media services also have a link-speed target. These are not vendor minimums, benchmarks, or guarantees. The budget is for one scenario at a time; build profiles are explicit combined scenarios, not automatic sums. Actual OS, dependencies and software version still matter.
+Open `nmlb`, select 1, then an area, group and application. Each of the 157 existing profiles has a stated light-use scenario and an independently authored local planning budget for total usable host RAM (including a host allowance), physical cores and free space on the current root. Selected file/media services also have a link-speed target. These are not vendor minimums, benchmarks, or guarantees. The budget is for one scenario at a time; build profiles are explicit combined scenarios, not automatic sums. Actual OS, dependencies and software version still matter.
 
-The compact machine overview names example services that meet the budgets or meet them conditionally. It identifies relevant capacity constraints and gives OS candidates from the existing offline, source-backed distribution rules. No new OS should be installed merely because the host is old. Arch Linux and other distributions can be assessed without Penguin Scripts.
+The compact machine overview names broad light-use roles; individual applications, upgrades and OS candidates are available in separate menu actions. No new OS should be installed merely because the host is old. Arch Linux and other distributions can be assessed without Penguin Scripts.
 
 - Suitable: measured resources meet the stated scenario; check disk integrity and software availability separately.
 - Suitable with checks: resources meet the scenario, but an additional relevant capability/dependency needs validation.

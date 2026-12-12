@@ -26,16 +26,16 @@ python3 -m venv .venv
 
 ## Primeira verificação
 
-Execute `nmlb` para ver a [ficha local](fetch.md) e sair. Use `nmlb info` para aprofundar a identificação e `nmlb menu` para as ações abaixo. O resumo mostra processador, memória, armazenamento, possíveis usos, opções de Linux e pontos de atenção. Uma opção candidata é uma estimativa inicial. Confira a saúde do disco, o espaço livre e a compatibilidade do hardware antes de instalar.
+Execute `nmlb` para ver o inventário local, o resumo compacto e o menu interativo. Com entrada ou saída redirecionada, exibe o resumo e encerra. Use `nmlb info` somente para o inventário e `nmlb check` para avaliação sem interação. O Fastfetch é opcional. IPs privados podem aparecer no terminal local. Redirecione a saída antes de compartilhar.
 
-- **1** mostra detalhes técnicos.
-- **2** abre o [questionário manual](manual.md). Pressione Enter quando não souber a resposta. Revise e escolha salvar ou salvar e avaliar.
-- **3** salva um relatório de hardware com um apelido opcional para o computador.
-- **4** mostra a pasta da biblioteca e abre um relatório pelo número, com apelido separado de fabricante/modelo e data legível. Pressione **I** para importar um arquivo externo; caminho inválido permite tentar de novo sem sair da tela.
-- **5** mostra orientações de recuperação.
-- **6** altera o idioma durante a sessão.
-- **7** atualiza a análise local.
-- **0** sai do menu. Ctrl+D em uma linha vazia do menu encerra o programa e Ctrl+C interrompe a operação.
+- **1** Explorar opções de reaproveitamento
+- **2** Melhorias de hardware
+- **3** Recomendações de sistema operacional
+- **4** Salvar relatório de hardware
+- **5** Abrir relatório salvo
+- **6** Contribuir com informações de hardware
+- **7** Alterar idioma
+- **0** Sair
 
 Os relatórios de hardware ficam na pasta Documentos configurada, em `NMLB/reports`. Se ela estiver indisponível, o destino será `~/NMLB/reports`. Revise os relatórios antes de compartilhar.
 

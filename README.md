@@ -30,7 +30,7 @@ pipx install .
 nmlb
 ```
 
-The default command shows the local inventory and a compact reuse overview, then exits. Run `nmlb menu` and choose Explore reuse options for practical next tests, or use `nmlb info` for detailed inventory. Fastfetch is optional. Private IPs can appear on a local terminal. Redirect the output before sharing it.
+Run `nmlb` for the local inventory, a compact summary and the interactive menu. With redirected input or output it prints the summary and exits. Use `nmlb info` for hardware inventory only and `nmlb check` for a noninteractive assessment. Fastfetch is optional. Private IPs can appear on a local terminal. Redirect output before sharing.
 
 [Overview and privacy](docs/en/fetch.md) · [Knowledge records](nmlb/knowledge/sources.json)
 

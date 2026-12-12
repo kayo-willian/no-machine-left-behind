@@ -1,8 +1,8 @@
 # Avaliação de reaproveitamento por cenário
 
-Abra `nmlb menu`, escolha 2, depois uma área, grupo e aplicação. Cada um dos 157 perfis existentes possui cenário leve explícito e orçamento local de planejamento de RAM utilizável total (inclui reserva do host), núcleos físicos e espaço livre na raiz atual. Alguns serviços de arquivos e mídia também possuem alvo de velocidade do link. Não são requisitos mínimos oficiais, benchmarks ou garantias. O orçamento vale para um cenário por vez; os perfis combinados são cenários explícitos, não somas automáticas. SO, dependências e versão do software continuam relevantes.
+Abra `nmlb`, escolha 1, depois uma área, grupo e aplicação. Cada um dos 157 perfis existentes possui cenário leve explícito e orçamento local de planejamento de RAM utilizável total (inclui reserva do host), núcleos físicos e espaço livre na raiz atual. Alguns serviços de arquivos e mídia também possuem alvo de velocidade do link. Não são requisitos mínimos oficiais, benchmarks ou garantias. O orçamento vale para um cenário por vez; os perfis combinados são cenários explícitos, não somas automáticas. SO, dependências e versão do software continuam relevantes.
 
-O resumo apresenta exemplos de serviços cujos recursos atendem aos orçamentos ou atendem condicionalmente, destaca gargalos e sugere sistemas com base nas regras offline existentes e suas fontes. Não é preciso trocar um SO funcional só porque o computador é antigo. Arch Linux e outras distribuições são avaliados independentemente do Penguin Scripts.
+O resumo apresenta áreas de uso leve; aplicações, melhorias e opções de SO ficam em ações separadas. Não é preciso trocar um SO funcional só porque o computador é antigo. Arch Linux e outras distribuições são avaliados independentemente do Penguin Scripts.
 
 - Adequado: recursos medidos atendem ao cenário; confira integridade do disco e disponibilidade do software.
 - Adequado com verificações: recursos atendem, mas capacidade adicional ou dependência precisa de validação.

@@ -30,7 +30,7 @@ pipx install .
 nmlb
 ```
 
-O comando padrão exibe o inventário local e um resumo de reaproveitamento, depois encerra. Use `nmlb menu` e escolha Explorar opções de reaproveitamento para próximos testes práticos, ou `nmlb info` para o inventário detalhado. O Fastfetch é opcional. IPs privados podem aparecer no terminal local. Redirecione a saída antes de compartilhá-la.
+Execute `nmlb` para ver o inventário local, o resumo compacto e o menu interativo. Com entrada ou saída redirecionada, exibe o resumo e encerra. Use `nmlb info` somente para o inventário e `nmlb check` para avaliação sem interação. O Fastfetch é opcional. IPs privados podem aparecer no terminal local. Redirecione a saída antes de compartilhar.
 
 [Visão geral e privacidade](docs/pt-BR/fetch.md) · [Registros de conhecimento](nmlb/knowledge/sources.json)
 
