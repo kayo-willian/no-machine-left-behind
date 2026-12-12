@@ -236,8 +236,8 @@ def test_physical_interface_classification(tmp_path):
     physical.mkdir(parents=True)
     virtual.mkdir(parents=True)
     (physical / "device").symlink_to("../..")
-    (folder / "lan0").symlink_to("../../../" + str(physical.relative_to(tmp_path)))
-    (folder / "docker0").symlink_to("../../../" + str(virtual.relative_to(tmp_path)))
+    (folder / "lan0").symlink_to("../../" + str(physical.relative_to(tmp_path / "sys")))
+    (folder / "docker0").symlink_to("../../" + str(virtual.relative_to(tmp_path / "sys")))
     assert physical_interfaces(Reader(tmp_path, time.monotonic() + 2)) == ["lan0"]
 
 
