@@ -13,6 +13,7 @@ from .assessment import (
     validate_assessment,
     validate_previous,
 )
+from .fetch import collect_extra, fetch_view
 from .io import publish, read_report
 from .manual import Cancelled, Form, ask_label, label, questionnaire
 from .model import dumps, walk_facts
@@ -52,6 +53,8 @@ def parse(argv):
             sub.add_argument("--format", choices=("text", "json"), default="text")
         if name == "assess":
             sub.add_argument("report", nargs="?")
+    fetch = commands.add_parser("fetch")
+    fetch.add_argument("--no-color", action="store_true", default=argparse.SUPPRESS)
     return parser.parse_args(argv)
 
 
@@ -72,7 +75,7 @@ def main(argv=None, *, root=Path("/"), context=None):
     # Select translated usage errors even when argument parsing fails.
     language = None
     for index, token in enumerate(argv):
-        if token in ("scan", "assess", "check", "manual"):
+        if token in ("scan", "assess", "check", "manual", "fetch"):
             break
         if token == "--lang" and index + 1 < len(argv):
             language = argv[index + 1]
@@ -202,6 +205,8 @@ def assess_manual(args, msg, warn, data):
 
 
 def execute(args, msg, warn, root, context):
+    if args.command == "fetch":
+        return run_fetch(args, msg, warn, root, context)
     if args.command == "assess":
         return run_assessment(args, msg, warn)
     if args.command == "manual":
@@ -372,4 +377,19 @@ def run_assessment(args, msg, warn, data=None, *, to_stderr=False):
                 sys.stdout.buffer.flush()
             else:
                 warn("bad_answer")
+    return 0
+
+def run_fetch(args, msg, warn, root, context):
+    machine = scan(context or Context.local(root, os.environ), root)
+    rules = load_rules()
+    machine, result = assess_with_machine(dumps(machine), datetime.now(timezone.utc), rules)
+    validate_assessment(result, rules)
+    extra = collect_extra() if root == Path("/") and context is None else None
+    terminal = sys.stdout.isatty()
+    width = min(160, shutil.get_terminal_size().columns) if terminal else 80
+    colors = palette(sys.stdout, args.no_color)
+    sys.stdout.write(fetch_view(machine, result, msg, extra, width, bool(colors)))
+    if not has_hardware(machine):
+        warn("empty")
+        return 6
     return 0

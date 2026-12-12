@@ -239,7 +239,7 @@ def recommendations(machine, report, msg):
     return [msg[key] for key in keys if key in msg]
 
 
-def summary(machine, report, msg, colors, width=80):
+def summary(machine, report, msg, colors, width=80, extra_hardware=()):
     lines = []
 
     def line(text, indent="  ", role=None):
@@ -257,6 +257,8 @@ def summary(machine, report, msg, colors, width=80):
     line("NMLB · " + msg["title"], "", "title")
     section("hardware")
     for text in hardware(machine, msg):
+        line(text)
+    for text in extra_hardware:
         line(text)
     for item in report["findings"]:
         key = item["message_key"]
