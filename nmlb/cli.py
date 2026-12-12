@@ -14,7 +14,7 @@ from .assessment import (
     validate_assessment,
     validate_previous,
 )
-from .fetch import collect_extra, fetch_view
+from .fetch import collect_extra, collect_video_profiles, fetch_view
 from .inventory import extended_inventory, merge_extra
 from .io import publish, read_report
 from .live import observations, private_addresses
@@ -509,7 +509,10 @@ def print_fetch(
             if collect_apis and root == Path("/")
             else None
         )
-        merge_extra(extended, [*(extra or []), *(probes or [])], msg)
+        codecs = (
+            collect_video_profiles() if collect_apis and root == Path("/") else []
+        )
+        merge_extra(extended, [*(extra or []), *(probes or []), *codecs], msg)
     sys.stdout.write(
         fetch_view(
             machine,

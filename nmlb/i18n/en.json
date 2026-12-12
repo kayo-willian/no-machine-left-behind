@@ -566,5 +566,6 @@
   "inv_cpu_socket": "CPU package/socket (manufacturer)",
   "inv_cpu_tdp": "Nominal TDP (not measured power)",
   "inv_cpu_sdp": "Scenario design power (not TDP)",
-  "inv_cpu_catalog_cache": "Manufacturer cache"
+  "inv_cpu_catalog_cache": "Manufacturer cache",
+  "inv_va_profile": "Advertised VA-API profile / entry point"
 }

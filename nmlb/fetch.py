@@ -436,6 +436,35 @@ def collect_extra(modules=MODULES):
         return None
 
 
+def video_profiles(data):
+    """Extract advertised VA-API profiles only, never raw driver output."""
+    if len(data) > LIMIT:
+        return []
+    values = set()
+    for line in data.decode("utf-8", errors="replace").splitlines():
+        match = re.fullmatch(
+            r"\s*(VAProfile[A-Za-z0-9_]{1,50})\s*:\s*"
+            r"(VAEntrypoint(?:VLD|EncSlice|EncSliceLP|EncPicture|VideoProc))\s*",
+            line,
+        )
+        if match:
+            values.add(f"{match[1]}: {match[2]}")
+    return [("inv_va_profile", value) for value in sorted(values)[:64]]
+
+
+def collect_video_profiles():
+    binary = Path("/usr/bin/vainfo")
+    if os.geteuid() == 0 or not binary.is_file() or not os.access(binary, os.X_OK):
+        return []
+    try:
+        if binary.stat().st_mode & 0o6022:
+            return []
+        with tempfile.TemporaryDirectory(prefix="nmlb-video-") as name:
+            return video_profiles(capture([str(binary)], Path(name)))
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return []
+
+
 def extra_lines(rows, msg):
     if not rows:
         return [msg["fetch_unavailable"]]
@@ -517,7 +546,13 @@ def groups(machine, msg, rows, native, addresses, detail):
         values = extra.get(key, [])
         source = "Fastfetch"
         if key in native:
-            values = [native[key]]
+            value = native[key]
+            if key in ("fetch_memory", "fetch_swap"):
+                used, total = value
+                value = " / ".join(size(v, msg) for v in value)
+                if total:
+                    value += f" ({used / total:.0%})"
+            values = [value]
             source = "Linux"
         if not values and fallback:
             values = local.get(msg[fallback], [])

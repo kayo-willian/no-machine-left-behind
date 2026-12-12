@@ -383,6 +383,7 @@ def merge_extra(groups, rows, msg):
         "inv_gl_renderer": "graphics",
         "inv_vulkan": "graphics",
         "inv_vulkan_device": "graphics",
+        "inv_va_profile": "graphics",
     }
     for key, value in rows or []:
         if key in categories:

@@ -566,5 +566,6 @@
   "inv_cpu_socket": "Encapsulamento/socket da CPU (fabricante)",
   "inv_cpu_tdp": "TDP nominal (não é consumo medido)",
   "inv_cpu_sdp": "Potência de cenário de projeto (não é TDP)",
-  "inv_cpu_catalog_cache": "Cache informado pelo fabricante"
+  "inv_cpu_catalog_cache": "Cache informado pelo fabricante",
+  "inv_va_profile": "Perfil / ponto de entrada VA-API anunciado"
 }

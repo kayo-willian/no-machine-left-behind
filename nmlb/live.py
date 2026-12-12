@@ -91,9 +91,25 @@ def observations(root):
         shell = Path(os.getenv("SHELL", "")).name
         if re.fullmatch(r"[A-Za-z0-9_.+-]{1,40}", shell):
             result["fetch_shell"] = shell
-        locale = os.getenv("LC_ALL") or os.getenv("LC_MESSAGES") or os.getenv("LANG", "")
+        locale = (
+            os.getenv("LC_ALL") or os.getenv("LC_MESSAGES") or os.getenv("LANG", "")
+        )
         if re.fullmatch(r"[A-Za-z0-9_.@-]{1,64}", locale):
             result["inv_locale"] = locale
+        memory = {}
+        for line in read(reader, "proc/meminfo").splitlines():
+            match = re.fullmatch(
+                r"(MemTotal|MemAvailable|SwapTotal|SwapFree):\s*(\d{1,16})\s+kB",
+                line,
+            )
+            if match:
+                memory[match[1]] = int(match[2]) * 1024
+        for key, total, available in (
+            ("fetch_memory", "MemTotal", "MemAvailable"),
+            ("fetch_swap", "SwapTotal", "SwapFree"),
+        ):
+            if total in memory and 0 <= memory.get(available, -1) <= memory[total]:
+                result[key] = (memory[total] - memory[available], memory[total])
     board = []
     for field in ("board_vendor", "board_name"):
         try:
