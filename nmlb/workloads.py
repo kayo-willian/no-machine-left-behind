@@ -12,18 +12,26 @@ GIB = 2**30
 PROFILES = (
     ("office", 2, 2, 16, ()),
     ("web", 4, 2, 16, ("network",)),
-    ("media", 2, 2, 16, ("graphics",)),
+    ("media", 2, 2, 16, ("graphics", "media_compatibility")),
     ("coding", 4, 2, 24, ()),
     ("network_lab", 4, 2, 24, ("network",)),
     ("containers", 4, 2, 32, ("64bit",)),
-    ("virtualization", 8, 4, 64, ("64bit", "virtualization")),
+    ("virtualization", 8, 4, 64, ("64bit", "virtualization", "hypervisor")),
     ("home_server", 2, 2, 16, ("network",)),
-    ("file_server", 2, 2, 64, ("network",)),
+    ("file_server", 2, 2, 64, ("network", "storage_health")),
     ("monitoring", 4, 2, 32, ("network",)),
-    ("media_server", 4, 2, 64, ("network",)),
+    ("media_server", 4, 2, 64, ("network", "media_compatibility")),
     ("retro_games", 2, 2, 16, ("graphics", "application")),
     ("modern_games", 8, 4, 64, ("graphics", "application")),
     ("multitasking", 8, 4, 32, ()),
+    ("dns_server", 1, 1, 4, ("network",)),
+    ("ssh_server", 1, 1, 4, ("network",)),
+    ("web_server", 1, 1, 8, ("network",)),
+    ("database_lab", 2, 2, 16, ()),
+    ("network_capture", 2, 2, 8, ("network",)),
+    ("backup", 2, 2, 32, ("network", "storage_health")),
+    ("print_server", 1, 1, 8, ("network",)),
+    ("offline_docs", 1, 1, 8, ()),
 )
 
 
@@ -48,6 +56,9 @@ def evaluate_workloads(machine, report):
         "64bit": value(cpu["cpu_64bit_capable"]),
         "virtualization": value(cpu["virtualization_flag"]),
         "application": None,
+        "hypervisor": None,
+        "storage_health": None,
+        "media_compatibility": None,
     }
     critical = any(
         finding["severity"] == "critical" and finding["category"] == "storage"
@@ -119,7 +130,15 @@ def grouped(machine, report, msg):
         yield msg["workload_status_" + status] + ":"
         if status == "blocked":
             return
-        examples = [msg["workload_" + row[0]] for row in group]
-        for index in range(0, len(examples), 3):
-            yield "  " + " / ".join(examples[index : index + 3])
+        for row in group:
+            name = row[0]
+            text = "  " + msg["workload_" + name]
+            example = msg.get("workload_example_" + name)
+            if example:
+                text += " (" + example + ")"
+            if row[2]:
+                text += ": " + ", ".join(
+                    msg["workload_reason_" + key] for key in row[2]
+                )
+            yield text
     yield msg["workload_note_short"]

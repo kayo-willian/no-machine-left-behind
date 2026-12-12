@@ -48,7 +48,7 @@ def test_language(monkeypatch, capsys):
     monkeypatch.setenv("LC_ALL", "pt_BR.UTF-8")
     monkeypatch.delenv("NMLB_LANG", raising=False)
     assert cli.main(["--help"]) == 0
-    assert "Uso:" in capsys.readouterr().out
+    assert "Usage:" in capsys.readouterr().out
     monkeypatch.setenv("NMLB_LANG", "en")
     assert cli.main(["--help"]) == 0
     assert "Usage:" in capsys.readouterr().out
@@ -138,3 +138,10 @@ def test_error(error, code, monkeypatch, capsys):
 def test_localized_invalid_usage(capsys):
     assert cli.main(["--no-color", "--lang=pt-BR", "scan", "--invalid"]) == 2
     assert "Argumentos inválidos" in capsys.readouterr().err
+
+
+def test_experimental_command_name(monkeypatch):
+    monkeypatch.setattr("sys.argv", ["/home/example/.local/bin/nmlb-experimental"])
+    assert cli.command_name() == "nmlb-experimental"
+    monkeypatch.setattr("sys.argv", ["/usr/bin/nmlb"])
+    assert cli.command_name() == "nmlb"

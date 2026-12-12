@@ -35,3 +35,5 @@ def test_grouped_retains_every_profile(report):
     text = "\n".join(grouped(report, {"findings": []}, msg))
     for name, *_ in PROFILES:
         assert msg["workload_" + name] in text
+    assert "Pi-hole" in text
+    assert "KVM/QEMU" in text

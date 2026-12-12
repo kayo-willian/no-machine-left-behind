@@ -617,6 +617,7 @@ def fetch_view(
     addresses=(),
     detail=False,
     unicode_logo=True,
+    command="nmlb",
 ):
     width = max(2, width)
     beside = width >= 48
@@ -695,7 +696,7 @@ def fetch_view(
         for text in [t for label, t in checks if not label][:2]:
             emit(text)
         lines.append("")
-        emit(msg["overview_hint"])
+        emit(msg["overview_hint"].replace("nmlb ", command + " "))
     else:
         lines.append("")
         emit(msg["uses"], "1;33")

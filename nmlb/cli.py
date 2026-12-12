@@ -66,11 +66,7 @@ def messages(lang):
     if not lang:
         lang = os.getenv("NMLB_LANG")
     if lang not in ("en", "pt-BR"):
-        locale = next(
-            (os.getenv(k) for k in ("LC_ALL", "LC_MESSAGES", "LANG") if os.getenv(k)),
-            "",
-        )
-        lang = "pt-BR" if locale.lower().replace("-", "_").startswith("pt_br") else "en"
+        lang = "en"
     return json.loads(files("nmlb").joinpath("i18n", lang + ".json").read_bytes())
 
 
@@ -434,6 +430,11 @@ def terminal_width():
     return min(160, columns or shutil.get_terminal_size().columns or 80)
 
 
+def command_name():
+    name = Path(sys.argv[0]).name
+    return "nmlb-experimental" if name == "nmlb-experimental" else "nmlb"
+
+
 def print_fetch(machine, result, extra, msg, options, root):
     terminal = sys.stdout.isatty()
     width = terminal_width() if terminal else 80
@@ -461,6 +462,7 @@ def print_fetch(machine, result, extra, msg, options, root):
             addresses=addresses,
             detail=options.command == "info" or options.verbose,
             unicode_logo=unicode_logo,
+            command=command_name(),
         )
     )
     sys.stdout.flush()

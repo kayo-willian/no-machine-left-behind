@@ -6,8 +6,8 @@ from nmlb.workloads import PROFILES, evaluate_workloads
 
 def test_workload_count_and_critical_storage(report):
     results = evaluate_workloads(report, {"findings": []})
-    assert len(results) == len(PROFILES) == 14
-    assert len({row[0] for row in results}) == 14
+    assert len(results) == len(PROFILES) == 22
+    assert len({row[0] for row in results}) == 22
     assert all(row[1] != "candidate" for row in results)
     blocked = evaluate_workloads(
         report, {"findings": [{"severity": "critical", "category": "storage"}]}
