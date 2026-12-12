@@ -27,3 +27,5 @@ A visão principal mantém dados de sistema, CPU, memória, firmware e drivers, 
 O inglês é o padrão independentemente do idioma do sistema. Use `nmlb --lang pt-BR` ou configure explicitamente `NMLB_LANG=pt-BR`. O rodapé acompanha o sufixo experimental do pipx. Exemplos de aplicativos são opções para investigar, não compatibilidade comprovada; os orçamentos locais continuam heurísticos. Virtualização, backup/NAS e mídia exigem verificações adicionais. Consulte, por exemplo, os [requisitos oficiais do Pi-hole](https://docs.pi-hole.net/main/prerequisites/).
 
 O catálogo de dispositivos identifica famílias de hardware por barramento e IDs exatos de fabricante/produto. Na ausência de registro, a ficha mostra os IDs observados. O nome não comprova velocidade de link nem compatibilidade de driver.
+
+Abrir um relatório salvo pelo menu utiliza a mesma ficha agrupada e estimativas de uso, com o apelido e horário da coleta. Nenhuma observação atual de Fastfetch, sistema de arquivos, endereços de rede ou hardware é misturada a um relatório importado.

@@ -321,5 +321,6 @@
   "workload_reason_hypervisor": "hypervisor and firmware readiness",
   "workload_reason_storage_health": "disk health and backup capacity",
   "workload_reason_media_compatibility": "codec and playback support",
-  "contribute_hardware": "Share hardware specifications or observed compatibility using the GitHub form below. Do not include IP addresses, serial numbers, or personal data. Nothing is uploaded automatically."
+  "contribute_hardware": "Share hardware specifications or observed compatibility using the GitHub form below. Do not include IP addresses, serial numbers, or personal data. Nothing is uploaded automatically.",
+  "saved_view": "Saved hardware report · no live scan"
 }

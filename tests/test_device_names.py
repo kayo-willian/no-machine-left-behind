@@ -23,3 +23,11 @@ def test_device_lookup(bus, vendor, device, expected):
         )
     }
     assert device_name(adapter) == expected
+
+
+def test_graphics_adapter_without_bus():
+    adapter = {
+        "vendor_id": detected("0x8086", "sysfs:graphics"),
+        "device_id": detected("0x0162", "sysfs:graphics"),
+    }
+    assert device_name(adapter) == ""

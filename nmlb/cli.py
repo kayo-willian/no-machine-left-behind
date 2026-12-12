@@ -179,10 +179,7 @@ def dashboard(options, msg, warn, root, context):
         elif answer == "4":
             data = browse(msg, warn)
             if data is not None:
-                args = parse(["assess"])
-                args.no_color = options.no_color
-                args.verbose = options.verbose
-                run_assessment(args, msg, warn, data, interactive_details=False)
+                show_saved_report(data, msg, warn, options)
         elif answer == "5":
             print(msg["contribute_hardware"])
             print(
@@ -429,13 +426,32 @@ def command_name():
     return "nmlb-experimental" if name == "nmlb-experimental" else "nmlb"
 
 
-def print_fetch(machine, result, extra, msg, options, root, *, inventory_only=False):
+def show_saved_report(data, msg, warn, options):
+    """Render only the saved machine, never the current host's live observations."""
+    rules = load_rules()
+    try:
+        machine, result = assess_with_machine(data, datetime.now(timezone.utc), rules)
+    except (OSError, ValueError, OverflowError, RecursionError):
+        warn("invalid")
+        return 3
+    validate_assessment(result, rules)
+    result = display_report(machine, result, rules)
+    print_fetch(machine, result, None, msg, options, None, saved=True)
+    if options.verbose:
+        print(render(result, msg, rules["references"], hardware(machine, msg)).decode())
+    return 0
+
+
+def print_fetch(
+    machine, result, extra, msg, options, root, *, inventory_only=False, saved=False
+):
     terminal = sys.stdout.isatty()
     width = terminal_width() if terminal else 80
     colors = palette(sys.stdout, options.no_color)
     addresses = (
         private_addresses(root)
         if terminal
+        and not saved
         and not any(os.getenv(k) for k in ("SSH_CLIENT", "SSH_CONNECTION", "SSH_TTY"))
         else ()
     )
@@ -452,10 +468,12 @@ def print_fetch(machine, result, extra, msg, options, root, *, inventory_only=Fa
             extra,
             width,
             bool(colors),
-            native=observations(root),
+            native={} if saved else observations(root),
             addresses=addresses,
-            detail=inventory_only or options.command == "info" or options.verbose,
+            detail=not saved
+            and (inventory_only or options.command == "info" or options.verbose),
             inventory_only=inventory_only,
+            saved=saved,
             unicode_logo=unicode_logo,
             command=command_name(),
         )

@@ -628,6 +628,7 @@ def fetch_view(
     unicode_logo=True,
     command="nmlb",
     inventory_only=False,
+    saved=False,
 ):
     width = max(2, width)
     beside = width >= 48
@@ -649,6 +650,12 @@ def fetch_view(
             lines.append(" " * (margin + indent) + value)
 
     emit("NO MACHINE LEFT BEHIND", "1;33")
+    if saved:
+        emit(msg["saved_view"], "2")
+        nickname = safe(machine.get("label"))
+        if nickname:
+            emit(msg["nickname"] + ": " + nickname)
+        emit(machine["generated_at"], "2")
     sections = groups(machine, msg, rows, native or {}, addresses, detail)
     for i, section in enumerate(sections):
         lines.append("")
@@ -676,7 +683,7 @@ def fetch_view(
     emit("Not dead. Just forgotten.", "2")
     lines.append("")
     margin = 0
-    if not rows or detail:
+    if not saved and (not rows or detail):
         emit(msg["fetch_source" if rows else "fetch_unavailable"])
     for item in report["findings"]:
         if (
@@ -708,7 +715,8 @@ def fetch_view(
         for text in [t for label, t in checks if not label][:2]:
             emit(text)
         lines.append("")
-        emit(msg["overview_hint"].replace("nmlb ", command + " "))
+        if not saved:
+            emit(msg["overview_hint"].replace("nmlb ", command + " "))
     else:
         lines.append("")
         emit(msg["uses"], "1;33")

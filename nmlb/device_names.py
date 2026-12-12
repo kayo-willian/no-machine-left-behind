@@ -15,7 +15,7 @@ def records():
 
 def device_name(adapter):
     bus, vendor, device = (
-        adapter[key]["value"] for key in ("bus", "vendor_id", "device_id")
+        adapter.get(key, {}).get("value") for key in ("bus", "vendor_id", "device_id")
     )
     if not all(isinstance(v, str) for v in (bus, vendor, device)):
         return ""

@@ -237,7 +237,9 @@ def test_physical_interface_classification(tmp_path):
     virtual.mkdir(parents=True)
     (physical / "device").symlink_to("../..")
     (folder / "lan0").symlink_to("../../" + str(physical.relative_to(tmp_path / "sys")))
-    (folder / "docker0").symlink_to("../../" + str(virtual.relative_to(tmp_path / "sys")))
+    (folder / "docker0").symlink_to(
+        "../../" + str(virtual.relative_to(tmp_path / "sys"))
+    )
     assert physical_interfaces(Reader(tmp_path, time.monotonic() + 2)) == ["lan0"]
 
 
@@ -328,3 +330,25 @@ def test_live_inventory_omits_absent_fields_but_keeps_observed_values(report):
     assert msg["unknown_fact"] not in view
     assert f"{msg['power_supply']}:" not in view
     assert f"{msg['boot_mode']}:" not in view
+
+
+def test_details_with_graphics_adapter_and_processor_catalog(report):
+    from nmlb.model import detected
+
+    report["cpu"]["model_name"] = detected(
+        "Intel(R) Core(TM) i7-3770 CPU @ 3.40GHz", "proc:cpuinfo"
+    )
+    report["graphics"]["adapters"] = [
+        {
+            "id": "gpu0",
+            "vendor_id": detected("0x8086", "sysfs:graphics"),
+            "device_id": detected("0x0162", "sysfs:graphics"),
+            "driver": detected("i915", "sysfs:graphics"),
+            "driver_bound": detected(True, "sysfs:graphics"),
+            "model": detected("HD Graphics 4000", "sysfs:graphics"),
+        }
+    ]
+    msg = messages("en")
+    sections = fetch.groups(report, msg, [], {}, (), True)
+    assert any("0x8086:0x0162" in line for line in sections[1])
+    assert any("Ivy Bridge" in line for line in sections[1])

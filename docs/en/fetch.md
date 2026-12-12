@@ -27,3 +27,5 @@ The main view retains system, CPU, memory, firmware and driver fields, with vert
 English is the default regardless of system locale. Use `nmlb --lang pt-BR` or explicitly set `NMLB_LANG=pt-BR`. The pipx experimental suffix is reflected in the overview footer. Workload examples identify possible software to investigate, not verified installation compatibility; local resource budgets are still heuristics. Virtualization, backup/NAS and media workloads require additional verification. For example, Pi-hole publishes its own [hardware and operating-system prerequisites](https://docs.pi-hole.net/main/prerequisites/), which must be checked separately.
 
 The device-name catalog resolves exact bus/vendor/product IDs to known hardware families. The display falls back to the observed IDs when no record exists. A known name does not certify link speed or driver compatibility.
+
+Opening a saved report from the menu uses the same grouped overview and reuse estimates, with the report nickname and collection time. No current-host Fastfetch, filesystem, network address or hardware observations are merged into an imported report.
