@@ -142,3 +142,54 @@ def grouped(machine, report, msg):
                 )
             yield text
     yield msg["workload_note_short"]
+
+
+# Every workload belongs to exactly one user-facing area.
+AREAS = (
+    ("desktop", ("office", "web", "media", "multitasking", "offline_docs")),
+    ("development", ("coding", "database_lab", "containers", "virtualization")),
+    (
+        "networking",
+        ("network_lab", "network_capture", "dns_server", "ssh_server", "monitoring"),
+    ),
+    (
+        "server",
+        ("home_server", "web_server", "file_server", "media_server", "backup", "print_server"),
+    ),
+    ("gaming", ("retro_games", "modern_games")),
+)
+
+
+def overview_workloads(machine, report, msg):
+    """Summarize the 22 screens without printing every individual example."""
+    results = {row[0]: row[1] for row in evaluate_workloads(machine, report)}
+    if all(status == "blocked" for status in results.values()):
+        yield msg["workload_status_blocked"]
+        return
+    for area, names in AREAS:
+        counts = []
+        for status in ("candidate", "unknown", "limited", "blocked"):
+            count = sum(results[name] == status for name in names)
+            if count:
+                counts.append(f"{msg['workload_status_' + status]}: {count}")
+        yield "  " + msg["reuse_area_" + area] + " · " + " / ".join(counts)
+    yield msg["workload_note_short"]
+
+
+def area_details(machine, report, msg, area):
+    """Show actionable capacity comparisons for a chosen reuse area."""
+    names = dict(AREAS)[area]
+    rows = {row[0]: row for row in evaluate_workloads(machine, report)}
+    yield msg["reuse_area_" + area]
+    yield msg["workload_note"]
+    for name in names:
+        _, status, reasons, memory, cores, disk = rows[name]
+        yield ""
+        yield f"{msg['workload_' + name]} · {msg['workload_status_' + status]}"
+        yield "  " + msg["reuse_examples"] + ": " + msg["workload_example_" + name]
+        yield "  " + msg["reuse_budget"].format(memory=memory, cores=cores, disk=disk)
+        if reasons:
+            yield "  " + msg["reuse_check"] + ": " + ", ".join(
+                msg["workload_reason_" + reason] for reason in reasons
+            )
+        yield "  " + msg["reuse_next"] + ": " + msg["reuse_next_" + name]

@@ -1,7 +1,7 @@
 import pytest
 
 from nmlb.processors import processor_spec, records
-from nmlb.workloads import PROFILES, grouped
+from nmlb.workloads import AREAS, PROFILES, area_details, grouped, overview_workloads
 
 
 @pytest.mark.parametrize(
@@ -37,3 +37,19 @@ def test_grouped_retains_every_profile(report):
         assert msg["workload_" + name] in text
     assert "Pi-hole" in text
     assert "KVM/QEMU" in text
+
+
+def test_reuse_areas_cover_all_profiles(report):
+    from nmlb.cli import messages
+
+    names = [name for _, members in AREAS for name in members]
+    assert sorted(names) == sorted(name for name, *_ in PROFILES)
+    for lang in ("en", "pt-BR"):
+        msg = messages(lang)
+        overview = list(overview_workloads(report, {"findings": []}, msg))
+        assert len(overview) == len(AREAS) + 1
+        for area, members in AREAS:
+            text = "\n".join(area_details(report, {"findings": []}, msg, area))
+            for name in members:
+                assert msg["workload_" + name] in text
+                assert msg["reuse_next_" + name] in text

@@ -221,14 +221,16 @@ def test_empty_menu_input_does_not_exit(terminal, monkeypatch):
     assert not err
 
 
-def test_menu_hardware_details_are_compact(terminal, tree, context, monkeypatch):
-    choices = iter(["2", "0"])
+def test_menu_reuse_area_is_distinct(terminal, tree, context, monkeypatch):
+    choices = iter(["2", "3", "0"])
     monkeypatch.setattr("builtins.input", lambda prompt: next(choices))
     assert cli.main(["menu", "--no-color"], root=tree, context=context) == 0
     out, err = terminal.readouterr()
-    assert "Synthetic CPU" in out
+    assert "Synthetic CPU" not in out
+    assert "NO MACHINE LEFT BEHIND" not in out
     assert "SHA-256" not in out + err
-    assert cli.messages("en")["uses"] not in out
+    assert "Pi-hole" in out and "Linux namespaces" in out
+    assert "Next test" in out and "LibreOffice" not in out
 
 
 def test_contribution_does_not_scan(terminal, monkeypatch):

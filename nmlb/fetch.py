@@ -19,7 +19,7 @@ from .device_names import device_name
 from .model import _check_depth, _unique
 from .processors import processor_spec
 from .summary import attention, hardware, size
-from .workloads import grouped, workload_lines
+from .workloads import overview_workloads, workload_lines
 
 LIMIT = 1024 * 1024
 TIMEOUT = 8
@@ -700,7 +700,7 @@ def fetch_view(
     if not detail:
         lines.append("")
         emit(msg["uses"] + " · " + msg["heuristic_label"], "1;33")
-        for text in grouped(machine, report, msg):
+        for text in overview_workloads(machine, report, msg):
             emit(text, "1;33" if text.endswith(":") else None)
         lines.append("")
         emit(msg["choices"], "1;33")

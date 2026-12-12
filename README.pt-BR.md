@@ -30,7 +30,7 @@ pipx install .
 nmlb
 ```
 
-A branch experimental exibe o inventário local e encerra. Use `nmlb info` para detalhes do hardware ou `nmlb menu` para ações interativas. O Fastfetch é opcional. IPs privados podem aparecer no terminal local. Redirecione a saída antes de compartilhá-la.
+O comando padrão exibe o inventário local e um resumo de reaproveitamento, depois encerra. Use `nmlb menu` e escolha Explorar opções de reaproveitamento para próximos testes práticos, ou `nmlb info` para o inventário detalhado. O Fastfetch é opcional. IPs privados podem aparecer no terminal local. Redirecione a saída antes de compartilhá-la.
 
 [Visão geral e privacidade](docs/pt-BR/fetch.md) · [Registros de conhecimento](nmlb/knowledge/sources.json)
 
