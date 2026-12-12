@@ -1,33 +1,23 @@
-# Experimental Fastfetch integration
+# Local overview and detailed inventory
 
-`nmlb fetch` is an optional preview of the new interface. The existing check,
-scan, manual and assess commands are unchanged.
+[Português do Brasil](../pt-BR/fetch.md) · [Assessment](assess.md)
 
-Install Fastfetch from a trusted distribution package (Fedora:
-`sudo dnf install fastfetch`). On the experimental branch, install NMLB as
-usual and run `nmlb --lang en fetch`. Use `--no-color` for plain ASCII.
-Wide terminals show the logo beside the hardware and assessment; narrow
-terminals stack them. No persistent report is saved.
+Run `nmlb` or `nmlb fetch` for a single local overview. Neither waits for input or saves a report. At 80 columns or more, a vertical N/M/L/B mark follows the four hardware groups. Smaller terminals use the full width for text. Redirected output uses 80 columns, without color or IP addresses. Use `NO_COLOR=1` or `--no-color` to disable terminal colors.
 
-The C hardware engine is the upstream Fastfetch executable, not a vendored
-fork. Its JSON fields were inspected at [2.72.0](https://github.com/fastfetch-cli/fastfetch/tree/2.72.0).
-The optional integration runs a fixed module configuration, not the user's
-Fastfetch configuration. It accepts only selected output fields, does not
-display raw JSON, IP addresses, serial numbers or mount paths, uses a bounded
-subprocess, and is disabled when running as root. The upstream process may
-read additional metadata internally. No SMART or benchmark module is enabled.
+- `nmlb info` shows the deeper inventory, data sources and all 14 local workload screens. `nmlb --verbose` adds technical evidence, image requirements and references.
+- `nmlb menu` opens interactive actions. Choose 7 to analyze, 1 for technical details, 2 for manual input, 3 to name and save the current inventory, 4 to open a saved or external file, 5 for recovery guidance, 6 for language or 0 to exit. Importing does not initiate a local scan. A local snapshot is collected on demand and reused until you choose 7.
+- `nmlb check`, `scan`, `manual` and `assess` keep their existing output options. See [report handling](scan.md).
 
-The native Python collector and existing assessment rules remain authoritative.
-The additional observations are display-only and are not written to machine or
-assessment reports. Physical RAM or board information may be unavailable
-without privileges; no privilege escalation is attempted. Missing Fastfetch,
-unsupported versions or errors fall back to the native view.
+## Reading the overview
 
-Fastfetch is a separate MIT-licensed project:
-https://github.com/fastfetch-cli/fastfetch/blob/2.72.0/LICENSE.
-No upstream C source is copied in this preview. A future native extension or
-vendored fork needs its own licensing, dependency and portability review.
+The examples grouped by outcome use [local screening budgets](../../nmlb/workloads.py). They are starting points for trials. A limitation names a resource below budget. Verify means evidence is missing. A candidate still needs a real workload test. Screened network uses need a bound driver and an active link, which can be Wi-Fi. This does not prove Internet access. A CPU virtualization flag does not establish firmware or hypervisor readiness. Game and graphics API compatibility requires application-specific checks. A critical disk finding blocks workload suggestions.
 
-The system overview now includes optional uptime, package counts, display, desktop, window manager, shell and terminal information. It uses local session context when available, while keeping the explicit config and temporary cache. The logo is an ASCII conversion of the project's original artwork. Assessment output remains separate.
+Image comparisons use separate documented criteria. The overview favors the 64-bit Debian installer when it qualifies for the same modes. Disk capacities are never summed. Root filesystem space available to this process may be unrelated to the intended installation disk.
 
-The default interactive command is now `nmlb`: overview, 14 workload screens, Linux options and then the action menu. The workload budgets are local heuristic starting points, not benchmarks or verified application requirements. The experimental `fetch` alias prints the overview without a menu. The menu saves the displayed native snapshot, not the supplementary Fastfetch data. The configured shell is shown without claiming a detected version.
+## Privacy and sources
+
+On a terminal, the overview and inventory may show local RFC1918 IPv4 and IPv6 ULA addresses read from the current process's Linux network namespace. No packets or external IP services are used. The reader is skipped for redirected stdout and known SSH sessions. Terminal recording, screen sharing or an undetected remote session can still reveal these values. Use redirected output before sharing. These observations never enter a report.
+
+The native view combines the Linux inventory with selected sysfs board, USB vendor/product and CPU0 frequency attributes plus filesystem statistics. No device serial or USB contents are requested by the supplementary native reader. An unavailable motherboard, memory module, computer model or power supply remains unknown. PSU model identification is unavailable.
+
+[Fastfetch](https://github.com/fastfetch-cli/fastfetch) is an optional, separately installed [MIT-licensed executable](https://github.com/fastfetch-cli/fastfetch/blob/2.72.0/LICENSE). No code or ID dataset is bundled. NMLB runs it as a regular user with a fixed configuration and isolated temporary home. The limit is eight seconds and 1 MiB of combined stdout and stderr. It may read additional metadata internally. Only selected values are displayed. Missing, failed or privileged invocations fall back to native collection. Neither Fastfetch nor the live view changes the versioned hardware inventory or verdicts. SMART queries stay disabled.

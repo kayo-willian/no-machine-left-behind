@@ -85,3 +85,15 @@ Actual local results on 2026-12-12 (`timeout 120 python3 -m pytest tests/test_as
 Fedora 45 (Core i7-3770): installation via pipx, local collection and assessment, compact and detailed views. Debian 13 (Positivo Motion): local collection, eMMC observations, assessment, saving and reopening by number. Active SMART queries remain unvalidated and disabled. The manual questionnaire on GNU/Linux still requires physical verification.
 
 Fedora 45 (Core i7-3770): instalação via pipx, coleta e avaliação locais, resumo e detalhes. Debian 13 (Positivo Motion): coleta local, observações de eMMC, avaliação, gravação e reabertura por número. Consultas SMART ativas continuam sem validação e desabilitadas. O questionário manual em GNU/Linux ainda requer validação física.
+
+## Experimental overview · 2026-12-12
+
+Based on `2c1a89c`, the initial run had 474 passing tests and a failing import test. Ruff also flagged CLI formatting. The menu now loads local data on demand. Importing an external file retains the test that forbids a local scan.
+
+The final Debian 13 environment passed 519 tests on each CPython 3.11.18, 3.12.14, 3.13.18, 3.14.10 and 3.15.2. Ruff and isolated wheel checks passed. The Python 3.10 launcher returned 4. A local Fedora 43 container with networking disabled, UID 1000, Python 3.14.10 and Fastfetch 2.68.1 passed 519 tests. Portuguese terminal output was inspected at 40, 80 and 120 columns. Both languages have automated width checks at 24, 40, 60, 79, 80, 100 and 132 columns. The container shares the Debian host kernel. No physical Fedora desktop, GPU, DIMM, PSU or old-machine validation is claimed.
+
+## Visão experimental · 12/12/2026
+
+Na base `2c1a89c`, 474 testes passaram e a importação falhou. O Ruff também identificou formatação da CLI. O menu agora coleta sob demanda. O teste de importação continua proibindo coleta local.
+
+No Debian 13, passaram 519 testes em cada uma das cinco versões do CPython acima. Ruff e verificações do pacote isolado passaram. O lançador no Python 3.10 retornou 4. No contêiner local Fedora 43 sem rede, com UID 1000, Python 3.14.10 e Fastfetch 2.68.1, passaram 519 testes. A saída do terminal em português foi inspecionada em 40, 80 e 120 colunas. Testes automáticos verificam ambos os idiomas nas sete larguras indicadas acima. O contêiner usa o kernel do host Debian. Não houve validação física no desktop Fedora, em GPU, módulos de RAM, fonte de alimentação ou computadores antigos.

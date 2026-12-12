@@ -87,6 +87,18 @@ O avaliador usa sua própria data UTC. Exatamente 180 dias após a verificação
 
 O [esquema AssessmentReport 0.1](../../schemas/assessment-0.1.schema.json) registra o SHA-256 dos bytes exatos da entrada. Isso correlaciona relatórios sem autenticá-los. Cada caminho de evidência usa o ID local do item entre colchetes. `missing_facts` lista impedimentos e `checks` lista verificações operacionais. Revise os relatórios antes de compartilhá-los.
 
+### Comparações de imagens adicionais
+
+Os [registros do pacote](../../nmlb/knowledge/sources.json) referenciam as entradas originais do Debian. O [esquema de conhecimento](../../nmlb/knowledge/knowledge-0.1.schema.json) exige identificadores, fatos, classe de evidência, data de consulta, fonte e base para redistribuição. A licença GPL-3.0-only cobre os registros originais do NMLB. As fontes mantêm seus próprios termos. Não foram redistribuídos textos ou bancos de IDs de terceiros.
+
+Fontes oficiais consultadas em 12/12/2026
+
+- [Linux Mint 22.3 Xfce](https://blog.linuxmint.com/?p=4981), [64 bits](https://linuxmint-installation-guide.readthedocs.io/en/latest/choose.html). Mínimo de 2 GB de RAM e 20 GB de disco. Confira separadamente a resolução de 1024×768. O projeto descreve uma alternativa para telas menores. Não foi presumido um valor recomendado de RAM. [Suporte até abril de 2029](https://linuxmint.com/download_all.php).
+- [Ubuntu Server 24.04 LTS amd64 ISO](https://documentation.ubuntu.com/server/reference/installation/system-requirements/). Mínimo de 1,5 GB de RAM e 5 GB de armazenamento. O projeto sugere pelo menos 3 GB de RAM e 25 GB de armazenamento em situações mais complexas. RAM abaixo de 3 GB aparece com limitação. Os 25 GB são uma sugestão adicional. As imagens de nuvem têm requisitos diferentes. [Manutenção padrão até maio de 2029](https://ubuntu.com/about/release-cycle).
+
+Valem a mesma convenção binária e a janela de 180 dias. A política local interrompe indicações positivas no início do mês publicado para o fim do suporte. O dia exato é desconhecido. Confira espaço livre e condições de instalação à parte. A comparação vale apenas para a imagem e o modo documentados. Use `nmlb assess machine.json --verbose` para ver as evidências. As visualizações textuais incluem as novas comparações. Para manter a compatibilidade com leitores existentes, o JSON AssessmentReport 0.1 conserva as sete entradas originais.
+
+
 ## Arquivos e códigos de saída
 
 Use um arquivo regular MachineReport 0.1 em UTF-8 de até 2 MiB. Entrada inválida ou incompatível retorna 3. Uma avaliação válida, mesmo inconclusiva, retorna 0. Erro de uso retorna 2, saída insegura 5 e interrupção 130. Aplicam-se as [regras de gravação segura](scan.md#como-salvar-com-segurança). Com `--force`, somente uma avaliação anterior do mesmo formato pode ser substituída. O texto detalhado inclui uma soma de verificação para detectar edições. O resumo guarda essa soma em um atributo estendido do arquivo. Se o sistema de arquivos não oferecer esse recurso ou uma cópia perder o atributo, use um novo nome porque a substituição será recusada. Mantenha entrada e saída separadas. O redirecionamento pelo shell fica fora dessas proteções.

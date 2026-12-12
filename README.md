@@ -11,7 +11,7 @@
 <a href="LICENSE"><img src="assets/badges/license.svg" alt="GPL-3.0"></a>
 <img src="assets/badges/runtime.svg" alt="Offline runtime">
 
-[![CI](https://github.com/kayo-willian/no-machine-left-behind/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/kayo-willian/no-machine-left-behind/actions/workflows/ci.yml)
+[![CI](https://github.com/kayo-willian/no-machine-left-behind/actions/workflows/ci.yml/badge.svg?branch=experimental%2Ffastfetch-core)](https://github.com/kayo-willian/no-machine-left-behind/actions/workflows/ci.yml)
 
 [English](README.md) · [Português do Brasil](README.pt-BR.md)
 
@@ -29,6 +29,10 @@ From a trusted checkout with Python 3.11+ and pipx:
 pipx install .
 nmlb
 ```
+
+The experimental branch shows the local inventory and exits. Run `nmlb info` for hardware details or `nmlb menu` for interactive actions. Fastfetch is optional. Private IPs can appear on a local terminal. Redirect the output before sharing it.
+
+[Overview and privacy](docs/en/fetch.md) · [Knowledge records](nmlb/knowledge/sources.json)
 
 [Installation and hardware collection](docs/en/scan.md) · [Assessment](docs/en/assess.md) · [Manual input](docs/en/manual.md) · [Recovery workflows](docs/en/recovery.md) · [Verification](docs/verification.md)
 

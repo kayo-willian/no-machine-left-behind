@@ -6,7 +6,7 @@ Use quando o computador avaliado não puder executar o NMLB. Em um computador GN
 
 ## Passo a passo
 
-1. Execute `nmlb manual` ou escolha **2**. Responda sobre o computador que deseja avaliar. Pressione Enter ou digite `?` ou `Não sei` quando tiver dúvida. Escolha as opções pelos números. Digite `/q` para cancelar.
+1. Execute `nmlb manual` ou escolha **2** em `nmlb menu`. Responda sobre o computador que deseja avaliar. Pressione Enter ou digite `?` ou `Não sei` quando tiver dúvida. Escolha as opções pelos números. Digite `/q` para cancelar.
 2. Consulte a etiqueta do produto e a ficha do processador. Por exemplo, selecione x86 e suporte a 64 bits apenas se confirmados. Pule campos desconhecidos. Evite números de série, nomes pessoais e identificadores de rede.
 3. Informe a memória com unidade, por exemplo `4 GiB` instalados, ou digite apenas um número, como `4096`, e escolha a unidade na lista seguinte (`/q` também cancela ali). Pode pular a memória utilizável. Para a capacidade do disco, use a unidade exibida, como `32 GB` ou `29,1 GiB`. MB, GB e TB usam potências de 1000. MiB, GiB e TiB usam potências de 1024. Aceitam-se vírgula e ponto. Frações de byte são descartadas.
 4. Conte apenas discos físicos que sabe descrever. Digite 0 e confirme a lista completa apenas se souber que não há discos. Ignore partições, zram e discos virtuais. Se houver dúvida, indique que a lista está incompleta. Um disco fixo com interface desconhecida não comprova que atende aos requisitos.

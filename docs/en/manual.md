@@ -6,7 +6,7 @@ Use this when the target computer cannot run NMLB. On a GNU/Linux computer with 
 
 ## Walkthrough
 
-1. Run `nmlb manual` or choose **2**. Answer for the target computer. Press Enter or type `?` when unsure. Use the numbers shown for choices. Type `/q` to cancel.
+1. Run `nmlb manual` or choose **2** in `nmlb menu`. Answer for the target computer. Press Enter or type `?` when unsure. Use the numbers shown for choices. Type `/q` to cancel.
 2. Check the manufacturer's product label and processor specifications. For example, select x86 and 64-bit support only when confirmed. Skip unknown fields. Never enter serial numbers, personal names or network identifiers.
 3. Enter memory with units, for example `4 GiB` installed, or enter a bare number such as `4096` and choose the unit from the list that follows (`/q` cancels there too). You may skip usable memory. For disk capacity use the unit actually shown, such as `32 GB` or `29.1 GiB`. MB, GB and TB use powers of 1000. MiB, GiB and TiB use powers of 1024. A comma or point works. Fractions of a byte are discarded.
 4. Count only physical disks you can describe. Enter 0 and confirm completeness only if you know there are none. A partition, zram or a virtual disk must not be entered as physical storage. Mark the inventory incomplete when unsure. A fixed disk with an unknown interface cannot establish eligibility.

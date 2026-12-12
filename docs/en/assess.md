@@ -87,6 +87,18 @@ The evaluator uses its own UTC date. Exactly 180 days after verification is stil
 
 The [AssessmentReport 0.1 schema](../../schemas/assessment-0.1.schema.json) records the SHA-256 of the exact input bytes. This correlates reports without authenticating them. Each evidence path uses the input's local item ID inside brackets. `missing_facts` lists blockers and `checks` lists operational checks. Review reports before sharing.
 
+### Additional image comparisons
+
+The [packaged records](../../nmlb/knowledge/sources.json) reference the original Debian entries. The [knowledge schema](../../nmlb/knowledge/knowledge-0.1.schema.json) requires IDs, facts, evidence class, retrieval date, source and redistribution basis. GPL-3.0-only applies to NMLB's original records. Linked material retains its own terms. No third-party text or ID database is redistributed.
+
+Official sources checked on 2026-12-12:
+
+- [Linux Mint 22.3 Xfce](https://blog.linuxmint.com/?p=4981), [64-bit](https://linuxmint-installation-guide.readthedocs.io/en/latest/choose.html). Minimum 2 GB RAM and 20 GB disk. Check 1024×768 display support separately. The publisher describes a workaround for smaller screens. No recommended RAM figure is assumed. [Support through April 2029](https://linuxmint.com/download_all.php).
+- [Ubuntu Server 24.04 LTS amd64 ISO](https://documentation.ubuntu.com/server/reference/installation/system-requirements/). Minimum 1.5 GB RAM and 5 GB storage. The publisher suggests at least 3 GB RAM and 25 GB storage for more complex scenarios. RAM below 3 GB is shown as limited. The 25 GB suggestion is a check, not a minimum. Cloud images have different requirements. [Standard maintenance until May 2029](https://ubuntu.com/about/release-cycle).
+
+The same binary comparison convention and 180-day window apply. The local policy stops positive screenings at the beginning of the published support month. Exact end days are unknown. Verify free space and installation conditions separately. Only the documented image and mode are evaluated. Use `nmlb assess machine.json --verbose` to see the evidence. The text views include the additional comparisons. AssessmentReport 0.1 JSON remains limited to its original seven distribution rows for reader compatibility.
+
+
 ## Files and exit codes
 
 Use a regular UTF-8 MachineReport 0.1 file up to 2 MiB. Invalid or unsupported input returns 3. A valid but inconclusive assessment returns 0. Usage errors return 2, unsafe output 5 and interruption 130. The [safe output rules](scan.md#saving-safely) apply. With `--force`, only a previous assessment of the same format can be replaced. Verbose text includes a checksum to detect edits. Compact files store it in a user extended attribute. If the filesystem lacks this feature or a copy loses the attribute, use a new filename because replacement is refused. Keep the input and output separate. Redirection by the shell is outside these safeguards.

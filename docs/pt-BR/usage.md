@@ -26,19 +26,22 @@ python3 -m venv .venv
 
 ## Primeira verificação
 
-Execute `nmlb`, digite **1** e pressione **Enter**. O resumo mostra processador, memória, armazenamento, possíveis usos, opções de Linux e pontos de atenção. Uma opção candidata é uma estimativa inicial. Confira a saúde do disco, o espaço livre e a compatibilidade do hardware antes de instalar.
+Execute `nmlb` para ver a [ficha local](fetch.md) e sair. Use `nmlb info` para aprofundar a identificação e `nmlb menu` para as ações abaixo. O resumo mostra processador, memória, armazenamento, possíveis usos, opções de Linux e pontos de atenção. Uma opção candidata é uma estimativa inicial. Confira a saúde do disco, o espaço livre e a compatibilidade do hardware antes de instalar.
 
+- **1** mostra detalhes técnicos.
 - **2** abre o [questionário manual](manual.md). Pressione Enter quando não souber a resposta. Revise e escolha salvar ou salvar e avaliar.
 - **3** salva um relatório de hardware com um apelido opcional para o computador.
 - **4** mostra a pasta da biblioteca e abre um relatório pelo número, com apelido separado de fabricante/modelo e data legível. Pressione **I** para importar um arquivo externo; caminho inválido permite tentar de novo sem sair da tela.
-- **5** altera o idioma durante a sessão.
-- **6** sai do menu. Ctrl+D em uma linha vazia do menu encerra o programa e Ctrl+C interrompe a operação.
+- **5** mostra orientações de recuperação.
+- **6** altera o idioma durante a sessão.
+- **7** atualiza a análise local.
+- **0** sai do menu. Ctrl+D em uma linha vazia do menu encerra o programa e Ctrl+C interrompe a operação.
 
 Os relatórios de hardware ficam na pasta Documentos configurada, em `NMLB/reports`. Se ela estiver indisponível, o destino será `~/NMLB/reports`. Revise os relatórios antes de compartilhar.
 
 Para consultar as opções de um comando sem executá-lo, use `--help`. Por exemplo, `nmlb --lang pt-BR scan --help` mostra as opções de coleta em português.
 
-Se a entrada ou a saída estiver redirecionada, `nmlb` sozinho exibe a ajuda. Para uma verificação direta sem salvar relatórios, use `nmlb check`.
+Com saída redirecionada, `nmlb` exibe a ficha sem IP privado e sem cores. Para uma verificação direta sem salvar relatórios, use `nmlb check`.
 
 ```sh
 nmlb --lang pt-BR check
