@@ -31,3 +31,5 @@ Nenhum código C upstream foi copiado nesta prévia. Uma futura extensão nativa
 ou incorporação de código precisa de revisão de licenças e portabilidade.
 
 A ficha do sistema inclui tempo de atividade, contagem de pacotes, monitor, ambiente gráfico, gerenciador de janelas, shell e terminal quando disponíveis. Utiliza contexto local da sessão, mantendo configuração explícita e cache temporário. A logo é uma conversão ASCII da arte original do projeto. A avaliação permanece separada.
+
+O comando interativo principal é `nmlb`: ficha, 14 perfis de triagem, opções Linux e menu. Os parâmetros de uso são heurísticas iniciais, não benchmarks ou requisitos oficiais de aplicações. O alias experimental `fetch` exibe a ficha sem menu. O menu salva a coleta nativa exibida, não os dados complementares do Fastfetch. O shell configurado é exibido sem afirmar uma versão detectada.

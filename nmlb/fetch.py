@@ -12,6 +12,7 @@ from pathlib import Path
 
 from .collectors.common import description
 from .summary import hardware, size, summary
+from .workloads import workload_lines
 
 LIMIT = 1024 * 1024
 TIMEOUT = 8
@@ -24,7 +25,6 @@ MODULES = (
     "Display",
     "DE",
     "WM",
-    "Shell",
     "Terminal",
     "Board",
     "Bios",
@@ -36,33 +36,13 @@ MODULES = (
     "PhysicalMemory",
 )
 
-# ASCII sampling of the original NMLB artwork, including its red accents.
+# Compact NMLB wordmark. ASCII only, designed for 80-column terminals.
 LOGO = (
-    "                      OO",
-    "               oOOoo@O++O@ooo",
-    "            O@@@@@o@O ++ O@o@@@@O",
-    "         oO@@@Oo  o@O oo O@ooO@@@@@o o",
-    "        O@@Oo oooooO@@OO@@o     o@@@@@",
-    "      o@@O  O@OoooooooOOo ooOooooo@@@@",
-    "     o@@o O@@@ o@@@@@@@@@@@@@@@oO  oOOoO",
-    "    o@@o @@@@@ o@@O@@O@@@O@@O@@OO    o@@O",
-    "    @@o o@@Oo@ O@O@@@OOoO@@@@@@OoO    O@@o",
-    "    @@  O@OOoO @@@@@@@   O@@@@@@ O     @@O",
-    "    @O  OOOOoo @@@@O@O   O@O@@@@o@     O@O",
-    "    @O  @@Oooo @@@@  oOOO  o@@@@o@o    O@O",
-    "   oOO  @@@OOo OOOOOOoOOOoOOOOOOooo    @@o",
-    "   o@@@ooO@@@OooOOOo ooO@@@@@@ooo@O  @@O@",
-    "   oO@@Oo@@@O@O@O@OOOOOOOOOOO@O@@@@o@O@@",
-    "     oOO@@oo@OoOoOOOoOoOOOOOOo@@o++@OO@",
-    "      O@@OoOOOOOOOOOOOOOOOOOOOO++++O@@O",
-    "      O@@@@@@@@O@@@@@@@@@@@@@O+++O@@@O@O",
-    "     o@@@o o@@Oo@@O   O@@@ O@@ o  o@@@@@@Oo",
-    "     @@@@@ @@@o@@@@Oo@@@@@O@@O    @@@OO@@@o",
-    "    o@@@@@@@@OO@@@@@@@@@@o@@@    O@@@@@@@O",
-    "    @@@o@@@@@o@@@o@@@O@@OO@@@OOOo@@@Oo@@@O",
-    "   oO@O o@@@OO@@o oo O@@o@@@@@@@O@@@@@@@O",
-    "     +++++++++++++++++++++++++++++++++++",
-    "       Not dead. Just forgotten.",
+    " _  _ __  __ _    ___ ",
+    "| \\| |  \\/  | |  | _ )",
+    "| .` | |\\/| | |__| _ \\",
+    "|_|\\_|_|  |_|____|___/",
+    "======================",
 )
 
 
@@ -214,7 +194,6 @@ def parse_extra(data):
     if counts:
         rows.append(("fetch_packages", ", ".join(counts)))
     for module, key in (
-        ("shell", "fetch_shell"),
         ("de", "fetch_desktop"),
         ("wm", "fetch_wm"),
         ("terminal", "fetch_terminal"),
@@ -345,7 +324,7 @@ def extra_lines(rows, msg):
 def fetch_view(machine, report, msg, rows, width=100, color=False):
     """Separate the system overview from the existing assessment."""
     logo_width = max(map(len, LOGO))
-    beside = width >= 104
+    beside = width >= 68
     content_width = width - logo_width - 3 if beside else width
     rows = rows or []
     keys = {key for key, _ in rows}
@@ -358,12 +337,15 @@ def fetch_view(machine, report, msg, rows, width=100, color=False):
         if extra in keys:
             skip.add(msg[native])
     overview = []
+    configured_shell = safe(Path(os.environ.get("SHELL", "")).name) if rows else ""
     for line in hardware(machine, msg):
         label, sep, value = line.partition(" · ")
         if sep and label not in skip:
             overview.append(f"{label}: {value}")
     for line in extra_lines(rows, msg)[1:]:
         overview.append(line.replace(" · ", ": ", 1))
+    if configured_shell:
+        overview.append(f"{msg['fetch_shell']}: {configured_shell}")
 
     def colored(text, code):
         return f"\033[{code}m{text}\033[0m" if color else text
@@ -382,15 +364,7 @@ def fetch_view(machine, report, msg, rows, width=100, color=False):
     art = []
     for index, row in enumerate(LOGO):
         row = row.ljust(logo_width)
-        if color:
-            if index == len(LOGO) - 1:
-                row = colored(row, "1;33")
-            else:
-                row = "".join(
-                    colored(ch, "1;31" if ch == "+" else "33") if ch != " " else ch
-                    for ch in row
-                )
-        art.append(row)
+        art.append(colored(row, "1;31" if index == len(LOGO) - 1 else "1;33"))
     if beside:
         output = []
         for index in range(max(len(art), len(lines))):
@@ -402,6 +376,12 @@ def fetch_view(machine, report, msg, rows, width=100, color=False):
         top = "\n".join(art) + "\n\n" + "\n".join(lines)
     note = msg["fetch_source"] if rows else msg["fetch_unavailable"]
     assessment = summary(
-        machine, report, msg, {}, width, include_hardware=False
+        machine,
+        report,
+        msg,
+        {},
+        width,
+        include_hardware=False,
+        usage_lines=workload_lines(machine, report, msg),
     ).decode()
     return top + "\n\n" + note + "\n\n" + assessment

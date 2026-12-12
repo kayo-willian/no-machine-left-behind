@@ -240,7 +240,14 @@ def recommendations(machine, report, msg):
 
 
 def summary(
-    machine, report, msg, colors, width=80, extra_hardware=(), include_hardware=True
+    machine,
+    report,
+    msg,
+    colors,
+    width=80,
+    extra_hardware=(),
+    include_hardware=True,
+    usage_lines=None,
 ):
     lines = []
 
@@ -275,10 +282,14 @@ def summary(
             ]
             line(msg.get("short_" + key, msg[key]).format(**params))
     section("uses")
-    for profile in report["profiles"]:
-        line(profile_line(profile, msg))
-        if profile["verdict"] == "candidate":
-            line(msg["example_" + profile["id"]], "    ")
+    if usage_lines is None:
+        for profile in report["profiles"]:
+            line(profile_line(profile, msg))
+            if profile["verdict"] == "candidate":
+                line(msg["example_" + profile["id"]], "    ")
+    else:
+        for text in usage_lines:
+            line(text)
     for text in recommendations(machine, report, msg):
         line(text, "- ")
     section("choices")

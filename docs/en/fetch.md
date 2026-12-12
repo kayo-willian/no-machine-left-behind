@@ -29,3 +29,5 @@ No upstream C source is copied in this preview. A future native extension or
 vendored fork needs its own licensing, dependency and portability review.
 
 The system overview now includes optional uptime, package counts, display, desktop, window manager, shell and terminal information. It uses local session context when available, while keeping the explicit config and temporary cache. The logo is an ASCII conversion of the project's original artwork. Assessment output remains separate.
+
+The default interactive command is now `nmlb`: overview, 14 workload screens, Linux options and then the action menu. The workload budgets are local heuristic starting points, not benchmarks or verified application requirements. The experimental `fetch` alias prints the overview without a menu. The menu saves the displayed native snapshot, not the supplementary Fastfetch data. The configured shell is shown without claiming a detected version.

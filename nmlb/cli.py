@@ -119,7 +119,7 @@ def main(argv=None, *, root=Path("/"), context=None):
         if system != "linux" or android:
             raise NotImplementedError
         if not args.command:
-            return menu(args, msg, warn, root, context)
+            return dashboard(args, msg, warn, root, context)
         return execute(args, msg, warn, root, context)
     except Cancelled:
         warn("cancelled")
@@ -141,42 +141,67 @@ def main(argv=None, *, root=Path("/"), context=None):
         return 1
 
 
-def menu(options, msg, warn, root, context):
-    colors = palette(sys.stdout, options.no_color)
+def dashboard(options, msg, warn, root, context):
+    """Collect once, show the overview, then allow actions on that snapshot."""
+    machine, result, rules, extra = fetch_snapshot(root, context)
+
+    def show():
+        print_fetch(machine, result, extra, msg, options.no_color)
+        if options.verbose:
+            print(
+                render(result, msg, rules["references"], hardware(machine, msg)).decode()
+            )
+
+    show()
     while True:
-        print(style("No Machine Left Behind", colors))
         print(msg["menu"])
         answer = input(msg["choose"] + " ").strip().lower()
-        if answer in ("6", "0", "q", "/q"):
+        if answer in ("0", "q", "/q", ""):
             return 0
-        if answer == "5":
-            option = input("1 English   2 Português (Brasil) > ").strip()
-            if option in ("1", "2"):
-                msg.update(messages("en" if option == "1" else "pt-BR"))
-            elif option and option.casefold() != "/q":
-                warn("bad_answer")
-            continue
-        command = {"1": "check", "2": "manual", "3": "scan", "4": "assess"}.get(answer)
-        if not command:
-            warn("retry")
-            continue
-        args = parse([command])
-        args.no_color = options.no_color
-        args.verbose = options.verbose
-        if command == "assess":
+        if answer == "1":
+            print(
+            render(result, msg, rules["references"], hardware(machine, msg)).decode()
+        )
+        elif answer == "2":
+            args = parse(["manual"])
+            args.no_color = options.no_color
+            args.verbose = options.verbose
+            try:
+                execute(args, msg, warn, root, context)
+            except Cancelled:
+                warn("cancelled")
+        elif answer == "3":
+            try:
+                name = ask_label(msg)
+                snapshot = dict(machine)
+                if name:
+                    snapshot["label"] = name
+                args = parse(["scan"])
+                args.verbose = options.verbose
+                save_machine(args, msg, warn, snapshot, dumps(snapshot))
+            except Cancelled:
+                warn("cancelled")
+        elif answer == "4":
             data = browse(msg, warn)
             if data is not None:
+                args = parse(["assess"])
+                args.no_color = options.no_color
+                args.verbose = options.verbose
                 run_assessment(args, msg, warn, data)
-            continue
-        try:
-            if command == "scan":
-                args.label = ask_label(msg)
-            execute(args, msg, warn, root, context)
-        except Cancelled:
-            warn("cancelled")
-        except EOFError:
-            warn("cancelled")
-            return 2
+        elif answer == "5":
+            print(msg["recovery_quick"])
+        elif answer == "6":
+            choice = input("1 English   2 Português (Brasil) > ").strip()
+            if choice in ("1", "2"):
+                msg.update(messages("en" if choice == "1" else "pt-BR"))
+                show()
+            elif choice and choice.casefold() != "/q":
+                warn("bad_answer")
+        elif answer == "7":
+            machine, result, rules, extra = fetch_snapshot(root, context)
+            show()
+        else:
+            warn("retry")
         print()
 
 
@@ -380,7 +405,7 @@ def run_assessment(args, msg, warn, data=None, *, to_stderr=False):
     return 0
 
 
-def run_fetch(args, msg, warn, root, context):
+def fetch_snapshot(root, context):
     machine = scan(context or Context.local(root, os.environ), root)
     rules = load_rules()
     machine, result = assess_with_machine(
@@ -388,10 +413,22 @@ def run_fetch(args, msg, warn, root, context):
     )
     validate_assessment(result, rules)
     extra = collect_extra() if root == Path("/") and context is None else None
+    return machine, result, rules, extra
+
+
+def print_fetch(machine, result, extra, msg, no_color):
     terminal = sys.stdout.isatty()
     width = min(160, shutil.get_terminal_size().columns) if terminal else 80
-    colors = palette(sys.stdout, args.no_color)
+    colors = palette(sys.stdout, no_color)
     sys.stdout.write(fetch_view(machine, result, msg, extra, width, bool(colors)))
+    sys.stdout.flush()
+
+
+def run_fetch(args, msg, warn, root, context):
+    machine, result, rules, extra = fetch_snapshot(root, context)
+    print_fetch(machine, result, extra, msg, args.no_color)
+    if args.verbose:
+        print(render(result, msg, rules["references"], hardware(machine, msg)).decode())
     if not has_hardware(machine):
         warn("empty")
         return 6

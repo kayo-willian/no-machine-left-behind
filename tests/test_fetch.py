@@ -67,7 +67,7 @@ def test_invalid_and_missing_data():
 
 def test_logo_ascii():
     assert all(line.isascii() for line in LOGO)
-    assert any("Not dead. Just forgotten." in line for line in LOGO)
+    assert max(map(len, LOGO)) <= 24
 
 
 @pytest.mark.parametrize("lang", ["en", "pt-BR"])
@@ -78,7 +78,7 @@ def test_fetch_command(tree, context, capsys, lang):
     )
     out, err = capsys.readouterr()
     msg = messages(lang)
-    assert "Not dead. Just forgotten." in out
+    assert "NO MACHINE LEFT BEHIND" in out
     assert "Synthetic CPU" in out
     assert msg["fetch_unavailable"] in out
     assert msg["uses"] in out
@@ -145,3 +145,15 @@ def test_system_overview_fields():
     assert ("fetch_desktop", "GNOME 51") in rows
     assert ("fetch_display", "Monitor 1366x768 @ 60 Hz") in rows
     assert "PRIVATE" not in str(rows)
+
+
+def test_dashboard_overview_before_menu(tree, context, monkeypatch, capsys):
+    import sys
+
+    monkeypatch.setattr(sys.stdin, "isatty", lambda: True)
+    monkeypatch.setattr(sys.stdout, "isatty", lambda: True)
+    monkeypatch.setattr("builtins.input", lambda prompt: "0")
+    assert cli.main(["--lang", "en", "--no-color"], root=tree, context=context) == 0
+    out = capsys.readouterr().out
+    assert out.index("NO MACHINE LEFT BEHIND") < out.index("Office / study")
+    assert out.index("Office / study") < out.index("1  Technical details")

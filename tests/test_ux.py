@@ -30,8 +30,7 @@ def test_keyboard(terminal, private, tree, context, monkeypatch):
     answers = iter(
         [
             "bad",
-            "1",
-            "",
+            "7",
             "3",
             "Lab",
             "4",
@@ -47,9 +46,9 @@ def test_keyboard(terminal, private, tree, context, monkeypatch):
             "4",
             "1",
             "",
-            "5",
-            "1",
             "6",
+            "1",
+            "0",
         ]
     )
     (private / "saved.json").write_bytes(dumps(cli.scan(context, tree)))
@@ -58,7 +57,7 @@ def test_keyboard(terminal, private, tree, context, monkeypatch):
     out, err = terminal.readouterr()
     msg = cli.messages("pt-BR")
     assert msg["retry"] in err and err.count(msg["invalid"]) == 2
-    assert out.count(msg["uses"]) == 3 and "\033" not in out + err
+    assert out.count(msg["uses"]) == 4 and "\033" not in out + err
     assert "Lab" in out and cli.messages("en")["menu"] in out
     assert len(list((private / "NMLB/reports").glob("nmlb-report-*.json"))) == 1
 
@@ -72,7 +71,7 @@ def test_menu_slash_q_exits(terminal, monkeypatch):
 
 
 def test_menu_language_slash_q_goes_back(terminal, monkeypatch):
-    choices = iter(["5", "/q", "6"])
+    choices = iter(["6", "/q", "0"])
     monkeypatch.setattr("builtins.input", lambda prompt: next(choices))
     assert cli.main([]) == 0
     out, err = terminal.readouterr()
