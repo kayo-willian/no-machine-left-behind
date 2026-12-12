@@ -18,8 +18,8 @@ from .collectors.common import description
 from .device_names import device_name
 from .model import _check_depth, _unique
 from .processors import processor_spec
-from .summary import attention, hardware, size
 from .reuse import overview
+from .summary import attention, hardware, size
 from .workloads import workload_lines
 
 LIMIT = 1024 * 1024
