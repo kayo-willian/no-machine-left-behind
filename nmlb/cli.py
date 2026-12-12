@@ -20,7 +20,7 @@ from .model import dumps, walk_facts
 from .report_text import render, validate_text
 from .reports import browse, store
 from .scan import VERSION, Context, scan
-from .summary import hardware, palette, size, style, summary
+from .summary import hardware, palette, size, summary
 
 
 class Parser(argparse.ArgumentParser):
@@ -160,8 +160,8 @@ def dashboard(options, msg, warn, root, context):
             return 0
         if answer == "1":
             print(
-            render(result, msg, rules["references"], hardware(machine, msg)).decode()
-        )
+                render(result, msg, rules["references"], hardware(machine, msg)).decode()
+            )
         elif answer == "2":
             args = parse(["manual"])
             args.no_color = options.no_color

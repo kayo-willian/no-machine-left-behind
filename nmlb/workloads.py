@@ -89,7 +89,9 @@ def evaluate_workloads(machine, report):
 
 def workload_lines(machine, report, msg):
     lines = [msg["workload_note"]]
-    for name, status, reasons, memory, cores, disk in evaluate_workloads(machine, report):
+    for name, status, reasons, memory, cores, disk in evaluate_workloads(
+        machine, report
+    ):
         budget = f"{memory} GiB RAM / {cores} {msg['cores']} / {disk} GiB"
         detail = ", ".join(msg["workload_reason_" + key] for key in reasons)
         text = f"{msg['workload_' + name]}: {msg['workload_status_' + status]}"
