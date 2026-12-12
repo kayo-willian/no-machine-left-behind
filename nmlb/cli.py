@@ -161,9 +161,7 @@ def dashboard(options, msg, warn, root, context):
             print_fetch(snapshot[0], snapshot[1], snapshot[3], msg, options, root)
         elif answer == "2":
             machine, result, rules, extra = local()
-            print_fetch(
-                machine, result, extra, msg, options, root, inventory_only=True
-            )
+            print_fetch(machine, result, extra, msg, options, root, inventory_only=True)
             if options.verbose:
                 print(render(result, msg, rules["references"]).decode())
         elif answer == "3":
