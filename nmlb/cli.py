@@ -21,9 +21,9 @@ from .manual import Cancelled, Form, ask_label, label, questionnaire
 from .model import dumps, walk_facts
 from .report_text import render, validate_text
 from .reports import browse, store
+from .reuse import explore
 from .scan import VERSION, Context, scan
 from .summary import hardware, palette, size, summary
-from .workloads import AREAS, area_details
 
 
 class Parser(argparse.ArgumentParser):
@@ -140,22 +140,6 @@ def main(argv=None, *, root=Path("/"), context=None):
         return 1
 
 
-def choose_reuse_area(msg, warn):
-    print(msg["reuse_title"])
-    for index, (area, _) in enumerate(AREAS, 1):
-        print(f"{index}  {msg['reuse_area_' + area]}")
-    print(msg["reuse_back"])
-    while True:
-        answer = input(msg["choose"] + " ").strip().casefold()
-        if answer in ("0", "q", "/q"):
-            return None
-        if not answer:
-            continue
-        if answer in tuple(str(i) for i in range(1, len(AREAS) + 1)):
-            return AREAS[int(answer) - 1][0]
-        warn("retry")
-
-
 def dashboard(options, msg, warn, root, context):
     """Keep menu actions compact; collect only for local hardware actions."""
     snapshot = None
@@ -177,11 +161,7 @@ def dashboard(options, msg, warn, root, context):
             snapshot = fetch_snapshot(root, context)
             print_fetch(snapshot[0], snapshot[1], snapshot[3], msg, options, root)
         elif answer == "2":
-            area = choose_reuse_area(msg, warn)
-            if area is not None:
-                machine, result, *_ = local()
-                for line in area_details(machine, result, msg, area):
-                    print(line)
+            explore(local, lambda: observations(root), msg, warn, options)
         elif answer == "3":
             try:
                 name = ask_label(msg)

@@ -159,11 +159,16 @@ def test_overview_exits_without_menu(tree, context, monkeypatch, capsys):
     out = capsys.readouterr().out
     heading = out.index("NO MACHINE LEFT BEHIND")
     for area in (
-        "Desktop / learning",
-        "Development / virtualization",
-        "Networking / infrastructure",
-        "Servers / storage",
-        "Gaming",
+        "Servers & self-hosting",
+        "Networking & infrastructure",
+        "Monitoring & observability",
+        "Virtualization & containers",
+        "Development & databases",
+        "Security & administration",
+        "Desktop & education",
+        "Multimedia & productivity",
+        "Gaming & emulation",
+        "Recommended builds",
     ):
         assert heading < out.index(area)
     assert "Office / study" not in out

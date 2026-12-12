@@ -41,3 +41,5 @@ O comando padrão exibe o inventário local e um resumo de reaproveitamento, dep
 Hardware antigo. Kanye West. *Kill Bill*.
 
 <div align="center"><sub>Em desenvolvimento · Exclusivo para GNU/Linux</sub></div>
+
+[Catálogo de reaproveitamento (prévia)](docs/pt-BR/reuse-catalog.md)

@@ -36,6 +36,8 @@ The default command shows the local inventory and a compact reuse overview, then
 
 [Installation and hardware collection](docs/en/scan.md) · [Assessment](docs/en/assess.md) · [Manual input](docs/en/manual.md) · [Recovery workflows](docs/en/recovery.md) · [Verification](docs/verification.md)
 
+[Application reuse catalog (preview)](docs/en/reuse-catalog.md)
+
 ## Inspiration
 
 Old hardware. Kanye West. *Kill Bill*.
