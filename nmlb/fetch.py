@@ -289,8 +289,10 @@ def parse_extra(data):
             mm_height = positive(physical.get("height"))
             dimensions = ""
             if (
-                mm_width and mm_height and max(mm_width, mm_height) < 10000
-                and not re.search(r\'\\d+(?:\\.\\d+)?\\s*"\', name)
+                mm_width
+                and mm_height
+                and max(mm_width, mm_height) < 10000
+                and not re.search(r'\d+(?:\.\d+)?\s*"', name)
             ):
                 dimensions = f' · {math.hypot(mm_width, mm_height) / 25.4:.1f}"'
             display_type = item.get("type")
