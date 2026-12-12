@@ -81,7 +81,9 @@ def test_menu_language_slash_q_goes_back(terminal, monkeypatch):
 
 
 def test_check_is_noninteractive(terminal, tree, context, monkeypatch):
-    monkeypatch.setattr("builtins.input", lambda prompt: pytest.fail("unexpected input"))
+    monkeypatch.setattr(
+        "builtins.input", lambda prompt: pytest.fail("unexpected input")
+    )
     assert cli.main(["check"], root=tree, context=context) == 0
     out, err = terminal.readouterr()
     assert cli.messages("en")["details_prompt"] not in err
@@ -89,7 +91,9 @@ def test_check_is_noninteractive(terminal, tree, context, monkeypatch):
 
 
 def test_check_verbose_is_noninteractive(terminal, tree, context, monkeypatch):
-    monkeypatch.setattr("builtins.input", lambda prompt: pytest.fail("unexpected input"))
+    monkeypatch.setattr(
+        "builtins.input", lambda prompt: pytest.fail("unexpected input")
+    )
     assert cli.main(["check", "--verbose"], root=tree, context=context) == 0
     out, err = terminal.readouterr()
     assert cli.messages("en")["details_prompt"] not in err
