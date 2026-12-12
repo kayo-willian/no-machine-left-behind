@@ -5,13 +5,14 @@ import sys
 from importlib.resources import files
 
 from .assess import value
+from .render import clean
 from .summary import palette, size
 
 
 def catalog():
-    return json.loads(
-        files("nmlb").joinpath("knowledge", "reuse.json").read_bytes()
-    )["areas"]
+    return json.loads(files("nmlb").joinpath("knowledge", "reuse.json").read_bytes())[
+        "areas"
+    ]
 
 
 def localized(record, key, msg):
@@ -105,7 +106,7 @@ def choose(title, items, msg, warn, color):
 def hardware_lines(machine, live, msg):
     cpu = machine["cpu"]
     memory = machine["memory"]
-    model = value(cpu["model_name"]) or msg["unknown_fact"]
+    model = clean(value(cpu["model_name"]) or msg["unknown_fact"])
     cores = value(cpu["physical_cores"])
     threads = value(cpu["logical_cores"])
     unknown = msg["unknown_fact"]
@@ -167,6 +168,75 @@ def size_prometheus(msg, warn):
     print(msg["catalog_overhead"])
 
 
+def inputs(fields, msg, warn):
+    values = []
+    for key, maximum in fields:
+        answer = number(
+            f"{msg['catalog_' + key]} (1-{maximum}; 0 = {msg['catalog_back']}):",
+            msg,
+            warn,
+            maximum,
+        )
+        if answer is None:
+            return None
+        values.append(answer)
+    return values
+
+
+def size_zabbix(msg, warn):
+    values = inputs(
+        (("hosts", 100000), ("items", 1000000), ("interval", 86400)), msg, warn
+    )
+    if values is not None:
+        hosts, items, interval = values
+        print(f"{msg['catalog_value_rate']}: {hosts * items / interval:,.2f}")
+        print(msg["catalog_zabbix_note"])
+
+
+def size_postgresql(msg, warn):
+    values = inputs(
+        (
+            ("shared_buffers", 1048576),
+            ("work_mem", 1048576),
+            ("work_ops", 100000),
+        ),
+        msg,
+        warn,
+    )
+    if values is not None:
+        shared, work, operations = values
+        memory = (shared + work * operations) / 1024
+        print(f"{msg['catalog_memory_budget']}: {memory:,.2f} GiB")
+        print(msg["catalog_pg_note"])
+
+
+def size_jellyfin(msg, warn):
+    values = inputs((("streams", 10000), ("bitrate", 100000)), msg, warn)
+    if values is not None:
+        streams, bitrate = values
+        print(f"{msg['catalog_bandwidth']}: {streams * bitrate:,.0f} Mb/s")
+        print(msg["catalog_jellyfin_note"])
+
+
+def size_vm(msg, warn):
+    values = inputs(
+        (
+            ("guests", 10000),
+            ("guest_ram", 1048576),
+            ("host_ram", 1048576),
+            ("guest_disk", 1048576),
+        ),
+        msg,
+        warn,
+    )
+    if values is not None:
+        guests, ram, host, disk = values
+        memory = (guests * ram + host) / 1024
+        print(f"{msg['catalog_memory_budget']}: {memory:,.2f} GiB")
+        print(f"{msg['catalog_guest_storage']}: {guests * disk:,.0f} GiB")
+        print(msg["catalog_vm_note"])
+
+
 def show_app(app, machine, report, live, msg, warn, color):
     facts = evidence(machine)
     status = verdict(app, facts, report)
@@ -196,17 +266,27 @@ def show_app(app, machine, report, live, msg, warn, color):
     if app.get("penguin"):
         print()
         print(heading(msg["catalog_penguin"], color))
-        print("  https://github.com/kayo-willian/penguin-scripts/blob/main/")
-        print("  standalone/" + app["penguin"])
+        base = "https://github.com/kayo-willian/penguin-scripts/blob/main/standalone/"
+        print("  " + base + app["penguin"])
         print("  " + msg["catalog_penguin_note"])
-    if app["id"] == "prometheus":
+    calculators = {
+        "prometheus": ("calculate", size_prometheus),
+        "zabbix_server": ("calc_zabbix", size_zabbix),
+        "postgresql": ("calc_postgresql", size_postgresql),
+        "jellyfin": ("calc_jellyfin", size_jellyfin),
+        "kvm": ("calc_vm", size_vm),
+        "proxmox": ("calc_vm", size_vm),
+        "virtualbox": ("calc_vm", size_vm),
+    }
+    if app["id"] in calculators:
+        title, calculate = calculators[app["id"]]
         while True:
             action = choose(
-                msg["catalog_actions"], [msg["catalog_calculate"]], msg, warn, color
+                msg["catalog_actions"], [msg["catalog_" + title]], msg, warn, color
             )
             if action is None:
                 return
-            size_prometheus(msg, warn)
+            calculate(msg, warn)
     else:
         input(msg["catalog_return"] + " ")
 

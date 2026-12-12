@@ -20,7 +20,6 @@ from .model import _check_depth, _unique
 from .processors import processor_spec
 from .reuse import overview
 from .summary import attention, hardware, size
-from .workloads import workload_lines
 
 LIMIT = 1024 * 1024
 TIMEOUT = 8
@@ -721,6 +720,6 @@ def fetch_view(
     else:
         lines.append("")
         emit(msg["uses"], "1;33")
-        for text in workload_lines(machine, report, msg):
+        for text in overview(machine, report, msg):
             emit(text)
     return "\n".join(lines) + "\n"

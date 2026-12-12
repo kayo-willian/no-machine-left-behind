@@ -12,3 +12,5 @@ The 64-bit and two-Ethernet checks are local target assumptions, not universal s
 Each profile records workload factors in English and Brazilian Portuguese. Some closely related tools share a planning profile; their individual version requirements are not verified. The Prometheus calculator estimates compacted sample data using the official 1-2 bytes/sample guidance; WAL, index, head block and operating margin are excluded. Official documentation is linked for selected priority applications. Penguin Scripts links are references only; nothing is downloaded or installed.
 
 Recommended builds are planning checklists, not aggregate resource estimates. Existing JSON machine and assessment schemas remain unchanged. The legacy verbose assessment remains available pending migration.
+
+Additional workload calculators cover Zabbix value rate, PostgreSQL partial memory allocation, Jellyfin direct-play bandwidth and identical VM allocation. Inputs are user-selected scenarios, not upstream minimums or measured capacity.
