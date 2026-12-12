@@ -25,7 +25,18 @@
                 "en": "Concurrent clients, TLS and request rate",
                 "pt-BR": "Clientes simultâneos, TLS e taxa de requisições"
               },
-              "penguin": "services/nginx.sh"
+              "penguin": "services/nginx.sh",
+              "target": {
+                "ram_gib": 2,
+                "cores": 1,
+                "disk_gib": 4,
+                "scenario": {
+                  "en": "Static site or small LAN reverse proxy",
+                  "pt-BR": "Site estático ou proxy reverso pequeno na LAN"
+                },
+                "basis": "local_planning"
+              },
+              "source": "https://nginx.org/en/docs/"
             },
             {
               "id": "apache",
@@ -37,7 +48,18 @@
                 "en": "Worker model, dynamic content and concurrent clients",
                 "pt-BR": "Modelo de workers, conteúdo dinâmico e clientes simultâneos"
               },
-              "penguin": "services/apache.sh"
+              "penguin": "services/apache.sh",
+              "target": {
+                "ram_gib": 2,
+                "cores": 1,
+                "disk_gib": 6,
+                "scenario": {
+                  "en": "Small LAN site with light dynamic content",
+                  "pt-BR": "Site pequeno na LAN com conteúdo dinâmico leve"
+                },
+                "basis": "local_planning"
+              },
+              "source": "https://httpd.apache.org/docs/"
             },
             {
               "id": "caddy",
@@ -49,7 +71,18 @@
               "scope": {
                 "en": "TLS certificates, upstream services and traffic",
                 "pt-BR": "Certificados TLS, serviços upstream e tráfego"
-              }
+              },
+              "target": {
+                "ram_gib": 2,
+                "cores": 1,
+                "disk_gib": 4,
+                "scenario": {
+                  "en": "One small web site or reverse proxy",
+                  "pt-BR": "Um site pequeno ou proxy reverso"
+                },
+                "basis": "local_planning"
+              },
+              "source": "https://caddyserver.com/docs/"
             },
             {
               "id": "haproxy",
@@ -60,7 +93,18 @@
               "scope": {
                 "en": "Concurrent connections, TLS and backend latency",
                 "pt-BR": "Conexões simultâneas, TLS e latência dos backends"
-              }
+              },
+              "target": {
+                "ram_gib": 2,
+                "cores": 1,
+                "disk_gib": 4,
+                "scenario": {
+                  "en": "Small reverse proxy with a few backends",
+                  "pt-BR": "Proxy reverso pequeno com poucos backends"
+                },
+                "basis": "local_planning"
+              },
+              "source": "https://www.haproxy.org/"
             },
             {
               "id": "traefik",
@@ -72,7 +116,18 @@
               "scope": {
                 "en": "Routes, provider API and TLS termination",
                 "pt-BR": "Rotas, API do provedor e terminação TLS"
-              }
+              },
+              "target": {
+                "ram_gib": 2,
+                "cores": 2,
+                "disk_gib": 6,
+                "scenario": {
+                  "en": "A few container routes in a small homelab",
+                  "pt-BR": "Poucas rotas de contêineres em homelab pequeno"
+                },
+                "basis": "local_planning"
+              },
+              "source": "https://doc.traefik.io/traefik/"
             }
           ]
         },
@@ -94,7 +149,20 @@
                 "en": "Clients, share size, disk health and SMB throughput",
                 "pt-BR": "Clientes, tamanho do compartilhamento, saúde do disco e vazão SMB"
               },
-              "penguin": "services/samba.sh"
+              "penguin": "services/samba.sh",
+              "target": {
+                "ram_gib": 2,
+                "cores": 1,
+                "disk_gib": 32,
+                "scenario": {
+                  "en": "Home file sharing: 1–3 clients, up to 20 GiB of shared files",
+                  "pt-BR": "Arquivos domésticos: 1–3 clientes, até 20 GiB de arquivos"
+                },
+                "basis": "local_planning",
+                "qualifier": "file",
+                "link_mbps": 100
+              },
+              "source": "https://www.samba.org/samba/docs/"
             },
             {
               "id": "nfs",
@@ -107,7 +175,20 @@
                 "en": "Exports, client count, file sizes and disk latency",
                 "pt-BR": "Exportações, clientes, tamanho de arquivos e latência do disco"
               },
-              "penguin": "services/nfs.sh"
+              "penguin": "services/nfs.sh",
+              "target": {
+                "ram_gib": 2,
+                "cores": 1,
+                "disk_gib": 32,
+                "scenario": {
+                  "en": "Linux file sharing: 1–3 clients, up to 20 GiB of exports",
+                  "pt-BR": "Compartilhamento Linux: 1–3 clientes, até 20 GiB exportados"
+                },
+                "basis": "local_planning",
+                "qualifier": "file",
+                "link_mbps": 100
+              },
+              "source": "https://linux-nfs.org/"
             },
             {
               "id": "omv",
@@ -120,7 +201,19 @@
               "scope": {
                 "en": "Dedicated installation, separate data disks and backup plan",
                 "pt-BR": "Instalação dedicada, discos de dados separados e plano de backup"
-              }
+              },
+              "target": {
+                "ram_gib": 4,
+                "cores": 2,
+                "disk_gib": 32,
+                "scenario": {
+                  "en": "Dedicated NAS planning; system disk only, add a separate data disk",
+                  "pt-BR": "Planejamento de NAS dedicado; disco de sistema, adicione disco de dados"
+                },
+                "basis": "local_planning",
+                "qualifier": "dedicated"
+              },
+              "source": "https://www.openmediavault.org/"
             },
             {
               "id": "nextcloud",
@@ -133,7 +226,18 @@
               "scope": {
                 "en": "Users, files, PHP workers, database and cache",
                 "pt-BR": "Usuários, arquivos, workers PHP, banco de dados e cache"
-              }
+              },
+              "target": {
+                "ram_gib": 4,
+                "cores": 2,
+                "disk_gib": 40,
+                "scenario": {
+                  "en": "Small private cloud: 1–3 users, 20 GiB files, database included",
+                  "pt-BR": "Nuvem privada: 1–3 usuários, 20 GiB de arquivos, banco incluído"
+                },
+                "basis": "local_planning"
+              },
+              "source": "https://docs.nextcloud.com/"
             },
             {
               "id": "seafile",
@@ -146,7 +250,18 @@
               "scope": {
                 "en": "Users, libraries, database and synchronization volume",
                 "pt-BR": "Usuários, bibliotecas, banco e volume de sincronização"
-              }
+              },
+              "target": {
+                "ram_gib": 4,
+                "cores": 2,
+                "disk_gib": 32,
+                "scenario": {
+                  "en": "Small private file library: 1–3 users and 15 GiB of data",
+                  "pt-BR": "Biblioteca privada pequena: 1–3 usuários e 15 GiB de dados"
+                },
+                "basis": "local_planning"
+              },
+              "source": "https://manual.seafile.com/"
             },
             {
               "id": "syncthing",
@@ -158,7 +273,20 @@
               "scope": {
                 "en": "File count, folder size, change rate and peers",
                 "pt-BR": "Quantidade de arquivos, tamanho de pastas, alterações e pares"
-              }
+              },
+              "target": {
+                "ram_gib": 2,
+                "cores": 2,
+                "disk_gib": 32,
+                "scenario": {
+                  "en": "Two devices, modest file count, 20 GiB synchronized",
+                  "pt-BR": "Dois dispositivos, poucos arquivos, 20 GiB sincronizados"
+                },
+                "basis": "local_planning",
+                "qualifier": "file",
+                "link_mbps": 100
+              },
+              "source": "https://docs.syncthing.net/"
             }
           ]
         },
@@ -178,7 +306,19 @@
               "scope": {
                 "en": "Source size, deduplication, retention and tested restore",
                 "pt-BR": "Volume de origem, deduplicação, retenção e restauração testada"
-              }
+              },
+              "target": {
+                "ram_gib": 2,
+                "cores": 2,
+                "disk_gib": 32,
+                "scenario": {
+                  "en": "Small 10 GiB source backup; separate destination required",
+                  "pt-BR": "Backup de origem de 10 GiB; destino separado necessário"
+                },
+                "basis": "local_planning",
+                "qualifier": "backup"
+              },
+              "source": "https://borgbackup.readthedocs.io/"
             },
             {
               "id": "restic",
@@ -189,7 +329,19 @@
               "scope": {
                 "en": "Repository destination, retention, memory and restore time",
                 "pt-BR": "Destino, retenção, memória e tempo de restauração"
-              }
+              },
+              "target": {
+                "ram_gib": 2,
+                "cores": 2,
+                "disk_gib": 32,
+                "scenario": {
+                  "en": "Small 10 GiB backup with separate repository",
+                  "pt-BR": "Backup pequeno de 10 GiB em repositório separado"
+                },
+                "basis": "local_planning",
+                "qualifier": "backup"
+              },
+              "source": "https://restic.readthedocs.io/"
             },
             {
               "id": "rsync",
@@ -200,7 +352,19 @@
               "scope": {
                 "en": "Source and destination capacity, file count and transfer rate",
                 "pt-BR": "Capacidade de origem e destino, quantidade de arquivos e vazão"
-              }
+              },
+              "target": {
+                "ram_gib": 1,
+                "cores": 1,
+                "disk_gib": 24,
+                "scenario": {
+                  "en": "Copy up to 10 GiB of files to a separate destination",
+                  "pt-BR": "Copiar até 10 GiB para destino separado"
+                },
+                "basis": "local_planning",
+                "qualifier": "backup"
+              },
+              "source": "https://rsync.samba.org/"
             }
           ]
         },
@@ -222,7 +386,19 @@
                 "en": "Direct play versus transcoding; codec, resolution and simultaneous streams",
                 "pt-BR": "Reprodução direta ou transcodificação; codec, resolução e streams simultâneos"
               },
-              "source": "https://jellyfin.org/docs/general/administration/hardware-selection/"
+              "source": "https://jellyfin.org/docs/general/administration/hardware-selection/",
+              "target": {
+                "ram_gib": 4,
+                "cores": 2,
+                "disk_gib": 40,
+                "scenario": {
+                  "en": "One 1080p direct-play stream, 20 GiB library; no transcoding",
+                  "pt-BR": "Um stream 1080p em reprodução direta, biblioteca de 20 GiB; sem transcodificação"
+                },
+                "basis": "local_planning",
+                "qualifier": "media",
+                "link_mbps": 20
+              }
             },
             {
               "id": "plex",
@@ -235,7 +411,20 @@
               "scope": {
                 "en": "Client compatibility, codecs, transcoding and library size",
                 "pt-BR": "Compatibilidade dos clientes, codecs, transcodificação e tamanho da biblioteca"
-              }
+              },
+              "target": {
+                "ram_gib": 4,
+                "cores": 2,
+                "disk_gib": 40,
+                "scenario": {
+                  "en": "One direct-play stream and 20 GiB library; no transcoding",
+                  "pt-BR": "Um stream direto e biblioteca de 20 GiB; sem transcodificação"
+                },
+                "basis": "local_planning",
+                "qualifier": "media",
+                "link_mbps": 20
+              },
+              "source": "https://support.plex.tv/"
             },
             {
               "id": "transmission",
@@ -247,7 +436,18 @@
               "scope": {
                 "en": "Active transfers, connections and download volume",
                 "pt-BR": "Transferências ativas, conexões e volume de downloads"
-              }
+              },
+              "target": {
+                "ram_gib": 2,
+                "cores": 1,
+                "disk_gib": 32,
+                "scenario": {
+                  "en": "A few downloads with 20 GiB payload",
+                  "pt-BR": "Poucos downloads com 20 GiB de dados"
+                },
+                "basis": "local_planning"
+              },
+              "source": "https://transmissionbt.com/"
             },
             {
               "id": "qbittorrent",
@@ -259,7 +459,18 @@
               "scope": {
                 "en": "Peer count, cache and download capacity",
                 "pt-BR": "Quantidade de pares, cache e capacidade de downloads"
-              }
+              },
+              "target": {
+                "ram_gib": 2,
+                "cores": 1,
+                "disk_gib": 32,
+                "scenario": {
+                  "en": "A few downloads with 20 GiB payload",
+                  "pt-BR": "Poucos downloads com 20 GiB de dados"
+                },
+                "basis": "local_planning"
+              },
+              "source": "https://www.qbittorrent.org/"
             }
           ]
         },
@@ -281,7 +492,18 @@
               "scope": {
                 "en": "Repository count, users, database and CI runner separation",
                 "pt-BR": "Repositórios, usuários, banco e separação de runners CI"
-              }
+              },
+              "target": {
+                "ram_gib": 4,
+                "cores": 2,
+                "disk_gib": 20,
+                "scenario": {
+                  "en": "Small Git forge: 1–5 users, no local CI runners",
+                  "pt-BR": "Forge Git pequeno: 1–5 usuários, sem runners CI locais"
+                },
+                "basis": "local_planning"
+              },
+              "source": "https://forgejo.org/docs/"
             },
             {
               "id": "gitea",
@@ -294,7 +516,18 @@
               "scope": {
                 "en": "Repository count, database and concurrent Git operations",
                 "pt-BR": "Repositórios, banco e operações Git simultâneas"
-              }
+              },
+              "target": {
+                "ram_gib": 4,
+                "cores": 2,
+                "disk_gib": 20,
+                "scenario": {
+                  "en": "Small Git forge: 1–5 users, no local CI runners",
+                  "pt-BR": "Forge Git pequeno: 1–5 usuários, sem runners CI locais"
+                },
+                "basis": "local_planning"
+              },
+              "source": "https://docs.gitea.com/"
             },
             {
               "id": "gitlab",
@@ -307,7 +540,19 @@
               "scope": {
                 "en": "Users, background workers, database, cache and CI runners",
                 "pt-BR": "Usuários, workers, banco, cache e runners CI"
-              }
+              },
+              "target": {
+                "ram_gib": 12,
+                "cores": 4,
+                "disk_gib": 60,
+                "scenario": {
+                  "en": "Single-user lab, low activity, no build runners",
+                  "pt-BR": "Laboratório individual, baixa atividade, sem runners de build"
+                },
+                "basis": "local_planning",
+                "qualifier": "complex"
+              },
+              "source": "https://docs.gitlab.com/"
             },
             {
               "id": "homeassistant",
@@ -320,7 +565,19 @@
               "scope": {
                 "en": "Installation type, integrations, history and supported radios",
                 "pt-BR": "Tipo de instalação, integrações, histórico e rádios suportados"
-              }
+              },
+              "target": {
+                "ram_gib": 4,
+                "cores": 2,
+                "disk_gib": 24,
+                "scenario": {
+                  "en": "Small home automation lab with modest history",
+                  "pt-BR": "Laboratório de automação doméstica com histórico modesto"
+                },
+                "basis": "local_planning",
+                "qualifier": "complex"
+              },
+              "source": "https://www.home-assistant.io/"
             },
             {
               "id": "mosquitto",
@@ -331,7 +588,18 @@
               "scope": {
                 "en": "MQTT clients, message rate, QoS and retained messages",
                 "pt-BR": "Clientes MQTT, taxa de mensagens, QoS e mensagens retidas"
-              }
+              },
+              "target": {
+                "ram_gib": 1,
+                "cores": 1,
+                "disk_gib": 4,
+                "scenario": {
+                  "en": "Small LAN broker with a few MQTT clients",
+                  "pt-BR": "Broker LAN pequeno com poucos clientes MQTT"
+                },
+                "basis": "local_planning"
+              },
+              "source": "https://mosquitto.org/documentation/"
             },
             {
               "id": "n8n",
@@ -344,7 +612,18 @@
               "scope": {
                 "en": "Concurrent workflows, execution history and database",
                 "pt-BR": "Fluxos simultâneos, histórico de execução e banco"
-              }
+              },
+              "target": {
+                "ram_gib": 4,
+                "cores": 2,
+                "disk_gib": 16,
+                "scenario": {
+                  "en": "A few low-frequency workflows and short history",
+                  "pt-BR": "Poucos fluxos de baixa frequência e histórico curto"
+                },
+                "basis": "local_planning"
+              },
+              "source": "https://docs.n8n.io/"
             },
             {
               "id": "cups",
@@ -355,7 +634,19 @@
               "scope": {
                 "en": "Printer compatibility, drivers and print queue size",
                 "pt-BR": "Compatibilidade da impressora, drivers e tamanho da fila"
-              }
+              },
+              "target": {
+                "ram_gib": 1,
+                "cores": 1,
+                "disk_gib": 4,
+                "scenario": {
+                  "en": "One supported printer and a short print queue",
+                  "pt-BR": "Uma impressora suportada e fila de impressão curta"
+                },
+                "basis": "local_planning",
+                "qualifier": "peripheral"
+              },
+              "source": "https://openprinting.github.io/cups/"
             },
             {
               "id": "portainer",
@@ -367,7 +658,19 @@
               "scope": {
                 "en": "Supported container endpoint and managed workload",
                 "pt-BR": "Endpoint de contêineres suportado e cargas gerenciadas"
-              }
+              },
+              "target": {
+                "ram_gib": 2,
+                "cores": 1,
+                "disk_gib": 8,
+                "scenario": {
+                  "en": "Management UI for one existing container host",
+                  "pt-BR": "Interface de gerenciamento para um host de contêineres existente"
+                },
+                "basis": "local_planning",
+                "qualifier": "dependency"
+              },
+              "source": "https://docs.portainer.io/"
             },
             {
               "id": "prosody",
@@ -378,7 +681,18 @@
               "scope": {
                 "en": "XMPP users, federation and message retention",
                 "pt-BR": "Usuários XMPP, federação e retenção de mensagens"
-              }
+              },
+              "target": {
+                "ram_gib": 2,
+                "cores": 1,
+                "disk_gib": 8,
+                "scenario": {
+                  "en": "Small private XMPP server with a few users",
+                  "pt-BR": "Servidor XMPP privado pequeno com poucos usuários"
+                },
+                "basis": "local_planning"
+              },
+              "source": "https://prosody.im/doc/"
             },
             {
               "id": "synapse",
@@ -391,7 +705,19 @@
               "scope": {
                 "en": "Federation, users, media storage and database",
                 "pt-BR": "Federação, usuários, armazenamento de mídia e banco"
-              }
+              },
+              "target": {
+                "ram_gib": 6,
+                "cores": 2,
+                "disk_gib": 32,
+                "scenario": {
+                  "en": "Small private Matrix lab with limited media and federation",
+                  "pt-BR": "Laboratório Matrix privado pequeno, mídia e federação limitadas"
+                },
+                "basis": "local_planning",
+                "qualifier": "complex"
+              },
+              "source": "https://element-hq.github.io/synapse/latest/"
             }
           ]
         }
@@ -421,7 +747,18 @@
                 "en": "Authoritative or recursive role, zones and query rate",
                 "pt-BR": "Função autoritativa ou recursiva, zonas e taxa de consultas"
               },
-              "penguin": "services/bind.sh"
+              "penguin": "services/bind.sh",
+              "target": {
+                "ram_gib": 2,
+                "cores": 1,
+                "disk_gib": 4,
+                "scenario": {
+                  "en": "Small LAN DNS zone or modest recursive cache",
+                  "pt-BR": "Zona DNS LAN pequena ou cache recursivo modesto"
+                },
+                "basis": "local_planning"
+              },
+              "source": "https://bind9.readthedocs.io/"
             },
             {
               "id": "powerdns",
@@ -432,7 +769,18 @@
               "scope": {
                 "en": "Authoritative or recursor mode, zones and backend",
                 "pt-BR": "Modo autoritativo ou recursivo, zonas e backend"
-              }
+              },
+              "target": {
+                "ram_gib": 2,
+                "cores": 1,
+                "disk_gib": 6,
+                "scenario": {
+                  "en": "Small DNS lab with a local backend",
+                  "pt-BR": "Laboratório DNS pequeno com backend local"
+                },
+                "basis": "local_planning"
+              },
+              "source": "https://doc.powerdns.com/"
             },
             {
               "id": "unbound",
@@ -443,7 +791,18 @@
               "scope": {
                 "en": "Recursive cache, DNSSEC and query rate",
                 "pt-BR": "Cache recursivo, DNSSEC e taxa de consultas"
-              }
+              },
+              "target": {
+                "ram_gib": 1,
+                "cores": 1,
+                "disk_gib": 4,
+                "scenario": {
+                  "en": "Local recursive resolver for a home LAN",
+                  "pt-BR": "Resolvedor recursivo local para rede doméstica"
+                },
+                "basis": "local_planning"
+              },
+              "source": "https://nlnetlabs.nl/documentation/unbound/"
             },
             {
               "id": "dnsmasq",
@@ -454,7 +813,18 @@
               "scope": {
                 "en": "Lease count, local zones and DNS cache",
                 "pt-BR": "Quantidade de concessões, zonas locais e cache DNS"
-              }
+              },
+              "target": {
+                "ram_gib": 1,
+                "cores": 1,
+                "disk_gib": 4,
+                "scenario": {
+                  "en": "Small LAN DNS/DHCP with a few dozen leases",
+                  "pt-BR": "DNS/DHCP de LAN pequena com poucas dezenas de concessões"
+                },
+                "basis": "local_planning"
+              },
+              "source": "https://thekelleys.org.uk/dnsmasq/doc.html"
             },
             {
               "id": "pihole",
@@ -465,7 +835,18 @@
               "scope": {
                 "en": "Client count, block lists and query logging",
                 "pt-BR": "Clientes, listas de bloqueio e registro de consultas"
-              }
+              },
+              "target": {
+                "ram_gib": 2,
+                "cores": 1,
+                "disk_gib": 6,
+                "scenario": {
+                  "en": "Home DNS filtering for a few dozen devices",
+                  "pt-BR": "Filtragem DNS doméstica para poucas dezenas de dispositivos"
+                },
+                "basis": "local_planning"
+              },
+              "source": "https://docs.pi-hole.net/"
             },
             {
               "id": "adguard",
@@ -476,7 +857,18 @@
               "scope": {
                 "en": "Client count, filtering and query retention",
                 "pt-BR": "Clientes, filtragem e retenção de consultas"
-              }
+              },
+              "target": {
+                "ram_gib": 2,
+                "cores": 1,
+                "disk_gib": 6,
+                "scenario": {
+                  "en": "Home DNS filtering with short query retention",
+                  "pt-BR": "Filtragem DNS doméstica com retenção curta"
+                },
+                "basis": "local_planning"
+              },
+              "source": "https://adguard-dns.io/kb/adguard-home/"
             },
             {
               "id": "kea",
@@ -488,7 +880,18 @@
                 "en": "Address pools, leases, backend and high availability",
                 "pt-BR": "Pools de endereços, concessões, backend e alta disponibilidade"
               },
-              "penguin": "services/kea.sh"
+              "penguin": "services/kea.sh",
+              "target": {
+                "ram_gib": 2,
+                "cores": 1,
+                "disk_gib": 6,
+                "scenario": {
+                  "en": "Small isolated DHCPv4 lab, no HA",
+                  "pt-BR": "Laboratório DHCPv4 isolado pequeno, sem alta disponibilidade"
+                },
+                "basis": "local_planning"
+              },
+              "source": "https://kea.readthedocs.io/"
             }
           ]
         },
@@ -509,7 +912,19 @@
                 "en": "Peers, encryption throughput and routing policy",
                 "pt-BR": "Pares, vazão criptografada e política de roteamento"
               },
-              "penguin": "networking/wireguard.sh"
+              "penguin": "networking/wireguard.sh",
+              "target": {
+                "ram_gib": 2,
+                "cores": 1,
+                "disk_gib": 4,
+                "scenario": {
+                  "en": "One or two VPN peers for remote LAN access",
+                  "pt-BR": "Um ou dois pares VPN para acesso remoto à LAN"
+                },
+                "basis": "local_planning",
+                "qualifier": "throughput"
+              },
+              "source": "https://www.wireguard.com/"
             },
             {
               "id": "openvpn",
@@ -520,7 +935,19 @@
               "scope": {
                 "en": "Concurrent tunnels, cipher and CPU throughput",
                 "pt-BR": "Túneis simultâneos, cifra e vazão da CPU"
-              }
+              },
+              "target": {
+                "ram_gib": 2,
+                "cores": 2,
+                "disk_gib": 4,
+                "scenario": {
+                  "en": "A few VPN clients at modest throughput",
+                  "pt-BR": "Poucos clientes VPN com vazão modesta"
+                },
+                "basis": "local_planning",
+                "qualifier": "throughput"
+              },
+              "source": "https://openvpn.net/"
             },
             {
               "id": "tailscale",
@@ -532,7 +959,19 @@
                 "en": "Subnet routes, exit-node load and account connectivity",
                 "pt-BR": "Rotas de sub-rede, carga de exit node e conectividade da conta"
               },
-              "penguin": "networking/tailscale.sh"
+              "penguin": "networking/tailscale.sh",
+              "target": {
+                "ram_gib": 2,
+                "cores": 1,
+                "disk_gib": 4,
+                "scenario": {
+                  "en": "Personal remote access, not a high-rate exit node",
+                  "pt-BR": "Acesso remoto pessoal, sem exit node de alta vazão"
+                },
+                "basis": "local_planning",
+                "qualifier": "throughput"
+              },
+              "source": "https://tailscale.com/kb/"
             }
           ]
         },
@@ -552,7 +991,18 @@
               "scope": {
                 "en": "Routing protocols, route table size and convergence",
                 "pt-BR": "Protocolos, tamanho da tabela de rotas e convergência"
-              }
+              },
+              "target": {
+                "ram_gib": 2,
+                "cores": 2,
+                "disk_gib": 8,
+                "scenario": {
+                  "en": "Small routing lab with a few peers and routes",
+                  "pt-BR": "Laboratório de roteamento pequeno com poucos pares e rotas"
+                },
+                "basis": "local_planning"
+              },
+              "source": "https://docs.frrouting.org/"
             },
             {
               "id": "bird",
@@ -563,7 +1013,18 @@
               "scope": {
                 "en": "BGP peers, routing table size and filters",
                 "pt-BR": "Pares BGP, tabela de rotas e filtros"
-              }
+              },
+              "target": {
+                "ram_gib": 2,
+                "cores": 1,
+                "disk_gib": 6,
+                "scenario": {
+                  "en": "Small BGP lab with a limited routing table",
+                  "pt-BR": "Laboratório BGP pequeno com tabela de rotas limitada"
+                },
+                "basis": "local_planning"
+              },
+              "source": "https://bird.nic.cz/"
             },
             {
               "id": "opnsense",
@@ -575,7 +1036,19 @@
               "scope": {
                 "en": "Dedicated installation, interface support and firewall/VPN throughput",
                 "pt-BR": "Instalação dedicada, interfaces e vazão de firewall/VPN"
-              }
+              },
+              "target": {
+                "ram_gib": 4,
+                "cores": 2,
+                "disk_gib": 16,
+                "scenario": {
+                  "en": "Dedicated two-port firewall lab, no IDS throughput promise",
+                  "pt-BR": "Laboratório de firewall dedicado de duas portas, sem promessa de vazão IDS"
+                },
+                "basis": "local_planning",
+                "qualifier": "dedicated"
+              },
+              "source": "https://docs.opnsense.org/"
             }
           ]
         },
@@ -596,7 +1069,19 @@
               "scope": {
                 "en": "Node images, per-node RAM, virtualization and total topology",
                 "pt-BR": "Imagens, RAM por nó, virtualização e topologia total"
-              }
+              },
+              "target": {
+                "ram_gib": 8,
+                "cores": 4,
+                "disk_gib": 40,
+                "scenario": {
+                  "en": "Small topology with VPCS and a few lightweight nodes",
+                  "pt-BR": "Topologia pequena com VPCS e poucos nós leves"
+                },
+                "basis": "local_planning",
+                "qualifier": "virtual"
+              },
+              "source": "https://docs.gns3.com/"
             },
             {
               "id": "containerlab",
@@ -607,7 +1092,19 @@
               "scope": {
                 "en": "Image architecture, container count and topology",
                 "pt-BR": "Arquitetura das imagens, quantidade de contêineres e topologia"
-              }
+              },
+              "target": {
+                "ram_gib": 4,
+                "cores": 2,
+                "disk_gib": 20,
+                "scenario": {
+                  "en": "Small topology of lightweight container nodes",
+                  "pt-BR": "Topologia pequena com nós de contêiner leves"
+                },
+                "basis": "local_planning",
+                "qualifier": "dependency"
+              },
+              "source": "https://containerlab.dev/"
             },
             {
               "id": "vpcs",
@@ -616,7 +1113,18 @@
               "scope": {
                 "en": "Number of simulated endpoints and topology",
                 "pt-BR": "Quantidade de endpoints simulados e topologia"
-              }
+              },
+              "target": {
+                "ram_gib": 1,
+                "cores": 1,
+                "disk_gib": 2,
+                "scenario": {
+                  "en": "Several basic simulated network endpoints",
+                  "pt-BR": "Vários endpoints básicos simulados"
+                },
+                "basis": "local_planning"
+              },
+              "source": "https://github.com/GNS3/vpcs"
             },
             {
               "id": "namespaces",
@@ -625,7 +1133,18 @@
               "scope": {
                 "en": "Kernel support, privileges and virtual interfaces",
                 "pt-BR": "Suporte do kernel, privilégios e interfaces virtuais"
-              }
+              },
+              "target": {
+                "ram_gib": 1,
+                "cores": 1,
+                "disk_gib": 2,
+                "scenario": {
+                  "en": "Small Linux namespace topology with veth links",
+                  "pt-BR": "Topologia pequena de namespaces Linux com links veth"
+                },
+                "basis": "local_planning"
+              },
+              "source": "https://man7.org/linux/man-pages/man7/network_namespaces.7.html"
             },
             {
               "id": "wireshark",
@@ -636,7 +1155,19 @@
               "scope": {
                 "en": "Capture rate, display filters and trace size",
                 "pt-BR": "Taxa de captura, filtros e tamanho das capturas"
-              }
+              },
+              "target": {
+                "ram_gib": 4,
+                "cores": 2,
+                "disk_gib": 10,
+                "scenario": {
+                  "en": "Interactive analysis of modest captures",
+                  "pt-BR": "Análise interativa de capturas modestas"
+                },
+                "basis": "local_planning",
+                "qualifier": "graphics"
+              },
+              "source": "https://www.wireshark.org/docs/"
             },
             {
               "id": "tcpdump",
@@ -647,7 +1178,19 @@
               "scope": {
                 "en": "Capture rate, packet drops and capture file size",
                 "pt-BR": "Taxa de captura, perdas e tamanho dos arquivos"
-              }
+              },
+              "target": {
+                "ram_gib": 1,
+                "cores": 1,
+                "disk_gib": 8,
+                "scenario": {
+                  "en": "Short capture with file rotation at low traffic",
+                  "pt-BR": "Captura curta com rotação em tráfego baixo"
+                },
+                "basis": "local_planning",
+                "qualifier": "throughput"
+              },
+              "source": "https://www.tcpdump.org/"
             },
             {
               "id": "iperf3",
@@ -658,7 +1201,19 @@
               "scope": {
                 "en": "Peer capability, negotiated link and test direction",
                 "pt-BR": "Capacidade do par, link negociado e direção do teste"
-              }
+              },
+              "target": {
+                "ram_gib": 1,
+                "cores": 1,
+                "disk_gib": 2,
+                "scenario": {
+                  "en": "LAN throughput test with one peer",
+                  "pt-BR": "Teste de vazão LAN com um par"
+                },
+                "basis": "local_planning",
+                "qualifier": "throughput"
+              },
+              "source": "https://software.es.net/iperf/"
             },
             {
               "id": "nmap",
@@ -669,7 +1224,18 @@
               "scope": {
                 "en": "Authorized scope, hosts and network latency",
                 "pt-BR": "Escopo autorizado, hosts e latência da rede"
-              }
+              },
+              "target": {
+                "ram_gib": 1,
+                "cores": 1,
+                "disk_gib": 4,
+                "scenario": {
+                  "en": "Small authorized LAN inventory",
+                  "pt-BR": "Inventário autorizado de LAN pequena"
+                },
+                "basis": "local_planning"
+              },
+              "source": "https://nmap.org/book/man.html"
             },
             {
               "id": "nettools",
@@ -678,6 +1244,16 @@
               "scope": {
                 "en": "Interface drivers, DNS reachability and local privileges",
                 "pt-BR": "Drivers, acesso DNS e privilégios locais"
+              },
+              "target": {
+                "ram_gib": 1,
+                "cores": 1,
+                "disk_gib": 2,
+                "scenario": {
+                  "en": "Local network diagnostics and troubleshooting",
+                  "pt-BR": "Diagnóstico e solução de problemas de rede"
+                },
+                "basis": "local_planning"
               }
             }
           ]
@@ -698,7 +1274,18 @@
               "scope": {
                 "en": "Time sources, clients and clock stability",
                 "pt-BR": "Fontes de horário, clientes e estabilidade do relógio"
-              }
+              },
+              "target": {
+                "ram_gib": 1,
+                "cores": 1,
+                "disk_gib": 2,
+                "scenario": {
+                  "en": "Local time synchronization for a small LAN",
+                  "pt-BR": "Sincronização de horário para LAN pequena"
+                },
+                "basis": "local_planning"
+              },
+              "source": "https://chrony-project.org/"
             },
             {
               "id": "freeradius",
@@ -709,7 +1296,18 @@
               "scope": {
                 "en": "Authentication rate, backend and network clients",
                 "pt-BR": "Taxa de autenticação, backend e clientes de rede"
-              }
+              },
+              "target": {
+                "ram_gib": 2,
+                "cores": 2,
+                "disk_gib": 8,
+                "scenario": {
+                  "en": "Small authentication lab with local backend",
+                  "pt-BR": "Laboratório de autenticação pequeno com backend local"
+                },
+                "basis": "local_planning"
+              },
+              "source": "https://www.freeradius.org/"
             },
             {
               "id": "netbox",
@@ -722,7 +1320,19 @@
               "scope": {
                 "en": "Inventory size, PostgreSQL, Redis and workers",
                 "pt-BR": "Tamanho do inventário, PostgreSQL, Redis e workers"
-              }
+              },
+              "target": {
+                "ram_gib": 6,
+                "cores": 2,
+                "disk_gib": 24,
+                "scenario": {
+                  "en": "Small infrastructure inventory with PostgreSQL and Redis",
+                  "pt-BR": "Inventário pequeno com PostgreSQL e Redis"
+                },
+                "basis": "local_planning",
+                "qualifier": "complex"
+              },
+              "source": "https://netboxlabs.com/docs/netbox/"
             },
             {
               "id": "pxe",
@@ -734,7 +1344,20 @@
               "scope": {
                 "en": "Boot images, DHCP coordination and simultaneous clients",
                 "pt-BR": "Imagens de boot, coordenação DHCP e clientes simultâneos"
-              }
+              },
+              "target": {
+                "ram_gib": 2,
+                "cores": 1,
+                "disk_gib": 24,
+                "scenario": {
+                  "en": "One Linux boot image and a few LAN clients",
+                  "pt-BR": "Uma imagem de boot Linux e poucos clientes LAN"
+                },
+                "basis": "local_planning",
+                "qualifier": "file",
+                "link_mbps": 100
+              },
+              "source": "https://ipxe.org/"
             }
           ]
         }
@@ -767,7 +1390,18 @@
                 "pt-BR": "Hosts, itens, intervalos de coleta, banco e retenção"
               },
               "penguin": "monitoring/zabbix-server.sh",
-              "source": "https://www.zabbix.com/documentation/current/en/manual/installation/requirements"
+              "source": "https://www.zabbix.com/documentation/current/en/manual/installation/requirements",
+              "target": {
+                "ram_gib": 6,
+                "cores": 2,
+                "disk_gib": 32,
+                "scenario": {
+                  "en": "Lab: 10 hosts, 60 items each, 60 s polling, short retention",
+                  "pt-BR": "Lab: 10 hosts, 60 itens por host, coleta a 60 s, retenção curta"
+                },
+                "basis": "local_planning",
+                "qualifier": "complex"
+              }
             },
             {
               "id": "checkmk",
@@ -780,7 +1414,19 @@
               "scope": {
                 "en": "Monitored hosts, services, check frequency and history",
                 "pt-BR": "Hosts, serviços, frequência de checagens e histórico"
-              }
+              },
+              "target": {
+                "ram_gib": 6,
+                "cores": 2,
+                "disk_gib": 24,
+                "scenario": {
+                  "en": "Small monitoring lab with around 10 hosts",
+                  "pt-BR": "Laboratório de monitoramento pequeno com cerca de 10 hosts"
+                },
+                "basis": "local_planning",
+                "qualifier": "complex"
+              },
+              "source": "https://docs.checkmk.com/"
             },
             {
               "id": "nagios",
@@ -791,7 +1437,18 @@
               "scope": {
                 "en": "Hosts, checks, plugins and check intervals",
                 "pt-BR": "Hosts, verificações, plugins e intervalos"
-              }
+              },
+              "target": {
+                "ram_gib": 2,
+                "cores": 2,
+                "disk_gib": 10,
+                "scenario": {
+                  "en": "A few hosts and tens of service checks",
+                  "pt-BR": "Poucos hosts e dezenas de verificações"
+                },
+                "basis": "local_planning"
+              },
+              "source": "https://www.nagios.org/projects/nagios-core/"
             },
             {
               "id": "prometheus",
@@ -806,7 +1463,17 @@
                 "pt-BR": "Séries ativas, intervalo, retenção e WAL"
               },
               "penguin": "monitoring/prometheus.sh",
-              "source": "https://prometheus.io/docs/prometheus/latest/storage/"
+              "source": "https://prometheus.io/docs/prometheus/latest/storage/",
+              "target": {
+                "ram_gib": 4,
+                "cores": 2,
+                "disk_gib": 16,
+                "scenario": {
+                  "en": "10 targets × 500 active series, 15 s scrape, 7 days retention",
+                  "pt-BR": "10 alvos × 500 séries ativas, coleta de 15 s, retenção de 7 dias"
+                },
+                "basis": "local_planning"
+              }
             },
             {
               "id": "victoria",
@@ -819,7 +1486,18 @@
               "scope": {
                 "en": "Samples per second, series cardinality and retention",
                 "pt-BR": "Amostras por segundo, cardinalidade e retenção"
-              }
+              },
+              "target": {
+                "ram_gib": 4,
+                "cores": 2,
+                "disk_gib": 16,
+                "scenario": {
+                  "en": "Small single-node time-series lab with short retention",
+                  "pt-BR": "Laboratório de séries temporais de nó único com retenção curta"
+                },
+                "basis": "local_planning"
+              },
+              "source": "https://docs.victoriametrics.com/"
             },
             {
               "id": "grafana",
@@ -832,7 +1510,19 @@
                 "en": "Dashboard users, queries and external data sources",
                 "pt-BR": "Usuários de dashboards, consultas e fontes externas"
               },
-              "penguin": "monitoring/grafana.sh"
+              "penguin": "monitoring/grafana.sh",
+              "target": {
+                "ram_gib": 2,
+                "cores": 2,
+                "disk_gib": 8,
+                "scenario": {
+                  "en": "A few dashboards against an existing data source",
+                  "pt-BR": "Poucos dashboards consultando fonte de dados existente"
+                },
+                "basis": "local_planning",
+                "qualifier": "dependency"
+              },
+              "source": "https://grafana.com/docs/grafana/latest/"
             },
             {
               "id": "librenms",
@@ -845,7 +1535,19 @@
               "scope": {
                 "en": "Devices, SNMP polling, database and retention",
                 "pt-BR": "Dispositivos, coleta SNMP, banco e retenção"
-              }
+              },
+              "target": {
+                "ram_gib": 6,
+                "cores": 2,
+                "disk_gib": 32,
+                "scenario": {
+                  "en": "Small SNMP lab with about 10 devices and short retention",
+                  "pt-BR": "Laboratório SNMP com cerca de 10 dispositivos e retenção curta"
+                },
+                "basis": "local_planning",
+                "qualifier": "complex"
+              },
+              "source": "https://docs.librenms.org/"
             }
           ]
         },
@@ -866,7 +1568,18 @@
                 "en": "Item count, polling frequency and active/passive mode",
                 "pt-BR": "Quantidade de itens, frequência e modo ativo/passivo"
               },
-              "penguin": "monitoring/zabbix-agent.sh"
+              "penguin": "monitoring/zabbix-agent.sh",
+              "target": {
+                "ram_gib": 1,
+                "cores": 1,
+                "disk_gib": 2,
+                "scenario": {
+                  "en": "Local host metrics with light polling",
+                  "pt-BR": "Métricas locais com coleta leve"
+                },
+                "basis": "local_planning"
+              },
+              "source": "https://www.zabbix.com/documentation/current/en/manual/concepts/agent"
             },
             {
               "id": "node_exporter",
@@ -878,7 +1591,18 @@
                 "en": "Enabled collectors and scrape frequency",
                 "pt-BR": "Coletores habilitados e frequência de coleta"
               },
-              "penguin": "monitoring/node-exporter.sh"
+              "penguin": "monitoring/node-exporter.sh",
+              "target": {
+                "ram_gib": 1,
+                "cores": 1,
+                "disk_gib": 2,
+                "scenario": {
+                  "en": "Export standard metrics from one host",
+                  "pt-BR": "Exportar métricas padrão de um host"
+                },
+                "basis": "local_planning"
+              },
+              "source": "https://prometheus.io/docs/guides/node-exporter/"
             },
             {
               "id": "uptime_kuma",
@@ -891,7 +1615,18 @@
               "scope": {
                 "en": "Monitor count, intervals, notifications and history",
                 "pt-BR": "Quantidade de monitores, intervalos, notificações e histórico"
-              }
+              },
+              "target": {
+                "ram_gib": 2,
+                "cores": 1,
+                "disk_gib": 8,
+                "scenario": {
+                  "en": "Around 20 low-frequency checks with short history",
+                  "pt-BR": "Cerca de 20 checagens de baixa frequência e histórico curto"
+                },
+                "basis": "local_planning"
+              },
+              "source": "https://github.com/louislam/uptime-kuma"
             },
             {
               "id": "blackbox",
@@ -902,7 +1637,18 @@
               "scope": {
                 "en": "Probe types, timeout and concurrent checks",
                 "pt-BR": "Tipos de sondagem, timeout e verificações simultâneas"
-              }
+              },
+              "target": {
+                "ram_gib": 1,
+                "cores": 1,
+                "disk_gib": 4,
+                "scenario": {
+                  "en": "A handful of HTTP/TCP probes",
+                  "pt-BR": "Poucas sondagens HTTP/TCP"
+                },
+                "basis": "local_planning"
+              },
+              "source": "https://github.com/prometheus/blackbox_exporter"
             },
             {
               "id": "alertmanager",
@@ -913,7 +1659,18 @@
               "scope": {
                 "en": "Alert rate, grouping and notification routes",
                 "pt-BR": "Taxa de alertas, agrupamento e rotas de notificação"
-              }
+              },
+              "target": {
+                "ram_gib": 1,
+                "cores": 1,
+                "disk_gib": 4,
+                "scenario": {
+                  "en": "A small alert pipeline with limited alert traffic",
+                  "pt-BR": "Fluxo pequeno de alertas com tráfego limitado"
+                },
+                "basis": "local_planning"
+              },
+              "source": "https://prometheus.io/docs/alerting/latest/alertmanager/"
             },
             {
               "id": "smokeping",
@@ -925,7 +1682,18 @@
               "scope": {
                 "en": "Targets, probe frequency and history",
                 "pt-BR": "Alvos, frequência de sondagem e histórico"
-              }
+              },
+              "target": {
+                "ram_gib": 2,
+                "cores": 1,
+                "disk_gib": 8,
+                "scenario": {
+                  "en": "A few latency targets with modest history",
+                  "pt-BR": "Poucos alvos de latência com histórico modesto"
+                },
+                "basis": "local_planning"
+              },
+              "source": "https://oss.oetiker.ch/smokeping/"
             }
           ]
         },
@@ -946,7 +1714,18 @@
               "scope": {
                 "en": "Messages per second, rotation and destination",
                 "pt-BR": "Mensagens por segundo, rotação e destino"
-              }
+              },
+              "target": {
+                "ram_gib": 2,
+                "cores": 1,
+                "disk_gib": 12,
+                "scenario": {
+                  "en": "Low-volume LAN logs with rotation",
+                  "pt-BR": "Logs de LAN de baixo volume com rotação"
+                },
+                "basis": "local_planning"
+              },
+              "source": "https://www.rsyslog.com/doc/"
             },
             {
               "id": "loki",
@@ -959,7 +1738,19 @@
               "scope": {
                 "en": "Ingestion volume, label cardinality and retention",
                 "pt-BR": "Volume de ingestão, cardinalidade e retenção"
-              }
+              },
+              "target": {
+                "ram_gib": 6,
+                "cores": 2,
+                "disk_gib": 32,
+                "scenario": {
+                  "en": "Single-node lab with modest logs and short retention",
+                  "pt-BR": "Laboratório de nó único com logs modestos e retenção curta"
+                },
+                "basis": "local_planning",
+                "qualifier": "complex"
+              },
+              "source": "https://grafana.com/docs/loki/latest/"
             },
             {
               "id": "netdata",
@@ -971,7 +1762,18 @@
               "scope": {
                 "en": "Collectors, sampling frequency and retention",
                 "pt-BR": "Coletores, frequência de amostragem e retenção"
-              }
+              },
+              "target": {
+                "ram_gib": 2,
+                "cores": 2,
+                "disk_gib": 8,
+                "scenario": {
+                  "en": "Single-host metrics with short local retention",
+                  "pt-BR": "Métricas de um host com retenção local curta"
+                },
+                "basis": "local_planning"
+              },
+              "source": "https://learn.netdata.cloud/"
             },
             {
               "id": "smartmontools",
@@ -982,7 +1784,19 @@
               "scope": {
                 "en": "Disk protocol, device support and permitted read-only health query",
                 "pt-BR": "Protocolo do disco, suporte e consulta de saúde autorizada"
-              }
+              },
+              "target": {
+                "ram_gib": 1,
+                "cores": 1,
+                "disk_gib": 2,
+                "scenario": {
+                  "en": "Read-only health checks on supported devices",
+                  "pt-BR": "Consulta de saúde somente leitura em dispositivos suportados"
+                },
+                "basis": "local_planning",
+                "qualifier": "health_tool"
+              },
+              "source": "https://www.smartmontools.org/"
             },
             {
               "id": "localmetrics",
@@ -991,6 +1805,16 @@
               "scope": {
                 "en": "Local process metrics and terminal availability",
                 "pt-BR": "Métricas locais de processos e disponibilidade do terminal"
+              },
+              "target": {
+                "ram_gib": 1,
+                "cores": 1,
+                "disk_gib": 2,
+                "scenario": {
+                  "en": "Interactive local process and system monitoring",
+                  "pt-BR": "Monitoramento interativo de processos e sistema"
+                },
+                "basis": "local_planning"
               }
             }
           ]
@@ -1021,7 +1845,19 @@
               "scope": {
                 "en": "Guest RAM, vCPUs, disk images and host reserve",
                 "pt-BR": "RAM dos convidados, vCPUs, imagens e reserva do host"
-              }
+              },
+              "target": {
+                "ram_gib": 8,
+                "cores": 4,
+                "disk_gib": 40,
+                "scenario": {
+                  "en": "One or two lightweight Linux guests, 2 GiB RAM each",
+                  "pt-BR": "Uma ou duas VMs Linux leves, 2 GiB de RAM cada"
+                },
+                "basis": "local_planning",
+                "qualifier": "virtual"
+              },
+              "source": "https://www.linux-kvm.org/"
             },
             {
               "id": "virtualbox",
@@ -1033,7 +1869,19 @@
               "scope": {
                 "en": "Kernel modules, guest RAM and host reserve",
                 "pt-BR": "Módulos do kernel, RAM dos convidados e reserva do host"
-              }
+              },
+              "target": {
+                "ram_gib": 8,
+                "cores": 4,
+                "disk_gib": 40,
+                "scenario": {
+                  "en": "One or two lightweight Linux guests, 2 GiB RAM each",
+                  "pt-BR": "Uma ou duas VMs Linux leves, 2 GiB de RAM cada"
+                },
+                "basis": "local_planning",
+                "qualifier": "virtual"
+              },
+              "source": "https://www.virtualbox.org/"
             },
             {
               "id": "boxes",
@@ -1046,7 +1894,19 @@
               "scope": {
                 "en": "KVM access, graphical session and guest resources",
                 "pt-BR": "Acesso KVM, sessão gráfica e recursos dos convidados"
-              }
+              },
+              "target": {
+                "ram_gib": 8,
+                "cores": 4,
+                "disk_gib": 40,
+                "scenario": {
+                  "en": "One light graphical Linux guest",
+                  "pt-BR": "Uma VM Linux gráfica leve"
+                },
+                "basis": "local_planning",
+                "qualifier": "virtual"
+              },
+              "source": "https://apps.gnome.org/Boxes/"
             },
             {
               "id": "proxmox",
@@ -1060,7 +1920,19 @@
               "scope": {
                 "en": "Dedicated installation, guest resources, storage backend and network",
                 "pt-BR": "Instalação dedicada, recursos dos convidados, storage e rede"
-              }
+              },
+              "target": {
+                "ram_gib": 8,
+                "cores": 4,
+                "disk_gib": 40,
+                "scenario": {
+                  "en": "Dedicated lab host with one or two small Linux guests",
+                  "pt-BR": "Host dedicado de lab com uma ou duas VMs Linux leves"
+                },
+                "basis": "local_planning",
+                "qualifier": "dedicated_virtual"
+              },
+              "source": "https://pve.proxmox.com/pve-docs/"
             }
           ]
         },
@@ -1081,7 +1953,19 @@
                 "en": "Image architecture, container limits, cgroups and disk growth",
                 "pt-BR": "Arquitetura das imagens, limites, cgroups e crescimento do disco"
               },
-              "penguin": "services/docker.sh"
+              "penguin": "services/docker.sh",
+              "target": {
+                "ram_gib": 4,
+                "cores": 2,
+                "disk_gib": 20,
+                "scenario": {
+                  "en": "Two or three small containers, no heavy database",
+                  "pt-BR": "Dois ou três contêineres pequenos, sem banco pesado"
+                },
+                "basis": "local_planning",
+                "qualifier": "dependency"
+              },
+              "source": "https://docs.docker.com/"
             },
             {
               "id": "compose",
@@ -1092,7 +1976,19 @@
               "scope": {
                 "en": "Combined service resources, networks and persistent volumes",
                 "pt-BR": "Recursos combinados, redes e volumes persistentes"
-              }
+              },
+              "target": {
+                "ram_gib": 4,
+                "cores": 2,
+                "disk_gib": 20,
+                "scenario": {
+                  "en": "Small two-service stack, no heavy database",
+                  "pt-BR": "Stack pequena de dois serviços, sem banco pesado"
+                },
+                "basis": "local_planning",
+                "qualifier": "dependency"
+              },
+              "source": "https://docs.docker.com/compose/"
             },
             {
               "id": "podman",
@@ -1104,7 +2000,19 @@
                 "en": "Rootless support, user namespaces and image storage",
                 "pt-BR": "Suporte rootless, namespaces de usuário e armazenamento"
               },
-              "penguin": "services/podman.sh"
+              "penguin": "services/podman.sh",
+              "target": {
+                "ram_gib": 4,
+                "cores": 2,
+                "disk_gib": 20,
+                "scenario": {
+                  "en": "Two or three small containers",
+                  "pt-BR": "Dois ou três contêineres pequenos"
+                },
+                "basis": "local_planning",
+                "qualifier": "dependency"
+              },
+              "source": "https://docs.podman.io/"
             },
             {
               "id": "incus",
@@ -1115,7 +2023,19 @@
               "scope": {
                 "en": "System containers, kernel features and storage backend",
                 "pt-BR": "Contêineres de sistema, recursos do kernel e storage"
-              }
+              },
+              "target": {
+                "ram_gib": 4,
+                "cores": 2,
+                "disk_gib": 24,
+                "scenario": {
+                  "en": "Two lightweight system containers",
+                  "pt-BR": "Dois contêineres de sistema leves"
+                },
+                "basis": "local_planning",
+                "qualifier": "dependency"
+              },
+              "source": "https://linuxcontainers.org/incus/docs/main/"
             },
             {
               "id": "distrobox",
@@ -1126,7 +2046,19 @@
               "scope": {
                 "en": "Container engine, image architecture and shared home space",
                 "pt-BR": "Motor de contêineres, arquitetura e espaço do diretório pessoal"
-              }
+              },
+              "target": {
+                "ram_gib": 4,
+                "cores": 2,
+                "disk_gib": 16,
+                "scenario": {
+                  "en": "One lightweight Linux userspace container",
+                  "pt-BR": "Um contêiner Linux userspace leve"
+                },
+                "basis": "local_planning",
+                "qualifier": "dependency"
+              },
+              "source": "https://distrobox.it/"
             },
             {
               "id": "k3s",
@@ -1139,7 +2071,19 @@
               "scope": {
                 "en": "Server/agent role, cluster size, datastore and pod requests",
                 "pt-BR": "Função server/agent, cluster, datastore e recursos dos pods"
-              }
+              },
+              "target": {
+                "ram_gib": 8,
+                "cores": 4,
+                "disk_gib": 32,
+                "scenario": {
+                  "en": "Single-node learning cluster with small pods",
+                  "pt-BR": "Cluster de aprendizado de nó único com pods pequenos"
+                },
+                "basis": "local_planning",
+                "qualifier": "complex"
+              },
+              "source": "https://docs.k3s.io/"
             },
             {
               "id": "minikube",
@@ -1150,7 +2094,19 @@
               "scope": {
                 "en": "Driver, cluster nodes, image cache and pod resources",
                 "pt-BR": "Driver, nós, cache de imagens e recursos dos pods"
-              }
+              },
+              "target": {
+                "ram_gib": 8,
+                "cores": 4,
+                "disk_gib": 32,
+                "scenario": {
+                  "en": "Single-node learning cluster with small pods",
+                  "pt-BR": "Cluster de aprendizado de nó único com pods pequenos"
+                },
+                "basis": "local_planning",
+                "qualifier": "dependency"
+              },
+              "source": "https://minikube.sigs.k8s.io/docs/"
             }
           ]
         }
@@ -1179,7 +2135,18 @@
               "scope": {
                 "en": "Embedded database size, writer concurrency and filesystem",
                 "pt-BR": "Tamanho do banco embarcado, concorrência de escrita e sistema de arquivos"
-              }
+              },
+              "target": {
+                "ram_gib": 1,
+                "cores": 1,
+                "disk_gib": 4,
+                "scenario": {
+                  "en": "Embedded local database up to 1 GiB, light writes",
+                  "pt-BR": "Banco embarcado local de até 1 GiB, escritas leves"
+                },
+                "basis": "local_planning"
+              },
+              "source": "https://www.sqlite.org/docs.html"
             },
             {
               "id": "postgresql",
@@ -1193,7 +2160,17 @@
                 "pt-BR": "Tamanho do banco, shared buffers, work_mem, conexões e latência"
               },
               "penguin": "services/postgresql.sh",
-              "source": "https://www.postgresql.org/docs/current/runtime-config-resource.html"
+              "source": "https://www.postgresql.org/docs/current/runtime-config-resource.html",
+              "target": {
+                "ram_gib": 4,
+                "cores": 2,
+                "disk_gib": 16,
+                "scenario": {
+                  "en": "Development database up to 5 GiB, a few connections",
+                  "pt-BR": "Banco de desenvolvimento de até 5 GiB, poucas conexões"
+                },
+                "basis": "local_planning"
+              }
             },
             {
               "id": "mariadb",
@@ -1206,7 +2183,18 @@
                 "en": "InnoDB buffer pool, concurrent clients, dataset and write rate",
                 "pt-BR": "Buffer pool InnoDB, clientes simultâneos, dados e escrita"
               },
-              "penguin": "services/mariadb.sh"
+              "penguin": "services/mariadb.sh",
+              "target": {
+                "ram_gib": 4,
+                "cores": 2,
+                "disk_gib": 16,
+                "scenario": {
+                  "en": "Development database up to 5 GiB, a few clients",
+                  "pt-BR": "Banco de desenvolvimento de até 5 GiB, poucos clientes"
+                },
+                "basis": "local_planning"
+              },
+              "source": "https://mariadb.com/kb/en/"
             },
             {
               "id": "mysql",
@@ -1219,7 +2207,18 @@
               "scope": {
                 "en": "Buffer pool, connections, replication and disk latency",
                 "pt-BR": "Buffer pool, conexões, replicação e latência"
-              }
+              },
+              "target": {
+                "ram_gib": 4,
+                "cores": 2,
+                "disk_gib": 16,
+                "scenario": {
+                  "en": "Development database up to 5 GiB, a few clients",
+                  "pt-BR": "Banco de desenvolvimento de até 5 GiB, poucos clientes"
+                },
+                "basis": "local_planning"
+              },
+              "source": "https://dev.mysql.com/doc/"
             },
             {
               "id": "mongodb",
@@ -1231,7 +2230,19 @@
               "scope": {
                 "en": "Version-specific CPU instructions, working set and WiredTiger cache",
                 "pt-BR": "Instruções da CPU exigidas pela versão, working set e cache WiredTiger"
-              }
+              },
+              "target": {
+                "ram_gib": 6,
+                "cores": 2,
+                "disk_gib": 24,
+                "scenario": {
+                  "en": "Small development dataset and low query load",
+                  "pt-BR": "Base de desenvolvimento pequena e poucas consultas"
+                },
+                "basis": "local_planning",
+                "qualifier": "cpu_version"
+              },
+              "source": "https://www.mongodb.com/docs/"
             },
             {
               "id": "redis",
@@ -1242,7 +2253,19 @@
               "scope": {
                 "en": "Dataset in RAM, persistence, eviction and replication",
                 "pt-BR": "Dados em RAM, persistência, descarte e replicação"
-              }
+              },
+              "target": {
+                "ram_gib": 2,
+                "cores": 1,
+                "disk_gib": 8,
+                "scenario": {
+                  "en": "Small cache up to 256 MiB, modest traffic",
+                  "pt-BR": "Cache pequeno de até 256 MiB, tráfego modesto"
+                },
+                "basis": "local_planning",
+                "qualifier": "complex"
+              },
+              "source": "https://redis.io/docs/"
             }
           ]
         },
@@ -1260,7 +2283,18 @@
               "scope": {
                 "en": "Target architecture, compiler version, module cache and build size",
                 "pt-BR": "Arquitetura alvo, versão do compilador, cache e tamanho do build"
-              }
+              },
+              "target": {
+                "ram_gib": 2,
+                "cores": 2,
+                "disk_gib": 8,
+                "scenario": {
+                  "en": "Small Go CLI or networking project",
+                  "pt-BR": "Projeto Go pequeno de CLI ou redes"
+                },
+                "basis": "local_planning"
+              },
+              "source": "https://go.dev/doc/"
             },
             {
               "id": "python",
@@ -1269,7 +2303,18 @@
               "scope": {
                 "en": "Interpreter version, dependencies and native extensions",
                 "pt-BR": "Versão do interpretador, dependências e extensões nativas"
-              }
+              },
+              "target": {
+                "ram_gib": 2,
+                "cores": 1,
+                "disk_gib": 8,
+                "scenario": {
+                  "en": "Small CLI, scripts and virtual environments",
+                  "pt-BR": "CLI pequena, scripts e ambientes virtuais"
+                },
+                "basis": "local_planning"
+              },
+              "source": "https://docs.python.org/3/"
             },
             {
               "id": "rust",
@@ -1278,7 +2323,18 @@
               "scope": {
                 "en": "Compiler target, dependency graph, parallel jobs and build cache",
                 "pt-BR": "Alvo, dependências, jobs paralelos e cache"
-              }
+              },
+              "target": {
+                "ram_gib": 4,
+                "cores": 2,
+                "disk_gib": 16,
+                "scenario": {
+                  "en": "Small Rust project with modest dependency graph",
+                  "pt-BR": "Projeto Rust pequeno com poucas dependências"
+                },
+                "basis": "local_planning"
+              },
+              "source": "https://www.rust-lang.org/learn"
             },
             {
               "id": "c",
@@ -1287,7 +2343,18 @@
               "scope": {
                 "en": "Target architecture, optimization and parallel compilation",
                 "pt-BR": "Arquitetura alvo, otimização e compilação paralela"
-              }
+              },
+              "target": {
+                "ram_gib": 2,
+                "cores": 2,
+                "disk_gib": 8,
+                "scenario": {
+                  "en": "Small C/C++ project and local builds",
+                  "pt-BR": "Projeto C/C++ pequeno e compilação local"
+                },
+                "basis": "local_planning"
+              },
+              "source": "https://gcc.gnu.org/onlinedocs/"
             },
             {
               "id": "node",
@@ -1298,7 +2365,18 @@
               "scope": {
                 "en": "Runtime version, dependencies and development server memory",
                 "pt-BR": "Versão do runtime, dependências e memória do servidor"
-              }
+              },
+              "target": {
+                "ram_gib": 4,
+                "cores": 2,
+                "disk_gib": 12,
+                "scenario": {
+                  "en": "Small Node.js development server",
+                  "pt-BR": "Servidor Node.js pequeno de desenvolvimento"
+                },
+                "basis": "local_planning"
+              },
+              "source": "https://nodejs.org/docs/latest/api/"
             },
             {
               "id": "php",
@@ -1307,7 +2385,18 @@
               "scope": {
                 "en": "Extensions, worker model and application dependencies",
                 "pt-BR": "Extensões, modelo de workers e dependências"
-              }
+              },
+              "target": {
+                "ram_gib": 2,
+                "cores": 1,
+                "disk_gib": 8,
+                "scenario": {
+                  "en": "Small local PHP project with few workers",
+                  "pt-BR": "Projeto PHP local pequeno com poucos workers"
+                },
+                "basis": "local_planning"
+              },
+              "source": "https://www.php.net/docs.php"
             },
             {
               "id": "git",
@@ -1316,7 +2405,18 @@
               "scope": {
                 "en": "Repository size, authentication and remote access",
                 "pt-BR": "Tamanho do repositório, autenticação e acesso remoto"
-              }
+              },
+              "target": {
+                "ram_gib": 1,
+                "cores": 1,
+                "disk_gib": 4,
+                "scenario": {
+                  "en": "Small repositories and CLI workflows",
+                  "pt-BR": "Repositórios pequenos e fluxos de CLI"
+                },
+                "basis": "local_planning"
+              },
+              "source": "https://git-scm.com/doc"
             }
           ]
         },
@@ -1334,7 +2434,18 @@
               "scope": {
                 "en": "Plugins, language servers and project size",
                 "pt-BR": "Plugins, servidores de linguagem e tamanho do projeto"
-              }
+              },
+              "target": {
+                "ram_gib": 1,
+                "cores": 1,
+                "disk_gib": 4,
+                "scenario": {
+                  "en": "Small text and code projects without heavy language servers",
+                  "pt-BR": "Projetos pequenos de texto e código sem servidores de linguagem pesados"
+                },
+                "basis": "local_planning"
+              },
+              "source": "https://www.vim.org/"
             },
             {
               "id": "vscode",
@@ -1346,7 +2457,19 @@
               "scope": {
                 "en": "Electron support, extensions and language servers",
                 "pt-BR": "Suporte Electron, extensões e servidores de linguagem"
-              }
+              },
+              "target": {
+                "ram_gib": 4,
+                "cores": 2,
+                "disk_gib": 12,
+                "scenario": {
+                  "en": "Small code project with a few extensions",
+                  "pt-BR": "Projeto pequeno com poucas extensões"
+                },
+                "basis": "local_planning",
+                "qualifier": "graphics"
+              },
+              "source": "https://code.visualstudio.com/docs"
             },
             {
               "id": "jetbrains",
@@ -1358,7 +2481,19 @@
               "scope": {
                 "en": "JVM heap, indexing and project size",
                 "pt-BR": "Heap JVM, indexação e tamanho do projeto"
-              }
+              },
+              "target": {
+                "ram_gib": 8,
+                "cores": 4,
+                "disk_gib": 24,
+                "scenario": {
+                  "en": "Small project with local indexing",
+                  "pt-BR": "Projeto pequeno com indexação local"
+                },
+                "basis": "local_planning",
+                "qualifier": "graphics"
+              },
+              "source": "https://www.jetbrains.com/"
             },
             {
               "id": "dbadmin",
@@ -1369,7 +2504,19 @@
               "scope": {
                 "en": "Client runtime, query result size and database connection",
                 "pt-BR": "Runtime cliente, tamanho de resultados e conexão ao banco"
-              }
+              },
+              "target": {
+                "ram_gib": 4,
+                "cores": 2,
+                "disk_gib": 8,
+                "scenario": {
+                  "en": "Interactive database client with small result sets",
+                  "pt-BR": "Cliente de banco interativo com resultados pequenos"
+                },
+                "basis": "local_planning",
+                "qualifier": "graphics"
+              },
+              "source": "https://dbeaver.io/"
             },
             {
               "id": "gdal",
@@ -1380,7 +2527,19 @@
               "scope": {
                 "en": "Raster size, processing algorithms and temporary storage",
                 "pt-BR": "Tamanho raster, algoritmos e armazenamento temporário"
-              }
+              },
+              "target": {
+                "ram_gib": 4,
+                "cores": 2,
+                "disk_gib": 24,
+                "scenario": {
+                  "en": "Small raster/vector datasets and local processing",
+                  "pt-BR": "Dados raster/vetoriais pequenos e processamento local"
+                },
+                "basis": "local_planning",
+                "qualifier": "complex"
+              },
+              "source": "https://gdal.org/"
             },
             {
               "id": "arduino",
@@ -1392,7 +2551,19 @@
               "scope": {
                 "en": "Board tools, serial/USB access and compile dependencies",
                 "pt-BR": "Ferramentas da placa, acesso serial/USB e dependências"
-              }
+              },
+              "target": {
+                "ram_gib": 4,
+                "cores": 2,
+                "disk_gib": 12,
+                "scenario": {
+                  "en": "Small microcontroller sketches and toolchains",
+                  "pt-BR": "Sketches pequenos de microcontrolador e toolchains"
+                },
+                "basis": "local_planning",
+                "qualifier": "peripheral"
+              },
+              "source": "https://docs.arduino.cc/"
             },
             {
               "id": "jenkins",
@@ -1405,7 +2576,19 @@
               "scope": {
                 "en": "Executors, JVM heap, plugins and build artifacts",
                 "pt-BR": "Executores, heap JVM, plugins e artefatos"
-              }
+              },
+              "target": {
+                "ram_gib": 6,
+                "cores": 2,
+                "disk_gib": 24,
+                "scenario": {
+                  "en": "One low-concurrency CI executor for small builds",
+                  "pt-BR": "Um executor CI de baixa concorrência para builds pequenos"
+                },
+                "basis": "local_planning",
+                "qualifier": "complex"
+              },
+              "source": "https://www.jenkins.io/doc/"
             },
             {
               "id": "runner",
@@ -1418,7 +2601,19 @@
               "scope": {
                 "en": "Job concurrency, trust boundary, build toolchain and cache",
                 "pt-BR": "Jobs simultâneos, fronteira de confiança, ferramentas e cache"
-              }
+              },
+              "target": {
+                "ram_gib": 4,
+                "cores": 2,
+                "disk_gib": 24,
+                "scenario": {
+                  "en": "One trusted small CI job at a time",
+                  "pt-BR": "Um job CI pequeno e confiável por vez"
+                },
+                "basis": "local_planning",
+                "qualifier": "complex"
+              },
+              "source": "https://docs.github.com/en/actions/hosting-your-own-runners"
             }
           ]
         }
@@ -1448,7 +2643,18 @@
                 "en": "Authorized clients, authentication and session workload",
                 "pt-BR": "Clientes autorizados, autenticação e carga das sessões"
               },
-              "penguin": "services/openssh.sh"
+              "penguin": "services/openssh.sh",
+              "target": {
+                "ram_gib": 1,
+                "cores": 1,
+                "disk_gib": 2,
+                "scenario": {
+                  "en": "A few remote administrative sessions",
+                  "pt-BR": "Poucas sessões administrativas remotas"
+                },
+                "basis": "local_planning"
+              },
+              "source": "https://www.openssh.com/"
             },
             {
               "id": "cockpit",
@@ -1459,7 +2665,18 @@
               "scope": {
                 "en": "Supported distribution, modules and administrator access",
                 "pt-BR": "Distribuição suportada, módulos e acesso administrativo"
-              }
+              },
+              "target": {
+                "ram_gib": 2,
+                "cores": 1,
+                "disk_gib": 4,
+                "scenario": {
+                  "en": "Local administration of one server",
+                  "pt-BR": "Administração local de um servidor"
+                },
+                "basis": "local_planning"
+              },
+              "source": "https://cockpit-project.org/"
             },
             {
               "id": "ansible",
@@ -1470,7 +2687,18 @@
               "scope": {
                 "en": "Inventory size, forks and target connectivity",
                 "pt-BR": "Tamanho do inventário, forks e conectividade dos alvos"
-              }
+              },
+              "target": {
+                "ram_gib": 2,
+                "cores": 2,
+                "disk_gib": 8,
+                "scenario": {
+                  "en": "Small inventory and a few parallel tasks",
+                  "pt-BR": "Inventário pequeno e poucas tarefas paralelas"
+                },
+                "basis": "local_planning"
+              },
+              "source": "https://docs.ansible.com/"
             },
             {
               "id": "updates",
@@ -1479,6 +2707,16 @@
               "scope": {
                 "en": "Distribution support, package policy and maintenance window",
                 "pt-BR": "Suporte da distribuição, política de pacotes e janela de manutenção"
+              },
+              "target": {
+                "ram_gib": 1,
+                "cores": 1,
+                "disk_gib": 6,
+                "scenario": {
+                  "en": "Periodic security updates on a supported Linux system",
+                  "pt-BR": "Atualizações periódicas de segurança em Linux suportado"
+                },
+                "basis": "local_planning"
               }
             }
           ]
@@ -1498,7 +2736,18 @@
                 "en": "Kernel support, rule set and forwarding rate",
                 "pt-BR": "Suporte do kernel, regras e taxa de encaminhamento"
               },
-              "penguin": "security/firewall.sh"
+              "penguin": "security/firewall.sh",
+              "target": {
+                "ram_gib": 1,
+                "cores": 1,
+                "disk_gib": 2,
+                "scenario": {
+                  "en": "Basic host firewall, no high-rate routing promise",
+                  "pt-BR": "Firewall básico do host, sem promessa de roteamento de alta vazão"
+                },
+                "basis": "local_planning"
+              },
+              "source": "https://wiki.nftables.org/"
             },
             {
               "id": "firewalld",
@@ -1508,7 +2757,18 @@
                 "en": "Supported backend, zones and existing firewall manager",
                 "pt-BR": "Backend, zonas e gerenciador de firewall existente"
               },
-              "penguin": "security/firewall.sh"
+              "penguin": "security/firewall.sh",
+              "target": {
+                "ram_gib": 1,
+                "cores": 1,
+                "disk_gib": 2,
+                "scenario": {
+                  "en": "Basic host firewall with zones",
+                  "pt-BR": "Firewall básico do host com zonas"
+                },
+                "basis": "local_planning"
+              },
+              "source": "https://firewalld.org/"
             },
             {
               "id": "ufw",
@@ -1518,7 +2778,18 @@
                 "en": "Supported distribution, firewall backend and exposure policy",
                 "pt-BR": "Distribuição, backend e política de exposição"
               },
-              "penguin": "security/firewall.sh"
+              "penguin": "security/firewall.sh",
+              "target": {
+                "ram_gib": 1,
+                "cores": 1,
+                "disk_gib": 2,
+                "scenario": {
+                  "en": "Basic host firewall on a supported distribution",
+                  "pt-BR": "Firewall básico em distribuição suportada"
+                },
+                "basis": "local_planning"
+              },
+              "source": "https://launchpad.net/ufw"
             },
             {
               "id": "fail2ban",
@@ -1528,7 +2799,18 @@
                 "en": "Log volume, enabled jails and firewall integration",
                 "pt-BR": "Volume de logs, jails habilitadas e integração com firewall"
               },
-              "penguin": "security/fail2ban.sh"
+              "penguin": "security/fail2ban.sh",
+              "target": {
+                "ram_gib": 1,
+                "cores": 1,
+                "disk_gib": 4,
+                "scenario": {
+                  "en": "A few local service jails and modest logs",
+                  "pt-BR": "Poucas jails locais e logs modestos"
+                },
+                "basis": "local_planning"
+              },
+              "source": "https://github.com/fail2ban/fail2ban"
             },
             {
               "id": "lynis",
@@ -1537,7 +2819,18 @@
               "scope": {
                 "en": "Audit scope, platform profiles and permissions",
                 "pt-BR": "Escopo da auditoria, perfis da plataforma e permissões"
-              }
+              },
+              "target": {
+                "ram_gib": 2,
+                "cores": 1,
+                "disk_gib": 4,
+                "scenario": {
+                  "en": "One local security audit",
+                  "pt-BR": "Uma auditoria local de segurança"
+                },
+                "basis": "local_planning"
+              },
+              "source": "https://cisofy.com/lynis/"
             },
             {
               "id": "crypto",
@@ -1546,7 +2839,19 @@
               "scope": {
                 "en": "CPU crypto features, key handling and storage throughput",
                 "pt-BR": "Recursos de criptografia da CPU, chaves e vazão de armazenamento"
-              }
+              },
+              "target": {
+                "ram_gib": 2,
+                "cores": 2,
+                "disk_gib": 8,
+                "scenario": {
+                  "en": "Local encryption tasks with modest data",
+                  "pt-BR": "Criptografia local com volume modesto"
+                },
+                "basis": "local_planning",
+                "qualifier": "throughput"
+              },
+              "source": "https://www.gnupg.org/"
             }
           ]
         },
@@ -1567,7 +2872,19 @@
               "scope": {
                 "en": "Traffic rate, rules, packet loss and log retention",
                 "pt-BR": "Taxa de tráfego, regras, perdas e retenção de logs"
-              }
+              },
+              "target": {
+                "ram_gib": 6,
+                "cores": 4,
+                "disk_gib": 24,
+                "scenario": {
+                  "en": "Low-rate authorized lab capture and short log retention",
+                  "pt-BR": "Captura autorizada de laboratório de baixa taxa e retenção curta"
+                },
+                "basis": "local_planning",
+                "qualifier": "throughput"
+              },
+              "source": "https://docs.suricata.io/"
             },
             {
               "id": "snort",
@@ -1578,7 +2895,19 @@
               "scope": {
                 "en": "Traffic rate, rule set and capture engine",
                 "pt-BR": "Taxa de tráfego, regras e motor de captura"
-              }
+              },
+              "target": {
+                "ram_gib": 4,
+                "cores": 2,
+                "disk_gib": 16,
+                "scenario": {
+                  "en": "Low-rate authorized IDS lab",
+                  "pt-BR": "Laboratório IDS autorizado de baixa taxa"
+                },
+                "basis": "local_planning",
+                "qualifier": "throughput"
+              },
+              "source": "https://www.snort.org/"
             },
             {
               "id": "zeek",
@@ -1590,7 +2919,19 @@
               "scope": {
                 "en": "Traffic rate, protocol mix, workers and log volume",
                 "pt-BR": "Taxa de tráfego, protocolos, workers e volume de logs"
-              }
+              },
+              "target": {
+                "ram_gib": 6,
+                "cores": 4,
+                "disk_gib": 24,
+                "scenario": {
+                  "en": "Low-rate authorized traffic analysis with short logs",
+                  "pt-BR": "Análise autorizada de tráfego de baixa taxa com logs curtos"
+                },
+                "basis": "local_planning",
+                "qualifier": "throughput"
+              },
+              "source": "https://docs.zeek.org/"
             },
             {
               "id": "wazuh",
@@ -1603,7 +2944,19 @@
               "scope": {
                 "en": "Agents, event rate, indexer, dashboard and retention",
                 "pt-BR": "Agentes, eventos, indexador, dashboard e retenção"
-              }
+              },
+              "target": {
+                "ram_gib": 8,
+                "cores": 4,
+                "disk_gib": 48,
+                "scenario": {
+                  "en": "Small all-in-one security monitoring lab, short retention",
+                  "pt-BR": "Laboratório pequeno de monitoramento de segurança, retenção curta"
+                },
+                "basis": "local_planning",
+                "qualifier": "complex"
+              },
+              "source": "https://documentation.wazuh.com/"
             },
             {
               "id": "kali",
@@ -1615,7 +2968,19 @@
               "scope": {
                 "en": "Authorized lab, guest memory, disk and networking isolation",
                 "pt-BR": "Laboratório autorizado, RAM, disco e isolamento de rede"
-              }
+              },
+              "target": {
+                "ram_gib": 8,
+                "cores": 4,
+                "disk_gib": 32,
+                "scenario": {
+                  "en": "One isolated lightweight Kali VM for authorized labs",
+                  "pt-BR": "Uma VM Kali leve e isolada para laboratórios autorizados"
+                },
+                "basis": "local_planning",
+                "qualifier": "virtual"
+              },
+              "source": "https://www.kali.org/docs/"
             }
           ]
         }
@@ -1644,7 +3009,19 @@
               "scope": {
                 "en": "Document size, embedded media and graphical environment",
                 "pt-BR": "Tamanho dos documentos, mídia e ambiente gráfico"
-              }
+              },
+              "target": {
+                "ram_gib": 4,
+                "cores": 2,
+                "disk_gib": 8,
+                "scenario": {
+                  "en": "Basic documents, spreadsheets and PDFs",
+                  "pt-BR": "Documentos básicos, planilhas e PDFs"
+                },
+                "basis": "local_planning",
+                "qualifier": "graphics"
+              },
+              "source": "https://www.libreoffice.org/"
             },
             {
               "id": "firefox",
@@ -1655,7 +3032,19 @@
               "scope": {
                 "en": "Browser version, tabs, web codecs and extensions",
                 "pt-BR": "Versão, abas, codecs e extensões"
-              }
+              },
+              "target": {
+                "ram_gib": 4,
+                "cores": 2,
+                "disk_gib": 8,
+                "scenario": {
+                  "en": "A few ordinary tabs, no heavy web apps",
+                  "pt-BR": "Poucas abas comuns, sem aplicações web pesadas"
+                },
+                "basis": "local_planning",
+                "qualifier": "graphics"
+              },
+              "source": "https://www.mozilla.org/firefox/"
             },
             {
               "id": "kiwix",
@@ -1666,7 +3055,18 @@
               "scope": {
                 "en": "Offline collection size and concurrent learners",
                 "pt-BR": "Tamanho das coleções offline e estudantes simultâneos"
-              }
+              },
+              "target": {
+                "ram_gib": 2,
+                "cores": 1,
+                "disk_gib": 20,
+                "scenario": {
+                  "en": "Small offline collection up to 10 GiB",
+                  "pt-BR": "Coleção offline pequena de até 10 GiB"
+                },
+                "basis": "local_planning"
+              },
+              "source": "https://kiwix.org/"
             },
             {
               "id": "reading",
@@ -1677,7 +3077,19 @@
               "scope": {
                 "en": "Document formats, library size and rendering",
                 "pt-BR": "Formatos, tamanho da biblioteca e renderização"
-              }
+              },
+              "target": {
+                "ram_gib": 2,
+                "cores": 1,
+                "disk_gib": 8,
+                "scenario": {
+                  "en": "PDF and small ebook collection",
+                  "pt-BR": "PDFs e coleção pequena de ebooks"
+                },
+                "basis": "local_planning",
+                "qualifier": "graphics"
+              },
+              "source": "https://calibre-ebook.com/"
             },
             {
               "id": "notes",
@@ -1688,7 +3100,19 @@
               "scope": {
                 "en": "Vault size, plugins and synchronization",
                 "pt-BR": "Tamanho do vault, plugins e sincronização"
-              }
+              },
+              "target": {
+                "ram_gib": 4,
+                "cores": 2,
+                "disk_gib": 8,
+                "scenario": {
+                  "en": "Small local notebook with few plugins",
+                  "pt-BR": "Caderno local pequeno com poucos plugins"
+                },
+                "basis": "local_planning",
+                "qualifier": "graphics"
+              },
+              "source": "https://obsidian.md/"
             },
             {
               "id": "geogebra",
@@ -1699,7 +3123,19 @@
               "scope": {
                 "en": "Graph complexity, browser/runtime and rendering",
                 "pt-BR": "Complexidade dos gráficos, runtime e renderização"
-              }
+              },
+              "target": {
+                "ram_gib": 4,
+                "cores": 2,
+                "disk_gib": 8,
+                "scenario": {
+                  "en": "Simple plots and learning activities",
+                  "pt-BR": "Gráficos simples e atividades de aprendizado"
+                },
+                "basis": "local_planning",
+                "qualifier": "graphics"
+              },
+              "source": "https://www.geogebra.org/"
             },
             {
               "id": "keepass",
@@ -1710,7 +3146,19 @@
               "scope": {
                 "en": "Desktop support and encrypted database size",
                 "pt-BR": "Suporte ao desktop e tamanho da base criptografada"
-              }
+              },
+              "target": {
+                "ram_gib": 2,
+                "cores": 1,
+                "disk_gib": 4,
+                "scenario": {
+                  "en": "Small local password database",
+                  "pt-BR": "Banco local de senhas pequeno"
+                },
+                "basis": "local_planning",
+                "qualifier": "graphics"
+              },
+              "source": "https://keepassxc.org/"
             }
           ]
         },
@@ -1730,7 +3178,19 @@
               "scope": {
                 "en": "Graphics driver, display resolution and application load",
                 "pt-BR": "Driver gráfico, resolução e carga dos aplicativos"
-              }
+              },
+              "target": {
+                "ram_gib": 2,
+                "cores": 2,
+                "disk_gib": 12,
+                "scenario": {
+                  "en": "Light desktop and basic applications",
+                  "pt-BR": "Desktop leve e aplicações básicas"
+                },
+                "basis": "local_planning",
+                "qualifier": "graphics"
+              },
+              "source": "https://www.xfce.org/"
             },
             {
               "id": "gnome",
@@ -1741,7 +3201,19 @@
               "scope": {
                 "en": "Compositor, graphics acceleration and memory headroom",
                 "pt-BR": "Compositor, aceleração gráfica e folga de memória"
-              }
+              },
+              "target": {
+                "ram_gib": 6,
+                "cores": 2,
+                "disk_gib": 20,
+                "scenario": {
+                  "en": "Modern desktop and a few ordinary apps",
+                  "pt-BR": "Desktop moderno e poucas aplicações comuns"
+                },
+                "basis": "local_planning",
+                "qualifier": "graphics"
+              },
+              "source": "https://www.gnome.org/"
             },
             {
               "id": "remmina",
@@ -1753,7 +3225,19 @@
               "scope": {
                 "en": "Remote display resolution, latency and protocol support",
                 "pt-BR": "Resolução remota, latência e protocolos"
-              }
+              },
+              "target": {
+                "ram_gib": 2,
+                "cores": 2,
+                "disk_gib": 4,
+                "scenario": {
+                  "en": "One ordinary remote desktop session",
+                  "pt-BR": "Uma sessão comum de desktop remoto"
+                },
+                "basis": "local_planning",
+                "qualifier": "graphics"
+              },
+              "source": "https://remmina.org/"
             }
           ]
         }
@@ -1782,7 +3266,19 @@
               "scope": {
                 "en": "Codec, resolution, decode acceleration and dropped frames",
                 "pt-BR": "Codec, resolução, aceleração e quadros perdidos"
-              }
+              },
+              "target": {
+                "ram_gib": 2,
+                "cores": 2,
+                "disk_gib": 8,
+                "scenario": {
+                  "en": "One local 720p/1080p file, codec dependent",
+                  "pt-BR": "Um arquivo local 720p/1080p, dependente do codec"
+                },
+                "basis": "local_planning",
+                "qualifier": "media"
+              },
+              "source": "https://www.videolan.org/vlc/"
             },
             {
               "id": "audio",
@@ -1791,7 +3287,19 @@
               "scope": {
                 "en": "Audio formats, library size and output device",
                 "pt-BR": "Formatos, biblioteca e dispositivo de saída"
-              }
+              },
+              "target": {
+                "ram_gib": 2,
+                "cores": 1,
+                "disk_gib": 4,
+                "scenario": {
+                  "en": "Ordinary local audio playback",
+                  "pt-BR": "Reprodução local de áudio comum"
+                },
+                "basis": "local_planning",
+                "qualifier": "peripheral"
+              },
+              "source": "https://audacious-media-player.org/"
             },
             {
               "id": "audacity",
@@ -1802,7 +3310,18 @@
               "scope": {
                 "en": "Track count, sample rate, effects and project size",
                 "pt-BR": "Faixas, taxa de amostragem, efeitos e tamanho do projeto"
-              }
+              },
+              "target": {
+                "ram_gib": 4,
+                "cores": 2,
+                "disk_gib": 12,
+                "scenario": {
+                  "en": "Small stereo audio project with basic effects",
+                  "pt-BR": "Projeto de áudio estéreo pequeno com efeitos básicos"
+                },
+                "basis": "local_planning"
+              },
+              "source": "https://www.audacityteam.org/"
             }
           ]
         },
@@ -1822,7 +3341,19 @@
               "scope": {
                 "en": "Image resolution, layers and memory pressure",
                 "pt-BR": "Resolução, camadas e pressão de memória"
-              }
+              },
+              "target": {
+                "ram_gib": 4,
+                "cores": 2,
+                "disk_gib": 12,
+                "scenario": {
+                  "en": "Small layered image projects",
+                  "pt-BR": "Projetos pequenos de imagens em camadas"
+                },
+                "basis": "local_planning",
+                "qualifier": "graphics"
+              },
+              "source": "https://www.gimp.org/"
             },
             {
               "id": "inkscape",
@@ -1833,7 +3364,19 @@
               "scope": {
                 "en": "Vector complexity, filters and rendering",
                 "pt-BR": "Complexidade vetorial, filtros e renderização"
-              }
+              },
+              "target": {
+                "ram_gib": 4,
+                "cores": 2,
+                "disk_gib": 8,
+                "scenario": {
+                  "en": "Small vector graphics projects",
+                  "pt-BR": "Projetos pequenos de gráficos vetoriais"
+                },
+                "basis": "local_planning",
+                "qualifier": "graphics"
+              },
+              "source": "https://inkscape.org/"
             },
             {
               "id": "obs",
@@ -1844,7 +3387,19 @@
               "scope": {
                 "en": "Encoder support, resolution, FPS and target bitrate",
                 "pt-BR": "Suporte ao encoder, resolução, FPS e bitrate"
-              }
+              },
+              "target": {
+                "ram_gib": 8,
+                "cores": 4,
+                "disk_gib": 24,
+                "scenario": {
+                  "en": "Basic recording target; encoder and frame rate must be tested",
+                  "pt-BR": "Gravação básica; encoder e FPS precisam de teste"
+                },
+                "basis": "local_planning",
+                "qualifier": "media"
+              },
+              "source": "https://obsproject.com/"
             },
             {
               "id": "ffmpeg",
@@ -1853,7 +3408,19 @@
               "scope": {
                 "en": "Input/output codecs, resolution, filters and acceleration",
                 "pt-BR": "Codecs, resolução, filtros e aceleração"
-              }
+              },
+              "target": {
+                "ram_gib": 4,
+                "cores": 2,
+                "disk_gib": 20,
+                "scenario": {
+                  "en": "Short video conversions; no real-time guarantee",
+                  "pt-BR": "Conversões curtas de vídeo; sem garantia de tempo real"
+                },
+                "basis": "local_planning",
+                "qualifier": "media"
+              },
+              "source": "https://ffmpeg.org/documentation.html"
             },
             {
               "id": "videoedit",
@@ -1864,7 +3431,19 @@
               "scope": {
                 "en": "Timeline complexity, proxy files, codecs and render time",
                 "pt-BR": "Complexidade da timeline, proxies, codecs e renderização"
-              }
+              },
+              "target": {
+                "ram_gib": 8,
+                "cores": 4,
+                "disk_gib": 32,
+                "scenario": {
+                  "en": "Small editing project with proxy media",
+                  "pt-BR": "Projeto pequeno de edição usando proxies"
+                },
+                "basis": "local_planning",
+                "qualifier": "media"
+              },
+              "source": "https://kdenlive.org/"
             },
             {
               "id": "blender",
@@ -1876,7 +3455,19 @@
               "scope": {
                 "en": "Version-specific GPU API, scene complexity and render backend",
                 "pt-BR": "API gráfica exigida pela versão, cena e backend de renderização"
-              }
+              },
+              "target": {
+                "ram_gib": 8,
+                "cores": 4,
+                "disk_gib": 24,
+                "scenario": {
+                  "en": "Small scene; version-specific GPU/API checks needed",
+                  "pt-BR": "Cena pequena; confira GPU/API da versão"
+                },
+                "basis": "local_planning",
+                "qualifier": "graphics"
+              },
+              "source": "https://www.blender.org/"
             }
           ]
         }
@@ -1906,7 +3497,19 @@
               "scope": {
                 "en": "Game-specific CPU/GPU/API requirements and storage",
                 "pt-BR": "Requisitos específicos de CPU/GPU/API e armazenamento"
-              }
+              },
+              "target": {
+                "ram_gib": 8,
+                "cores": 4,
+                "disk_gib": 40,
+                "scenario": {
+                  "en": "Client and small game library; individual games must be checked",
+                  "pt-BR": "Cliente e biblioteca pequena; verifique cada jogo"
+                },
+                "basis": "local_planning",
+                "qualifier": "game"
+              },
+              "source": "https://store.steampowered.com/"
             },
             {
               "id": "wine",
@@ -1918,7 +3521,19 @@
               "scope": {
                 "en": "Application version, graphics API and compatibility",
                 "pt-BR": "Versão do aplicativo, API gráfica e compatibilidade"
-              }
+              },
+              "target": {
+                "ram_gib": 4,
+                "cores": 2,
+                "disk_gib": 16,
+                "scenario": {
+                  "en": "One lightweight Windows application; app compatibility unknown",
+                  "pt-BR": "Um aplicativo Windows leve; compatibilidade desconhecida"
+                },
+                "basis": "local_planning",
+                "qualifier": "game"
+              },
+              "source": "https://www.winehq.org/"
             }
           ]
         },
@@ -1938,7 +3553,19 @@
               "scope": {
                 "en": "Emulated platform, core, resolution and timing",
                 "pt-BR": "Plataforma emulada, core, resolução e temporização"
-              }
+              },
+              "target": {
+                "ram_gib": 2,
+                "cores": 2,
+                "disk_gib": 8,
+                "scenario": {
+                  "en": "Classic 2D console emulation, core dependent",
+                  "pt-BR": "Emulação clássica de consoles 2D, dependente do core"
+                },
+                "basis": "local_planning",
+                "qualifier": "game"
+              },
+              "source": "https://docs.libretro.com/"
             },
             {
               "id": "duckstation",
@@ -1950,7 +3577,19 @@
               "scope": {
                 "en": "Renderer, game and internal resolution",
                 "pt-BR": "Renderizador, jogo e resolução interna"
-              }
+              },
+              "target": {
+                "ram_gib": 4,
+                "cores": 2,
+                "disk_gib": 12,
+                "scenario": {
+                  "en": "PS1 emulation at modest internal resolution",
+                  "pt-BR": "Emulação PS1 em resolução interna modesta"
+                },
+                "basis": "local_planning",
+                "qualifier": "game"
+              },
+              "source": "https://www.duckstation.org/"
             },
             {
               "id": "ppsspp",
@@ -1961,7 +3600,19 @@
               "scope": {
                 "en": "Game, graphics backend and internal resolution",
                 "pt-BR": "Jogo, backend gráfico e resolução interna"
-              }
+              },
+              "target": {
+                "ram_gib": 4,
+                "cores": 2,
+                "disk_gib": 12,
+                "scenario": {
+                  "en": "PSP emulation at modest internal resolution",
+                  "pt-BR": "Emulação PSP em resolução interna modesta"
+                },
+                "basis": "local_planning",
+                "qualifier": "game"
+              },
+              "source": "https://www.ppsspp.org/"
             },
             {
               "id": "pcsx2",
@@ -1973,7 +3624,19 @@
               "scope": {
                 "en": "CPU single-thread performance, game and renderer",
                 "pt-BR": "Desempenho por thread, jogo e renderizador"
-              }
+              },
+              "target": {
+                "ram_gib": 8,
+                "cores": 4,
+                "disk_gib": 24,
+                "scenario": {
+                  "en": "PS2 emulation; per-game CPU and renderer validation needed",
+                  "pt-BR": "Emulação PS2; valide CPU e renderizador por jogo"
+                },
+                "basis": "local_planning",
+                "qualifier": "game"
+              },
+              "source": "https://pcsx2.net/"
             },
             {
               "id": "dolphin",
@@ -1985,7 +3648,19 @@
               "scope": {
                 "en": "Game, CPU performance and graphics API",
                 "pt-BR": "Jogo, desempenho da CPU e API gráfica"
-              }
+              },
+              "target": {
+                "ram_gib": 8,
+                "cores": 4,
+                "disk_gib": 24,
+                "scenario": {
+                  "en": "GameCube/Wii emulation; validate game and renderer",
+                  "pt-BR": "Emulação GameCube/Wii; valide jogo e renderizador"
+                },
+                "basis": "local_planning",
+                "qualifier": "game"
+              },
+              "source": "https://dolphin-emu.org/"
             }
           ]
         },
@@ -2007,7 +3682,19 @@
               "scope": {
                 "en": "Edition, players, world size, mods and tick rate",
                 "pt-BR": "Edição, jogadores, mundo, mods e taxa de ticks"
-              }
+              },
+              "target": {
+                "ram_gib": 6,
+                "cores": 2,
+                "disk_gib": 24,
+                "scenario": {
+                  "en": "Small vanilla server with a few players",
+                  "pt-BR": "Servidor vanilla pequeno com poucos jogadores"
+                },
+                "basis": "local_planning",
+                "qualifier": "complex"
+              },
+              "source": "https://www.minecraft.net/"
             },
             {
               "id": "terraria",
@@ -2019,7 +3706,19 @@
               "scope": {
                 "en": "Players, world size, mods and server version",
                 "pt-BR": "Jogadores, tamanho do mundo, mods e versão"
-              }
+              },
+              "target": {
+                "ram_gib": 4,
+                "cores": 2,
+                "disk_gib": 12,
+                "scenario": {
+                  "en": "Small unmodded Terraria world with a few players",
+                  "pt-BR": "Mundo Terraria pequeno sem mods com poucos jogadores"
+                },
+                "basis": "local_planning",
+                "qualifier": "complex"
+              },
+              "source": "https://terraria.org/"
             },
             {
               "id": "luanti",
@@ -2031,7 +3730,19 @@
               "scope": {
                 "en": "Players, world growth, mods and map generation",
                 "pt-BR": "Jogadores, crescimento do mundo, mods e geração de mapa"
-              }
+              },
+              "target": {
+                "ram_gib": 4,
+                "cores": 2,
+                "disk_gib": 16,
+                "scenario": {
+                  "en": "Small world and a few players, limited mods",
+                  "pt-BR": "Mundo pequeno e poucos jogadores, mods limitados"
+                },
+                "basis": "local_planning",
+                "qualifier": "complex"
+              },
+              "source": "https://www.luanti.org/"
             },
             {
               "id": "lightgames",
@@ -2042,7 +3753,19 @@
               "scope": {
                 "en": "Game version, resolution and graphics driver",
                 "pt-BR": "Versão do jogo, resolução e driver gráfico"
-              }
+              },
+              "target": {
+                "ram_gib": 2,
+                "cores": 2,
+                "disk_gib": 8,
+                "scenario": {
+                  "en": "Light native game at modest resolution",
+                  "pt-BR": "Jogo nativo leve em resolução modesta"
+                },
+                "basis": "local_planning",
+                "qualifier": "game"
+              },
+              "source": "https://www.openttd.org/"
             }
           ]
         }
@@ -2072,6 +3795,17 @@
               "scope": {
                 "en": "OpenSSH + Pi-hole + WireGuard + Nginx; budget all services together",
                 "pt-BR": "OpenSSH + Pi-hole + WireGuard + Nginx; dimensione os serviços em conjunto"
+              },
+              "target": {
+                "ram_gib": 4,
+                "cores": 2,
+                "disk_gib": 16,
+                "scenario": {
+                  "en": "OpenSSH + DNS filtering + VPN + small web site, a few clients",
+                  "pt-BR": "OpenSSH + filtro DNS + VPN + site pequeno, poucos clientes"
+                },
+                "basis": "local_planning",
+                "qualifier": "stack"
               }
             },
             {
@@ -2085,6 +3819,17 @@
               "scope": {
                 "en": "Zabbix Server + PostgreSQL + Grafana + Node Exporter; size ingestion and retention",
                 "pt-BR": "Zabbix Server + PostgreSQL + Grafana + Node Exporter; dimensione ingestão e retenção"
+              },
+              "target": {
+                "ram_gib": 10,
+                "cores": 4,
+                "disk_gib": 48,
+                "scenario": {
+                  "en": "Zabbix + PostgreSQL + Grafana + exporter, around 10 lab hosts",
+                  "pt-BR": "Zabbix + PostgreSQL + Grafana + exporter, cerca de 10 hosts de lab"
+                },
+                "basis": "local_planning",
+                "qualifier": "stack"
               }
             },
             {
@@ -2098,6 +3843,17 @@
               "scope": {
                 "en": "Nextcloud + PostgreSQL + Redis + Nginx; size users and storage",
                 "pt-BR": "Nextcloud + PostgreSQL + Redis + Nginx; dimensione usuários e armazenamento"
+              },
+              "target": {
+                "ram_gib": 8,
+                "cores": 4,
+                "disk_gib": 48,
+                "scenario": {
+                  "en": "Nextcloud + PostgreSQL + cache + web proxy, 1–3 users",
+                  "pt-BR": "Nextcloud + PostgreSQL + cache + proxy web, 1–3 usuários"
+                },
+                "basis": "local_planning",
+                "qualifier": "stack"
               }
             },
             {
@@ -2111,6 +3867,17 @@
               "scope": {
                 "en": "GNS3 + Wireshark + FRRouting + KVM; size topology and guests",
                 "pt-BR": "GNS3 + Wireshark + FRRouting + KVM; dimensione topologia e convidados"
+              },
+              "target": {
+                "ram_gib": 8,
+                "cores": 4,
+                "disk_gib": 48,
+                "scenario": {
+                  "en": "GNS3 + Wireshark + FRRouting + KVM, small topology",
+                  "pt-BR": "GNS3 + Wireshark + FRRouting + KVM, topologia pequena"
+                },
+                "basis": "local_planning",
+                "qualifier": "stack"
               }
             },
             {
@@ -2123,6 +3890,17 @@
               "scope": {
                 "en": "Samba + NFS + BorgBackup + Smartmontools; independent backup destination",
                 "pt-BR": "Samba + NFS + BorgBackup + Smartmontools; destino de backup independente"
+              },
+              "target": {
+                "ram_gib": 4,
+                "cores": 2,
+                "disk_gib": 40,
+                "scenario": {
+                  "en": "Samba + NFS + backup tools, 20 GiB shared files and separate backup",
+                  "pt-BR": "Samba + NFS + backup, 20 GiB compartilhados e backup separado"
+                },
+                "basis": "local_planning",
+                "qualifier": "backup"
               }
             },
             {
@@ -2136,6 +3914,17 @@
               "scope": {
                 "en": "Docker + Compose + Portainer + Prometheus; sum resource budgets",
                 "pt-BR": "Docker + Compose + Portainer + Prometheus; some os recursos"
+              },
+              "target": {
+                "ram_gib": 8,
+                "cores": 4,
+                "disk_gib": 40,
+                "scenario": {
+                  "en": "Container engine + Compose + UI + small monitoring stack",
+                  "pt-BR": "Motor de contêineres + Compose + UI + monitoramento pequeno"
+                },
+                "basis": "local_planning",
+                "qualifier": "stack"
               }
             },
             {
@@ -2148,6 +3937,17 @@
               "scope": {
                 "en": "Xfce + LibreOffice + Firefox + Kiwix; size offline libraries",
                 "pt-BR": "Xfce + LibreOffice + Firefox + Kiwix; dimensione bibliotecas offline"
+              },
+              "target": {
+                "ram_gib": 4,
+                "cores": 2,
+                "disk_gib": 24,
+                "scenario": {
+                  "en": "Light desktop + office + browser + small offline library",
+                  "pt-BR": "Desktop leve + escritório + navegador + biblioteca offline pequena"
+                },
+                "basis": "local_planning",
+                "qualifier": "graphics"
               }
             },
             {
@@ -2161,6 +3961,17 @@
               "scope": {
                 "en": "Suricata + Zeek + Wazuh; size authorized capture and logs",
                 "pt-BR": "Suricata + Zeek + Wazuh; dimensione captura autorizada e logs"
+              },
+              "target": {
+                "ram_gib": 12,
+                "cores": 4,
+                "disk_gib": 64,
+                "scenario": {
+                  "en": "Suricata + Zeek + Wazuh, low-rate isolated lab only",
+                  "pt-BR": "Suricata + Zeek + Wazuh, apenas lab isolado de baixa taxa"
+                },
+                "basis": "local_planning",
+                "qualifier": "stack"
               }
             }
           ]
