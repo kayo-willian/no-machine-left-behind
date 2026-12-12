@@ -4,9 +4,8 @@ import json
 import sys
 from importlib.resources import files
 
-from .assess import value
-from .render import clean
-from .summary import palette, size
+from .reuse_capacity import capacity, improvements, penguin_supported, resources
+from .summary import palette
 
 
 def catalog():
@@ -23,60 +22,32 @@ def applications(area):
     return [app for group in area["groups"] for app in group["apps"]]
 
 
-def evidence(machine):
-    cpu = machine["cpu"]
-    adapters = machine["network"]["adapters"]
-    wired = [a for a in adapters if value(a["kind"]) == "ethernet"]
-    active = any(
-        value(a["driver_bound"]) is True and value(a["operstate"]) == "up"
-        for a in adapters
-    )
-    graphics = any(
-        value(a["driver_bound"]) is True for a in machine["graphics"]["adapters"]
-    )
-    return {
-        "64": value(cpu["cpu_64bit_capable"]),
-        "virt": value(cpu["virtualization_flag"]),
-        "net": True if active else None,
-        "graphics": True if graphics else None,
-        "ethernet2": (
-            True
-            if len(wired) >= 2
-            else False
-            if machine["network"]["enumeration"] == "complete"
-            else None
-        ),
-        # A target filesystem and its health must be selected independently.
-        "storage": None,
-    }
-
-
-def verdict(app, facts, report):
-    if any(
-        item["severity"] == "critical" and item["category"] == "storage"
-        for item in report["findings"]
-    ):
-        return "blocked"
-    checks = [facts[key] for key in app["checks"]]
-    if False in checks:
-        return "limited"
-    if None in checks:
-        return "verify"
-    return "plan"
-
-
-def overview(machine, report, msg):
-    facts = evidence(machine)
+def overview(machine, report, msg, live=None):
+    facts = resources(machine, live or {})
     for area in catalog():
         apps = applications(area)
-        states = [verdict(app, facts, report) for app in apps]
-        counts = [
-            f"{msg['catalog_' + status]}: {states.count(status)}"
-            for status in ("plan", "verify", "limited", "blocked")
-            if status in states
-        ]
-        yield f"  {localized(area, 'title', msg)} · " + " / ".join(counts)
+        states = [(app, capacity(app, facts, report)[0]) for app in apps]
+        suitable = [app["name"] for app, state in states if state == "suitable"]
+        conditional = [app["name"] for app, state in states if state == "conditional"]
+        names = suitable[:3] or conditional[:2]
+        title = localized(area, "title", msg)
+        if names:
+            label = "suitable" if suitable else "conditional"
+            yield f"  {title}: {', '.join(names)} ({msg['catalog_' + label]})"
+        else:
+            statuses = {state for _, state in states}
+            label = (
+                "blocked"
+                if statuses == {"blocked"}
+                else "limited"
+                if statuses == {"limited"}
+                else "unknown"
+            )
+            yield f"  {title}: {msg['catalog_' + label]}"
     yield msg["catalog_note"]
+    yield msg["catalog_bottlenecks"] + ":"
+    for line in improvements(facts, report, msg):
+        yield "  " + line
 
 
 def heading(text, color):
@@ -103,26 +74,16 @@ def choose(title, items, msg, warn, color):
         warn("retry")
 
 
-def hardware_lines(machine, live, msg):
-    cpu = machine["cpu"]
-    memory = machine["memory"]
-    model = clean(value(cpu["model_name"]) or msg["unknown_fact"])
-    cores = value(cpu["physical_cores"])
-    threads = value(cpu["logical_cores"])
-    unknown = msg["unknown_fact"]
-    yield f"{msg['catalog_cpu']}: {model} ({cores or unknown}C/{threads or unknown}T)"
-    yield f"{msg['catalog_ram']}: {size(value(memory['usable_bytes']), msg)}"
-    if "root_available" in live:
-        free, _ = live["root_available"]
-        yield f"{msg['catalog_root']}: {size(free, msg)}"
-    speeds = [
-        value(a["speed_mbps"])
-        for a in machine["network"]["adapters"]
-        if value(a["kind"]) == "ethernet" and value(a["operstate"]) == "up"
-    ]
-    known = [speed for speed in speeds if speed is not None]
-    if known:
-        yield f"{msg['catalog_link']}: {max(known)} Mb/s"
+def resource_lines(rows, msg):
+    units = {"ram": "GiB", "cores": "", "disk": "GiB", "link": "Mb/s"}
+    for key, actual, target in rows:
+        unit = units[key]
+        observed = msg["unknown_fact"] if actual is None else f"{actual:.1f}"
+        result = "unknown" if actual is None else "fail" if actual < target else "pass"
+        yield (
+            f"{msg['catalog_resource_' + key]}: {observed} / {target:g} {unit}"
+            f" | {msg['catalog_' + result]}"
+        )
 
 
 def prometheus_storage(targets, series, interval, days):
@@ -238,37 +199,42 @@ def size_vm(msg, warn):
 
 
 def show_app(app, machine, report, live, msg, warn, color):
-    facts = evidence(machine)
-    status = verdict(app, facts, report)
+    facts = resources(machine, live)
+    status, rows, low, missing, pending = capacity(app, facts, report)
+    target = app["target"]
     print()
     print(heading(app["name"].upper(), color))
     print(heading("-" * 28, color))
     print(f"{msg['catalog_status']}: {msg['catalog_' + status]}")
-    print(msg["catalog_note"])
     print()
-    print(heading(msg["catalog_detected"], color))
-    for line in hardware_lines(machine, live, msg):
+    print(heading(msg["catalog_scenario"], color))
+    print("  " + localized(target, "scenario", msg))
+    print()
+    print(heading(msg["catalog_checks"], color))
+    for line in resource_lines(rows, msg):
         print("  " + line)
-    if app["checks"]:
+    print("  " + msg["catalog_budget_note"])
+    if low or missing or pending or status == "blocked":
         print()
-        print(heading(msg["catalog_checks"], color))
-        for key in app["checks"]:
-            state = facts[key]
-            label = "pass" if state is True else "fail" if state is False else "verify"
-            print(f"  {msg['catalog_check_' + key]}: {msg['catalog_' + label]}")
+        print(heading(msg["catalog_bottlenecks"], color))
+        if status == "blocked":
+            print("  " + msg["catalog_upgrade_health"])
+        for key in low:
+            print("  " + msg["catalog_fix_" + key])
+        for key in missing:
+            print("  " + msg["catalog_missing_" + key])
+        for key in pending:
+            print("  " + msg["catalog_pending_" + key])
+    if target.get("link_mbps") and facts["link"] is not None:
+        speed = facts["link"]
+        print("  " + msg["catalog_link_ceiling"].format(ceiling=f"{speed / 8:g}"))
+        if speed < 1000:
+            print("  " + msg["catalog_link_upgrade"])
     print()
-    print(heading(msg["catalog_scope"], color))
-    print("  " + localized(app, "scope", msg))
-    if app.get("source"):
-        print()
-        print(heading(msg["catalog_docs"], color))
-        print("  " + app["source"])
-    if app.get("penguin"):
-        print()
-        print(heading(msg["catalog_penguin"], color))
-        base = "https://github.com/kayo-willian/penguin-scripts/blob/main/standalone/"
-        print("  " + base + app["penguin"])
-        print("  " + msg["catalog_penguin_note"])
+    print(heading(msg["catalog_recommendation"], color))
+    print("  " + msg["catalog_conclusion_" + status])
+    if target.get("qualifier", "").startswith("dedicated"):
+        print("  " + msg["catalog_dedicated_os"])
     calculators = {
         "prometheus": ("calculate", size_prometheus),
         "zabbix_server": ("calc_zabbix", size_zabbix),
@@ -278,17 +244,37 @@ def show_app(app, machine, report, live, msg, warn, color):
         "proxmox": ("calc_vm", size_vm),
         "virtualbox": ("calc_vm", size_vm),
     }
+    actions = [("technical", None)]
+    if app.get("source"):
+        actions.append(("official", None))
+    if penguin_supported(app, machine):
+        actions.append(("penguin", None))
     if app["id"] in calculators:
-        title, calculate = calculators[app["id"]]
-        while True:
-            action = choose(
-                msg["catalog_actions"], [msg["catalog_" + title]], msg, warn, color
-            )
-            if action is None:
-                return
+        actions.append(calculators[app["id"]])
+    while True:
+        index = choose(
+            msg["catalog_actions"],
+            [msg["catalog_" + key] for key, _ in actions],
+            msg,
+            warn,
+            color,
+        )
+        if index is None:
+            return
+        key, calculate = actions[index]
+        if key == "technical":
+            print(heading(msg["catalog_scope"], color))
+            print("  " + localized(app, "scope", msg))
+            print("  " + msg["catalog_note"])
+            print("  " + msg["catalog_platform_note"])
+        elif key == "official":
+            print(app["source"])
+        elif key == "penguin":
+            base = "https://github.com/kayo-willian/penguin-scripts/blob/main/standalone/"
+            print(base + app["penguin"])
+            print(msg["catalog_penguin_note"])
+        else:
             calculate(msg, warn)
-    else:
-        input(msg["catalog_return"] + " ")
 
 
 def explore(local, live, msg, warn, options):
@@ -321,12 +307,13 @@ def explore(local, live, msg, warn, options):
                 break
             group = groups[index]
             machine, report, *_ = local()
-            facts = evidence(machine)
+            current = live()
+            facts = resources(machine, current)
             while True:
                 index = choose(
                     localized(group, "title", msg),
                     [
-                        f"{app['name']} | {msg['catalog_' + verdict(app, facts, report)]}"
+                        f"{app['name']} | {msg['catalog_' + capacity(app, facts, report)[0]]}"
                         for app in group["apps"]
                     ],
                     msg,
@@ -339,7 +326,7 @@ def explore(local, live, msg, warn, options):
                     group["apps"][index],
                     machine,
                     report,
-                    live(),
+                    current,
                     msg,
                     warn,
                     color,

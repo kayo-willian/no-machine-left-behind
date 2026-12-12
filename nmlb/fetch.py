@@ -19,6 +19,7 @@ from .device_names import device_name
 from .model import _check_depth, _unique
 from .processors import processor_spec
 from .reuse import overview
+from .reuse_capacity import os_advice
 from .summary import attention, hardware, size
 
 LIMIT = 1024 * 1024
@@ -700,11 +701,11 @@ def fetch_view(
     if not detail:
         lines.append("")
         emit(msg["uses"] + " · " + msg["heuristic_label"], "1;33")
-        for text in overview(machine, report, msg):
+        for text in overview(machine, report, msg, native):
             emit(text, "1;33" if text.endswith(":") else None)
         lines.append("")
         emit(msg["choices"], "1;33")
-        for text in list(options(report, msg)) or [msg["no_choice"]]:
+        for text in os_advice(machine, report, msg):
             emit(text)
         lines.append("")
         emit(msg["attention"], "1;31")
@@ -720,6 +721,6 @@ def fetch_view(
     else:
         lines.append("")
         emit(msg["uses"], "1;33")
-        for text in overview(machine, report, msg):
+        for text in overview(machine, report, msg, native):
             emit(text)
     return "\n".join(lines) + "\n"

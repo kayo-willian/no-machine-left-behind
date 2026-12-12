@@ -1,16 +1,17 @@
-# Catálogo de reaproveitamento (prévia)
+# Avaliação de reaproveitamento por cenário
 
-Abra `nmlb menu`, escolha 2, depois uma área, um grupo e uma aplicação. O catálogo tem dez áreas e 29 grupos. O resumo é uma triagem, não uma garantia de compatibilidade.
+Abra `nmlb menu`, escolha 2, depois uma área, grupo e aplicação. Cada um dos 157 perfis existentes possui cenário leve explícito e orçamento local de planejamento de RAM utilizável total (inclui reserva do host), núcleos físicos e espaço livre na raiz atual. Alguns serviços de arquivos e mídia também possuem alvo de velocidade do link. Não são requisitos mínimos oficiais, benchmarks ou garantias. O orçamento vale para um cenário por vez; os perfis combinados são cenários explícitos, não somas automáticas. SO, dependências e versão do software continuam relevantes.
 
-- Planejar: as verificações preliminares declaradas não revelam pendências; dimensione a carga e confirme a versão.
-- Verificar: falta uma observação relevante, inclusive a definição e saúde do disco alvo.
-- Limitado: uma observação está abaixo do alvo local, não necessariamente de um requisito oficial.
-- Alerta de armazenamento: investigue um alerta crítico antes de usar.
+O resumo apresenta exemplos de serviços cujos recursos atendem aos orçamentos ou atendem condicionalmente, destaca gargalos e sugere sistemas com base nas regras offline existentes e suas fontes. Não é preciso trocar um SO funcional só porque o computador é antigo. Arch Linux e outras distribuições são avaliados independentemente do Penguin Scripts.
 
-Os alvos de 64 bits e dois adaptadores Ethernet são critérios locais. Driver gráfico não confirma API ou codec; flag de virtualização não confirma acesso ao hipervisor. Espaço livre na raiz não identifica o destino da instalação. Não são executados benchmarks ou SMART ativo.
+- Adequado: recursos medidos atendem ao cenário; confira integridade do disco e disponibilidade do software.
+- Adequado com verificações: recursos atendem, mas capacidade adicional ou dependência precisa de validação.
+- Limitado: algum recurso conhecido está abaixo do alvo local.
+- Inconclusivo: falta uma medida necessária de capacidade.
+- Alerta de armazenamento: alerta crítico existente tem prioridade.
 
-Cada perfil contém fatores de dimensionamento em inglês e português. Algumas ferramentas próximas compartilham um perfil; requisitos individuais por versão não foram verificados. O cálculo do Prometheus estima dados compactados de amostras com a referência oficial de 1-2 bytes/amostra e exclui WAL, índice, bloco ativo e margem operacional. Links do Penguin Scripts servem para consulta e não instalam nada.
+Espaço livre da raiz não é capacidade total nem garante adequação do volume de dados. Não habilitamos SMART ativo, testes de vazão, API gráfica ou benchmarks. Link de 100 Mb/s tem teto teórico de 12,5 MB/s antes de overhead. GPU/codec, hipervisor, versão e dependências seguem condicionais. Relatórios salvos não usam dados ao vivo do host atual.
 
-Configurações combinadas são roteiros de planejamento, não estimativas somadas. Os formatos JSON existentes não mudam. A avaliação detalhada legada continua disponível durante a migração.
+Referências oficiais são ações opcionais. Grupos podem apontar à documentação de um projeto representativo; alguns grupos não têm link. Penguin Scripts aparece somente se houver script correspondente e o alvo documentado for exatamente Debian 13, Ubuntu 26.04 LTS ou Fedora 45 em x86-64. Derivados e distribuições rolling não são inferidos por ID_LIKE. Em outros sistemas use a documentação upstream. O NMLB nunca baixa ou executa scripts.
 
-Calculadoras adicionais estimam taxa de valores do Zabbix, alocação parcial de memória do PostgreSQL, banda de reprodução direta do Jellyfin e alocação de VMs idênticas. Entradas são cenários do usuário, não requisitos mínimos ou capacidade medida.
+Calculadoras de Prometheus, Zabbix, PostgreSQL, Jellyfin e VMs são auxiliares de cenários, não dimensionamento integral de produção. Referências oficiais estão no catálogo; documentação prioritária de Samba, Nginx, Prometheus, Zabbix, PostgreSQL e Jellyfin foi conferida. Demais links e orçamentos locais ainda precisam de revisão por versão. Os schemas JSON existentes não mudam.

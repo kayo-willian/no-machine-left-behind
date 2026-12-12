@@ -1,16 +1,17 @@
-# Application reuse catalog (preview)
+# Scenario-based reuse assessment
 
-The catalog is organized into ten areas and 29 groups. Open `nmlb menu`, select 2, then choose an area, a group and an application. The screen displays one application at a time. The overview summarizes hardware screening, not verified compatibility.
+Open `nmlb menu`, select 2, then an area, group and application. Each of the 157 existing profiles has a stated light-use scenario and an independently authored local planning budget for total usable host RAM (including a host allowance), physical cores and free space on the current root. Selected file/media services also have a link-speed target. These are not vendor minimums, benchmarks, or guarantees. The budget is for one scenario at a time; build profiles are explicit combined scenarios, not automatic sums. Actual OS, dependencies and software version still matter.
 
-- Plan: the declared preliminary hardware checks do not reveal an unresolved issue; the workload and software version still need sizing.
-- Verify: at least one relevant hardware observation is missing, including a target disk when storage matters.
-- Limited: a detected observation is below a local screening target, not necessarily an upstream minimum.
-- Storage alert: a critical storage finding exists; investigate before use.
+The compact machine overview names example services that meet the budgets or meet them conditionally. It identifies relevant capacity constraints and gives OS candidates from the existing offline, source-backed distribution rules. No new OS should be installed merely because the host is old. Arch Linux and other distributions can be assessed without Penguin Scripts.
 
-The 64-bit and two-Ethernet checks are local target assumptions, not universal software requirements. Graphics driver presence does not prove API or codec support. CPU virtualization flags do not prove access to a working hypervisor. Current root free space is an observation, not a selected installation target. The catalog does not activate SMART or run benchmarks.
+- Suitable: measured resources meet the stated scenario; check disk integrity and software availability separately.
+- Suitable with checks: resources meet the scenario, but an additional relevant capability/dependency needs validation.
+- Limited: a known resource or local target is below the scenario budget.
+- Inconclusive: necessary capacity measurement is missing.
+- Storage alert: an existing critical storage finding takes priority.
 
-Each profile records workload factors in English and Brazilian Portuguese. Some closely related tools share a planning profile; their individual version requirements are not verified. The Prometheus calculator estimates compacted sample data using the official 1-2 bytes/sample guidance; WAL, index, head block and operating margin are excluded. Official documentation is linked for selected priority applications. Penguin Scripts links are references only; nothing is downloaded or installed.
+Root free space is not total disk capacity and does not prove data volume suitability. No SMART query, network throughput test, driver/API probe or benchmark is enabled here. A 100 Mb/s link has a theoretical upper bound of 12.5 MB/s before overhead. GPU/codec, hypervisor, application version and dependent service checks remain conditional. Saved reports do not borrow local live free space.
 
-Recommended builds are planning checklists, not aggregate resource estimates. Existing JSON machine and assessment schemas remain unchanged. The legacy verbose assessment remains available pending migration.
+Official references are optional menu actions. Grouped profiles may link one representative project's documentation; some groups have no link. Penguin Scripts is offered only for entries with an existing script and exact documented targets: Debian 13, Ubuntu 26.04 LTS and Fedora 45 on x86-64. Distribution derivatives and rolling releases are not inferred from ID_LIKE. The user can consult upstream instructions on other systems. NMLB never downloads or executes scripts.
 
-Additional workload calculators cover Zabbix value rate, PostgreSQL partial memory allocation, Jellyfin direct-play bandwidth and identical VM allocation. Inputs are user-selected scenarios, not upstream minimums or measured capacity.
+Calculators for Prometheus, Zabbix, PostgreSQL, Jellyfin and VMs remain available as scenario helpers; they are not full production sizing. Official references are stored in the catalog, with verified priority documentation for Samba, Nginx, Prometheus, Zabbix, PostgreSQL and Jellyfin. Other reference URLs and local budgets still need a version-by-version audit. Machine and assessment JSON schemas remain unchanged.
