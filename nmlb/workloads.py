@@ -154,7 +154,14 @@ AREAS = (
     ),
     (
         "server",
-        ("home_server", "web_server", "file_server", "media_server", "backup", "print_server"),
+        (
+            "home_server",
+            "web_server",
+            "file_server",
+            "media_server",
+            "backup",
+            "print_server",
+        ),
     ),
     ("gaming", ("retro_games", "modern_games")),
 )
@@ -189,7 +196,10 @@ def area_details(machine, report, msg, area):
         yield "  " + msg["reuse_examples"] + ": " + msg["workload_example_" + name]
         yield "  " + msg["reuse_budget"].format(memory=memory, cores=cores, disk=disk)
         if reasons:
-            yield "  " + msg["reuse_check"] + ": " + ", ".join(
-                msg["workload_reason_" + reason] for reason in reasons
+            yield (
+                "  "
+                + msg["reuse_check"]
+                + ": "
+                + ", ".join(msg["workload_reason_" + reason] for reason in reasons)
             )
         yield "  " + msg["reuse_next"] + ": " + msg["reuse_next_" + name]
