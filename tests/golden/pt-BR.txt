@@ -1,12 +1,11 @@
 No Machine Left Behind
-Uso: nmlb [--lang en|pt-BR] [--no-color] [--verbose] COMANDO
+Uso: nmlb [--lang en|pt-BR] [--no-color] [--verbose] [COMANDO]
 
-  check    Verifica este computador sem salvar arquivos.
-  manual   Informa o hardware do computador no GNU/Linux.
-  scan     Salva um relatório de hardware em JSON.
-  assess   Lê um relatório salvo e sugere possíveis usos.
-  fetch    Exibe a visão local e encerra (padrão).
-  info     Detalha o hardware e os critérios de uso.
-  menu     Abre as ações interativas.
+  (nenhum)  Exibe o hardware e abre o menu em terminal interativo.
+  info      Exibe somente o inventário de hardware.
+  check     Avalia este computador sem interação nem salvar por padrão.
+  scan      Salva um relatório de hardware em JSON.
+  assess    Lê um relatório salvo e sugere possíveis usos.
+  manual    Informa o hardware do computador no GNU/Linux.
 
 Use nmlb COMANDO --help para opções ou --version para a versão.

@@ -21,7 +21,8 @@ from .manual import Cancelled, Form, ask_label, label, questionnaire
 from .model import dumps, walk_facts
 from .report_text import render, validate_text
 from .reports import browse, store
-from .reuse import explore
+from .reuse import explore, heading
+from .reuse_capacity import improvements, os_advice, resources
 from .scan import VERSION, Context, scan
 from .summary import hardware, palette, size, summary
 
@@ -117,7 +118,12 @@ def main(argv=None, *, root=Path("/"), context=None):
         )
         if system != "linux" or android:
             raise NotImplementedError
-        if args.command == "menu":
+        if (
+            args.command in (None, "menu")
+            and not args.verbose
+            and sys.stdin.isatty()
+            and sys.stdout.isatty()
+        ):
             return dashboard(args, msg, warn, root, context)
         return execute(args, msg, warn, root, context)
     except Cancelled:
@@ -141,28 +147,40 @@ def main(argv=None, *, root=Path("/"), context=None):
 
 
 def dashboard(options, msg, warn, root, context):
-    """Keep menu actions compact; collect only for local hardware actions."""
-    snapshot = None
+    """Collect once, then offer independent actions."""
+    snapshot = fetch_snapshot(root, context)
+    print_fetch(snapshot[0], snapshot[1], snapshot[3], msg, options, root)
+    color = bool(palette(sys.stdout, options.no_color))
 
     def local():
-        nonlocal snapshot
-        if snapshot is None:
-            snapshot = fetch_snapshot(root, context)
         return snapshot
 
+    def section(title, lines):
+        print(heading(title, color))
+        print(heading("-" * 28, color))
+        for line in lines:
+            print("  " + line)
+
     while True:
-        print(msg["menu"])
+        title, _, *items = msg["menu"].splitlines()
+        print(heading(title, color))
+        print()
+        for item in items:
+            number, _, description = item.partition("  ")
+            print(f"{heading(number, color)}  {description}")
         answer = input(msg["choose"] + " ").strip().casefold()
         if answer in ("0", "q", "/q"):
             return 0
         if not answer:
             continue
         if answer == "1":
-            snapshot = fetch_snapshot(root, context)
-            print_fetch(snapshot[0], snapshot[1], snapshot[3], msg, options, root)
-        elif answer == "2":
             explore(local, lambda: observations(root), msg, warn, options)
+        elif answer == "2":
+            facts = resources(snapshot[0], observations(root))
+            section(msg["catalog_bottlenecks"], improvements(facts, snapshot[1], msg))
         elif answer == "3":
+            section(msg["choices"], os_advice(snapshot[0], snapshot[1], msg))
+        elif answer == "4":
             try:
                 name = ask_label(msg)
                 machine, *_ = local()
@@ -174,17 +192,17 @@ def dashboard(options, msg, warn, root, context):
                 save_machine(args, msg, warn, saved, dumps(saved))
             except Cancelled:
                 warn("cancelled")
-        elif answer == "4":
+        elif answer == "5":
             data = browse(msg, warn)
             if data is not None:
                 show_saved_report(data, msg, warn, options)
-        elif answer == "5":
+        elif answer == "6":
             print(msg["contribute_hardware"])
             print(
                 "https://github.com/kayo-willian/no-machine-left-behind/"
                 "issues/new?template=hardware.yml"
             )
-        elif answer == "6":
+        elif answer == "7":
             choice = input("1 English   2 Português (Brasil) > ").strip()
             if choice in ("1", "2"):
                 msg.update(messages("en" if choice == "1" else "pt-BR"))
@@ -220,7 +238,7 @@ def assess_manual(args, msg, warn, data):
 
 
 def execute(args, msg, warn, root, context):
-    if args.command in (None, "fetch", "info"):
+    if args.command in (None, "fetch", "info", "menu"):
         return run_fetch(args, msg, warn, root, context)
     if args.command == "assess":
         return run_assessment(args, msg, warn)
@@ -272,7 +290,7 @@ def execute(args, msg, warn, root, context):
         report["label"] = args.label
     data = dumps(report)
     if args.command == "check":
-        status = run_assessment(args, msg, warn, data)
+        status = run_assessment(args, msg, warn, data, interactive_details=False)
     else:
         status = save_machine(args, msg, warn, report, data)
     if not status and not has_hardware(report):
@@ -481,7 +499,9 @@ def print_fetch(
 
 def run_fetch(args, msg, warn, root, context):
     machine, result, rules, extra = fetch_snapshot(root, context)
-    print_fetch(machine, result, extra, msg, args, root)
+    print_fetch(
+        machine, result, extra, msg, args, root, inventory_only=args.command == "info"
+    )
     if args.verbose:
         print(render(result, msg, rules["references"]).decode())
     if not has_hardware(machine):

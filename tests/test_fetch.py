@@ -81,7 +81,7 @@ def test_fetch_command(tree, context, capsys, lang):
     assert "NO MACHINE LEFT BEHIND" in out
     assert "Synthetic CPU" in out
     assert msg["fetch_unavailable"] in out
-    assert msg["uses"] in out
+    assert msg["machine_summary"] in out
     assert "PRIVATE-CANARY" not in out + err
     assert "\x1b" not in out
 
@@ -147,32 +147,28 @@ def test_system_overview_fields():
     assert "PRIVATE" not in str(rows)
 
 
-def test_overview_exits_without_menu(tree, context, monkeypatch, capsys):
+def test_overview_and_menu(tree, context, monkeypatch, capsys):
     import sys
 
     monkeypatch.setattr(sys.stdin, "isatty", lambda: True)
     monkeypatch.setattr(sys.stdout, "isatty", lambda: True)
-    monkeypatch.setattr(
-        "builtins.input", lambda prompt: pytest.fail("unexpected input")
-    )
+    choices = iter(["0"])
+    monkeypatch.setattr("builtins.input", lambda prompt: next(choices))
     assert cli.main(["--lang", "en", "--no-color"], root=tree, context=context) == 0
     out = capsys.readouterr().out
-    heading = out.index("NO MACHINE LEFT BEHIND")
-    for area in (
-        "Servers & self-hosting",
-        "Networking & infrastructure",
-        "Monitoring & observability",
-        "Virtualization & containers",
-        "Development & databases",
-        "Security & administration",
-        "Desktop & education",
-        "Multimedia & productivity",
-        "Gaming & emulation",
-        "Recommended builds",
-    ):
-        assert heading < out.index(area)
-    assert "Office / study" not in out
-    assert "1  Technical details" not in out
+    assert out.index("NO MACHINE LEFT BEHIND") < out.index("Machine summary")
+    assert out.index("Machine summary") < out.index("NMLB · Menu")
+    assert "Nginx" not in out and "Linux options" not in out
+    assert "Hardware improvements" in out
+    assert "Operating system recommendations" in out
+
+
+def test_info_is_inventory_only(tree, context, monkeypatch, capsys):
+    monkeypatch.setattr("builtins.input", lambda prompt: pytest.fail("unexpected input"))
+    assert cli.main(["info"], root=tree, context=context) == 0
+    out = capsys.readouterr().out
+    assert "Synthetic CPU" in out
+    assert "Machine summary" not in out and "NMLB · Menu" not in out
 
 
 @pytest.mark.parametrize("width", [24, 40, 60, 79, 80, 100, 132])

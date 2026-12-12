@@ -18,9 +18,8 @@ from .collectors.common import description
 from .device_names import device_name
 from .model import _check_depth, _unique
 from .processors import processor_spec
-from .reuse import overview
-from .reuse_capacity import os_advice
-from .summary import attention, hardware, size
+from .reuse import compact_overview
+from .summary import hardware, size
 
 LIMIT = 1024 * 1024
 TIMEOUT = 8
@@ -698,29 +697,15 @@ def fetch_view(
             emit(msg[item["message_key"]].format(**params))
     if inventory_only:
         return "\n".join(lines) + "\n"
-    if not detail:
-        lines.append("")
-        emit(msg["uses"] + " · " + msg["heuristic_label"], "1;33")
-        for text in overview(machine, report, msg, native):
-            emit(text, "1;33" if text.endswith(":") else None)
-        lines.append("")
-        emit(msg["choices"], "1;33")
-        for text in os_advice(machine, report, msg):
+    lines.append("")
+    emit(msg["machine_summary"], "1;33")
+    for text in compact_overview(machine, report, msg, native or {}):
+        if text == msg["main_limitations"]:
+            lines.append("")
+            emit(text, "1;33")
+        else:
             emit(text)
+    if not saved:
         lines.append("")
-        emit(msg["attention"], "1;31")
-        checks = list(dict.fromkeys(attention(report, msg)))
-        for label, text in checks:
-            if label:
-                emit(label + " · " + text, "1;31")
-        for text in [t for label, t in checks if not label][:2]:
-            emit(text)
-        lines.append("")
-        if not saved:
-            emit(msg["overview_hint"].replace("nmlb ", command + " "))
-    else:
-        lines.append("")
-        emit(msg["uses"], "1;33")
-        for text in overview(machine, report, msg, native):
-            emit(text)
+        emit(msg["overview_hint"].replace("nmlb ", command + " "))
     return "\n".join(lines) + "\n"

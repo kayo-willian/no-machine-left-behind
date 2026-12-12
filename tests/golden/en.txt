@@ -1,12 +1,11 @@
 No Machine Left Behind
-Usage: nmlb [--lang en|pt-BR] [--no-color] [--verbose] COMMAND
+Usage: nmlb [--lang en|pt-BR] [--no-color] [--verbose] [COMMAND]
 
-  check    Check this computer without saving a file.
-  manual   Enter computer details on GNU/Linux.
-  scan     Save a hardware report in JSON.
-  assess   Read a saved report and suggest possible uses.
-  fetch    Show the local overview and exit (default).
-  info     Inspect hardware and reuse criteria.
-  menu     Open interactive actions.
+  (none)  Show hardware and open the menu in an interactive terminal.
+  info    Show hardware inventory only.
+  check   Assess this computer without interaction or saving by default.
+  scan    Save a hardware report in JSON.
+  assess  Read a saved report and suggest possible uses.
+  manual  Enter computer details on GNU/Linux.
 
 Use nmlb COMMAND --help for options or --version for the version.

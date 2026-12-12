@@ -30,7 +30,7 @@ def test_clone(lang, args):
     if args:
         assert run.stdout == Path(f"tests/golden/{lang}.txt").read_text()
     else:
-        assert cli.messages(lang)["uses"] in run.stdout
+        assert cli.messages(lang)["machine_summary"] in run.stdout
         assert cli.messages(lang)["menu"] not in run.stdout
 
 

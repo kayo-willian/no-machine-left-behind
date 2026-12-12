@@ -4,7 +4,7 @@ import json
 import sys
 from importlib.resources import files
 
-from .reuse_capacity import capacity, improvements, penguin_supported, resources
+from .reuse_capacity import capacity, penguin_supported, resources
 from .summary import palette
 
 
@@ -22,32 +22,36 @@ def applications(area):
     return [app for group in area["groups"] for app in group["apps"]]
 
 
-def overview(machine, report, msg, live=None):
-    facts = resources(machine, live or {})
+def compact_overview(machine, report, msg, live):
+    facts = resources(machine, live)
+    roles = []
     for area in catalog():
-        apps = applications(area)
-        states = [(app, capacity(app, facts, report)[0]) for app in apps]
-        suitable = [app["name"] for app, state in states if state == "suitable"]
-        conditional = [app["name"] for app, state in states if state == "conditional"]
-        names = suitable[:3] or conditional[:2]
-        title = localized(area, "title", msg)
-        if names:
-            label = "suitable" if suitable else "conditional"
-            yield f"  {title}: {', '.join(names)} ({msg['catalog_' + label]})"
-        else:
-            statuses = {state for _, state in states}
-            label = (
-                "blocked"
-                if statuses == {"blocked"}
-                else "limited"
-                if statuses == {"limited"}
-                else "unknown"
-            )
-            yield f"  {title}: {msg['catalog_' + label]}"
-    yield msg["catalog_note"]
-    yield msg["catalog_bottlenecks"] + ":"
-    for line in improvements(facts, report, msg):
-        yield "  " + line
+        if area["id"] == "builds":
+            continue
+        if any(
+            capacity(app, facts, report)[0] == "suitable" for app in applications(area)
+        ):
+            roles.append(msg["role_" + area["id"]])
+    if roles:
+        yield msg["compact_possible"].format(roles=", ".join(roles[:4]))
+    else:
+        yield msg["compact_uncertain"]
+    yield msg["main_limitations"]
+    if any(
+        item["severity"] == "critical" and item["category"] == "storage"
+        for item in report["findings"]
+    ):
+        yield msg["catalog_upgrade_health"]
+        return
+    if facts["ram"] is not None and facts["ram"] < 4:
+        yield msg["compact_ram"].format(amount=f"{facts['ram']:.1f}")
+    if facts["link"] is not None and facts["link"] < 1000:
+        yield msg["compact_link"].format(speed=facts["link"])
+    if facts["disk"] is not None and facts["disk"] < 128:
+        yield msg["compact_disk"].format(amount=f"{facts['disk']:.1f}")
+    elif facts["disk"] is None:
+        yield msg["compact_disk_unknown"]
+    yield msg["compact_health"]
 
 
 def heading(text, color):

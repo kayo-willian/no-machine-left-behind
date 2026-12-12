@@ -30,21 +30,21 @@ def test_keyboard(terminal, private, tree, context, monkeypatch):
     answers = iter(
         [
             "bad",
-            "1",
-            "3",
+            "2",
+            "4",
             "Lab",
-            "4",
+            "5",
             "",
-            "4",
+            "5",
             "i",
             "-",
             "i",
             "missing",
             "i",
             "saved.json",
-            "4",
+            "5",
             "1",
-            "6",
+            "7",
             "1",
             "0",
         ]
@@ -58,7 +58,7 @@ def test_keyboard(terminal, private, tree, context, monkeypatch):
     out, err = terminal.readouterr()
     msg = cli.messages("pt-BR")
     assert msg["retry"] in err and err.count(msg["invalid"]) == 2
-    assert out.count(msg["uses"]) == 3 and "\033" not in out + err
+    assert out.count(msg["machine_summary"]) == 3 and "\033" not in out + err
     assert "Lab" in out and cli.messages("en")["menu"] in out
     assert len(list((private / "NMLB/reports").glob("nmlb-report-*.json"))) == 1
 
@@ -66,15 +66,15 @@ def test_keyboard(terminal, private, tree, context, monkeypatch):
 def test_menu_slash_q_exits(terminal, monkeypatch):
     choices = iter(["/q"])
     monkeypatch.setattr("builtins.input", lambda prompt: next(choices))
-    assert cli.main(["menu"]) == 0
+    assert cli.main(["--no-color", "menu"]) == 0
     out, err = terminal.readouterr()
     assert cli.messages("en")["menu"] in out
 
 
 def test_menu_language_slash_q_goes_back(terminal, monkeypatch):
-    choices = iter(["6", "/q", "0"])
+    choices = iter(["7", "/q", "0"])
     monkeypatch.setattr("builtins.input", lambda prompt: next(choices))
-    assert cli.main(["menu"]) == 0
+    assert cli.main(["--no-color", "menu"]) == 0
     out, err = terminal.readouterr()
     assert cli.messages("en")["bad_answer"] not in err
     assert out.count(cli.messages("en")["menu"]) == 2
@@ -112,7 +112,7 @@ def test_exit(terminal, monkeypatch, exception, status):
         raise exception
 
     monkeypatch.setattr("builtins.input", stop)
-    assert cli.main(["menu"]) == status
+    assert cli.main(["--no-color", "menu"]) == status
     out, err = terminal.readouterr()
     assert cli.messages("en")["menu"] in out
     assert "Traceback" not in err
@@ -215,35 +215,40 @@ def test_unknown_and_units(tmp_path, context, capsys):
 def test_empty_menu_input_does_not_exit(terminal, monkeypatch):
     choices = iter(["", " ", "0"])
     monkeypatch.setattr("builtins.input", lambda prompt: next(choices))
-    assert cli.main(["menu"]) == 0
+    assert cli.main(["--no-color", "menu"]) == 0
     out, err = terminal.readouterr()
     assert out.count(cli.messages("en")["menu"]) == 3
     assert not err
 
 
 def test_menu_reuse_area_is_distinct(terminal, tree, context, monkeypatch):
-    choices = iter(["2", "2", "1", "5", "1", "0", "0", "0", "0", "0"])
+    choices = iter(["1", "2", "1", "5", "1", "0", "0", "0", "0", "0"])
     monkeypatch.setattr("builtins.input", lambda prompt: next(choices))
     assert cli.main(["menu", "--no-color"], root=tree, context=context) == 0
     out, err = terminal.readouterr()
-    assert "Synthetic CPU" not in out
+    assert out.count("Synthetic CPU") == 1
     assert "SUITABLE WORKLOAD" in out
     assert "RESOURCE" not in out or "HARDWARE CHECKS" in out
-    assert "NO MACHINE LEFT BEHIND" not in out
+    assert out.count("NO MACHINE LEFT BEHIND") == 1
     assert "SHA-256" not in out + err
     assert "Pi-hole" in out and "BIND9" in out
     assert "WORKLOAD TO SIZE" in out and "LibreOffice" not in out
     assert "Client count, block lists and query logging" in out
 
 
-def test_contribution_does_not_scan(terminal, monkeypatch):
-    def fail(*args):
-        pytest.fail("unexpected hardware collection")
+def test_contribution_reuses_initial_scan(terminal, tree, context, monkeypatch):
+    scan = cli.scan
+    calls = []
 
-    choices = iter(["5", "0"])
+    def once(*args):
+        calls.append(args)
+        return scan(*args)
+
+    choices = iter(["6", "0"])
     monkeypatch.setattr("builtins.input", lambda prompt: next(choices))
-    monkeypatch.setattr(cli, "scan", fail)
-    assert cli.main(["menu"]) == 0
+    monkeypatch.setattr(cli, "scan", once)
+    assert cli.main(["--no-color"], root=tree, context=context) == 0
     out, err = terminal.readouterr()
     assert "issues/new?template=hardware.yml" in out
+    assert len(calls) == 1
     assert not err
