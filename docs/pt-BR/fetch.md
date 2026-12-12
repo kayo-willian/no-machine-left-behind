@@ -11,6 +11,7 @@ Execute `nmlb` para ver o inventário local, o resumo compacto e o menu interati
 - **5** Abrir relatório salvo
 - **6** Contribuir com informações de hardware
 - **7** Alterar idioma
+- **8** Inventário detalhado de hardware
 - **0** Sair
 
 A primeira tela contém somente hardware, áreas de uso leve e limitações breves. Selecione categoria, grupo e aplicação para avaliar um cenário. Melhorias e recomendações de SO ficam em ações separadas. O inventário é coletado uma vez por sessão. O alias `nmlb menu` funciona como `nmlb`; `nmlb fetch` exibe a ficha e encerra. Nenhum dos aliases é necessário para uso normal. Use `--verbose` para evidências e `nmlb manual` para entrada manual.
@@ -30,3 +31,9 @@ O inglês é o padrão independentemente do idioma do sistema. Use `nmlb --lang 
 O catálogo de dispositivos identifica famílias de hardware por barramento e IDs exatos de fabricante/produto. Na ausência de registro, a ficha mostra os IDs observados. O nome não comprova velocidade de link nem compatibilidade de driver.
 
 Abrir um relatório salvo pelo menu utiliza a mesma ficha compacta, com o apelido e horário da coleta. Nenhuma observação atual de Fastfetch, sistema de arquivos, endereços de rede ou hardware é misturada a um relatório importado.
+
+## Inventário detalhado de hardware
+
+Escolha **8** no menu ou execute `nmlb info`. O inventário separa recursos e caches da CPU, placa-mãe/firmware, memória, armazenamento, gráficos, rede, virtualização, bateria, sensores térmicos e dispositivos PCI/USB. Uso de RAM/swap, ocupação da raiz, versão do shell e tamanho físico do monitor aparecem quando disponíveis. O Fastfetch opcional fornece detalhes de módulos/slots, dimensões e memória gráfica; OpenGL/Vulkan são consultados apenas na visão detalhada. O `vainfo` opcional informa perfis VA-API anunciados, sem executar benchmark de codificação ou decodificação. Nenhuma ferramenta é instalada automaticamente.
+
+Para compartilhar ou pedir uma avaliação a uma IA, execute `nmlb --no-color info > hardware.txt`. A saída redirecionada não inclui endereços IP privados. Nomes de usuário, hostname, números de série, MAC e UUID são intencionalmente omitidos; revise o arquivo antes de compartilhá-lo. As informações adicionais ao vivo não alteram o relatório JSON versionado. Dados ausentes não são inventados. Especificações de CPU não são consumo medido; permissões do KVM não são teste de virtualização. Consultas SMART continuam desativadas até validação física, portanto saúde, horas de funcionamento e temperatura SMART podem estar indisponíveis. Não é solicitado sudo.

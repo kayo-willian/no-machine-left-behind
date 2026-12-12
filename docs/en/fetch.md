@@ -11,6 +11,7 @@ Run `nmlb` for the local inventory, a compact summary and the interactive menu. 
 - **5** Open saved report
 - **6** Contribute hardware information
 - **7** Change language
+- **8** Detailed hardware inventory
 - **0** Exit
 
 The first screen contains only hardware, broad light-use roles and concise limitations. Select a category, group and application to view a scenario assessment. Upgrade suggestions and OS advice are separate actions. The hardware snapshot is collected once per session. The legacy `nmlb menu` alias behaves like `nmlb`; `nmlb fetch` prints a one-shot summary. Neither alias is needed for normal use. Use `--verbose` for detailed evidence and `nmlb manual` for manual entry.
@@ -30,3 +31,9 @@ English is the default regardless of system locale. Use `nmlb --lang pt-BR` or e
 The device-name catalog resolves exact bus/vendor/product IDs to known hardware families. The display falls back to the observed IDs when no record exists. A known name does not certify link speed or driver compatibility.
 
 Opening a saved report from the menu uses the same compact overview, with the report nickname and collection time. No current-host Fastfetch, filesystem, network address or hardware observations are merged into an imported report.
+
+## Extended hardware inventory
+
+Select **8** in the interactive menu or run `nmlb info`. The inventory groups CPU features and caches, motherboard/firmware, memory, storage, graphics, network, virtualization, battery, thermal sensors and PCI/USB devices. Local RAM/swap usage, root occupancy, shell version and physical monitor size are shown when available. Optional Fastfetch supplies memory module/slot details, monitor dimensions and GPU memory; OpenGL/Vulkan are probed only in the detailed view. Optional `vainfo` advertises VA-API profiles; this is not an encoding or decoding benchmark. No tool is installed automatically.
+
+For sharing or an AI-assisted review, run `nmlb --no-color info > hardware.txt`. Redirected output excludes private IP addresses. Usernames, hostnames, serial numbers, MAC addresses and UUIDs are intentionally not collected for display; review the file before sharing it. The additional live inventory does not alter the versioned JSON report. Missing sensors, firmware fields or device capabilities are not invented. CPU manufacturer specifications are not measured power; KVM permissions are not a virtualization test. Disk SMART queries remain disabled pending physical validation, so SMART temperature, power-on hours and health may be unavailable. No sudo is requested.

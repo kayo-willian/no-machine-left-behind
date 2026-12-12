@@ -509,9 +509,7 @@ def print_fetch(
             if collect_apis and root == Path("/")
             else None
         )
-        codecs = (
-            collect_video_profiles() if collect_apis and root == Path("/") else []
-        )
+        codecs = collect_video_profiles() if collect_apis and root == Path("/") else []
         merge_extra(extended, [*(extra or []), *(probes or []), *codecs], msg)
     sys.stdout.write(
         fetch_view(

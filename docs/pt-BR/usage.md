@@ -35,6 +35,7 @@ Execute `nmlb` para ver o inventário local, o resumo compacto e o menu interati
 - **5** Abrir relatório salvo
 - **6** Contribuir com informações de hardware
 - **7** Alterar idioma
+- **8** Inventário detalhado de hardware
 - **0** Sair
 
 Os relatórios de hardware ficam na pasta Documentos configurada, em `NMLB/reports`. Se ela estiver indisponível, o destino será `~/NMLB/reports`. Revise os relatórios antes de compartilhar.
