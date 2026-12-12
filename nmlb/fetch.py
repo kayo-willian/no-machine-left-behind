@@ -423,17 +423,25 @@ def groups(machine, msg, rows, native, addresses, detail):
     for line in hardware(machine, msg):
         key, sep, value = line.partition(" · ")
         if sep:
-            local.setdefault(key, []).append(value)
+            # hardware() also serves the versioned report views and may emit
+            # translated placeholders for absent CPU, RAM or disk facts.
+            placeholder = re.escape(msg["unknown_fact"])
+            value = re.sub(r"(?<!\w)" + placeholder + r"(?!\w)", "", value)
+            value = value.strip(" ·,")
+            value = re.sub(r"\s*,\s*,\s*", ", ", value)
+            if value:
+                local.setdefault(key, []).append(value)
     unknown = msg["unknown_fact"]
     sections = [[], [], [], []]
 
-    def put(section, key, *values, required=False, source=""):
-        text = " · ".join(dict.fromkeys(v for v in values if v))
-        if text or required:
-            suffix = f" [{source}]" if detail and source and text else ""
-            sections[section].append(f"{msg[key]}: {text or unknown}{suffix}")
+    def put(section, key, *values, source=""):
+        # Live inventory lists observations, not empty schema fields.
+        text = " · ".join(dict.fromkeys(v for v in values if v and v != unknown))
+        if text:
+            suffix = f" [{source}]" if detail and source else ""
+            sections[section].append(f"{msg[key]}: {text}{suffix}")
 
-    def field(section, key, fallback=None, required=False):
+    def field(section, key, fallback=None):
         values = extra.get(key, [])
         source = "Fastfetch"
         if key in native:
@@ -442,20 +450,19 @@ def groups(machine, msg, rows, native, addresses, detail):
         if not values and fallback:
             values = local.get(msg[fallback], [])
             source = "Linux"
-        put(section, key, *values, required=required, source=source)
+        put(section, key, *values, source=source)
 
     if machine["machine"]["model"]["value"] is None and "computer" in extra:
-        field(0, "computer", required=True)
+        field(0, "computer")
     else:
         put(
             0,
             "computer",
             *local.get(msg["computer"], []),
-            required=True,
             source="Linux",
         )
-    field(0, "fetch_os", "os_label", True)
-    field(0, "fetch_board", required=True)
+    field(0, "fetch_os", "os_label")
+    field(0, "fetch_board")
     put(
         0,
         "fetch_shell",
@@ -481,11 +488,11 @@ def groups(machine, msg, rows, native, addresses, detail):
         "fetch_terminal",
     ):
         field(0, key)
-    field(1, "processor", "processor", True)
-    field(1, "fetch_gpu", "display_label", True)
-    field(1, "fetch_memory" if "fetch_memory" in extra else "usable", "usable", True)
+    field(1, "processor", "processor")
+    field(1, "fetch_gpu", "display_label")
+    field(1, "fetch_memory" if "fetch_memory" in extra else "usable", "usable")
     for key in ("fetch_cpu_frequency", "fetch_dimm", "fetch_swap"):
-        field(1, key, required=key == "fetch_dimm")
+        field(1, key)
     cpu = machine["cpu"]
     arch = cpu["architecture"]["value"]
     capable = cpu["cpu_64bit_capable"]["value"]
@@ -494,7 +501,6 @@ def groups(machine, msg, rows, native, addresses, detail):
         "cpu_arch",
         arch,
         ("64 bit" if capable else "32 bit") if capable is not None else "",
-        required=True,
         source="Linux",
     )
     spec = processor_spec(cpu["model_name"]["value"])
@@ -517,7 +523,7 @@ def groups(machine, msg, rows, native, addresses, detail):
             put(1, "spec_source", spec["url"])
     if detail:
         field(1, "cpu0_freq")
-    field(2, "disks", "disks", True)
+    field(2, "disks", "disks")
     firmware = machine["firmware"]
     mode = firmware["boot_mode"]["value"]
     bits = firmware["uefi_bitness"]["value"]
@@ -526,7 +532,6 @@ def groups(machine, msg, rows, native, addresses, detail):
         "boot_mode",
         mode.upper() if mode else "",
         f"{bits} bit" if bits else "",
-        required=True,
         source="Linux",
     )
     if "root_available" in native:
@@ -545,15 +550,13 @@ def groups(machine, msg, rows, native, addresses, detail):
             2,
             "disk_model",
             safe(disk["model"]["value"]),
-            required=detail,
             source="Linux",
         )
-    put(2, "power_supply", required=True)
-    field(3, "network_label", "network_label", True)
+    field(3, "network_label", "network_label")
     put(3, "private_ip", *addresses, source="Linux")
     field(3, "fetch_display")
     if detail:
-        field(3, "usb_ids", required=True)
+        field(3, "usb_ids")
     battery = machine["battery"]["present"]["value"]
     if battery is not None:
         put(3, "battery_label", msg["yes" if battery else "no"], source="Linux")

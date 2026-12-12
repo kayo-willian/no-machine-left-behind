@@ -182,9 +182,9 @@ def test_layout(report, width, lang):
         assert "Not dead. Just forgotten." in " ".join(view.split())
         assert " ".join(view.split()).count("Synthetic CPU") == 1
         assert "GPU: GPU" in view
-        if detail:
-            for key in ("fetch_dimm", "power_supply", "fetch_board", "computer"):
-                assert f"{msg[key]}: {msg['unknown_fact']}" in " ".join(view.split())
+        for key in ("fetch_dimm", "power_supply", "fetch_board", "computer"):
+            assert f"{msg[key]}:" not in view
+        assert msg["unknown_fact"] not in view
 
 
 def test_local_addresses_only(tree, context, monkeypatch, capsys):
@@ -296,3 +296,29 @@ def test_backend_output_and_runtime_bounds(tmp_path, monkeypatch):
 
 def test_units_stay_with_numbers():
     assert list(fetch.wrap("Available 7.8 GiB", 15)) == ["Available", "7.8 GiB"]
+
+
+def test_live_inventory_omits_absent_fields_but_keeps_observed_values(report):
+    from nmlb.model import unknown
+
+    msg = messages("en")
+    report["cpu"]["model_name"] = unknown()
+    report["cpu"]["architecture"] = unknown()
+    report["memory"]["usable_bytes"] = unknown()
+    report["memory"]["installed_bytes"] = unknown()
+    report["storage"]["devices"] = []
+    report["firmware"]["boot_mode"] = unknown()
+    sections = fetch.groups(
+        report,
+        msg,
+        [("fetch_board", "Example motherboard"), ("fetch_dimm", (2**30, "DDR3"))],
+        {},
+        (),
+        False,
+    )
+    view = "\n".join(line for section in sections for line in section)
+    assert "Example motherboard" in view
+    assert "1 GiB DDR3" in view
+    assert msg["unknown_fact"] not in view
+    assert f"{msg['power_supply']}:" not in view
+    assert f"{msg['boot_mode']}:" not in view
