@@ -29,3 +29,5 @@ Fastfetch é um projeto separado com licença MIT:
 https://github.com/fastfetch-cli/fastfetch/blob/2.72.0/LICENSE.
 Nenhum código C upstream foi copiado nesta prévia. Uma futura extensão nativa
 ou incorporação de código precisa de revisão de licenças e portabilidade.
+
+A ficha do sistema inclui tempo de atividade, contagem de pacotes, monitor, ambiente gráfico, gerenciador de janelas, shell e terminal quando disponíveis. Utiliza contexto local da sessão, mantendo configuração explícita e cache temporário. A logo é uma conversão ASCII da arte original do projeto. A avaliação permanece separada.

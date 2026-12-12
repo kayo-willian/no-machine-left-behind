@@ -27,3 +27,5 @@ Fastfetch is a separate MIT-licensed project:
 https://github.com/fastfetch-cli/fastfetch/blob/2.72.0/LICENSE.
 No upstream C source is copied in this preview. A future native extension or
 vendored fork needs its own licensing, dependency and portability review.
+
+The system overview now includes optional uptime, package counts, display, desktop, window manager, shell and terminal information. It uses local session context when available, while keeping the explicit config and temporary cache. The logo is an ASCII conversion of the project's original artwork. Assessment output remains separate.

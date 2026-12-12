@@ -217,10 +217,19 @@
   "fetch_kernel": "Kernel",
   "fetch_board": "Placa-mãe",
   "fetch_bios": "Firmware",
-  "fetch_cpu_frequency": "Frequência base / máxima da CPU",
+  "fetch_cpu_frequency": "Frequência máxima da CPU",
   "fetch_gpu": "Adaptador gráfico",
   "fetch_memory": "RAM em uso / utilizável",
   "fetch_swap": "Swap em uso / total",
   "fetch_root": "Sistema de arquivos raiz livre / total",
-  "fetch_dimm": "Módulo de memória"
+  "fetch_dimm": "Módulo de memória",
+  "fetch_os": "Sistema operacional",
+  "fetch_uptime": "Tempo de atividade",
+  "fetch_packages": "Pacotes",
+  "fetch_shell": "Shell",
+  "fetch_desktop": "Ambiente gráfico",
+  "fetch_wm": "Gerenciador de janelas",
+  "fetch_terminal": "Terminal",
+  "fetch_display": "Monitor",
+  "fetch_filesystem": "Tipo do sistema de arquivos raiz"
 }

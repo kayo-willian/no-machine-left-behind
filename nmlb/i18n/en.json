@@ -217,10 +217,19 @@
   "fetch_kernel": "Kernel",
   "fetch_board": "Motherboard",
   "fetch_bios": "Firmware",
-  "fetch_cpu_frequency": "CPU base / maximum frequency",
+  "fetch_cpu_frequency": "CPU maximum frequency",
   "fetch_gpu": "Graphics adapter",
   "fetch_memory": "RAM in use / usable",
   "fetch_swap": "Swap used / total",
   "fetch_root": "Root filesystem free / total",
-  "fetch_dimm": "Memory module"
+  "fetch_dimm": "Memory module",
+  "fetch_os": "Operating system",
+  "fetch_uptime": "Uptime",
+  "fetch_packages": "Packages",
+  "fetch_shell": "Shell",
+  "fetch_desktop": "Desktop environment",
+  "fetch_wm": "Window manager",
+  "fetch_terminal": "Terminal",
+  "fetch_display": "Display",
+  "fetch_filesystem": "Root filesystem type"
 }

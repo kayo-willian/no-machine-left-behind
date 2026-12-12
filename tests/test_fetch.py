@@ -42,7 +42,7 @@ def test_extra_allowlist():
         {"type": "LocalIP", "result": "192.168.1.2"},
     ]
     rows = parse_extra(json.dumps(data).encode())
-    assert ("fetch_cpu_frequency", "3400 / 3900 MHz") in rows
+    assert ("fetch_cpu_frequency", "3900 MHz") in rows
     assert ("fetch_gpu", "Intel HD Graphics 4000") in rows
     assert ("fetch_root", (1024, 2048)) in rows
     assert ("fetch_swap", (0, 4096)) in rows
@@ -119,3 +119,29 @@ def test_failed_backend_falls_back(monkeypatch, tmp_path):
 
     monkeypatch.setattr(fetch, "capture", fail)
     assert fetch.collect_extra() is None
+
+
+def test_system_overview_fields():
+    payload = [
+        {"type": "OS", "result": {"prettyName": "Fedora Linux"}},
+        {"type": "Uptime", "result": {"uptime": 3600000}},
+        {"type": "Packages", "result": {"rpm": 2557}},
+        {"type": "DE", "result": {"prettyName": "GNOME", "version": "51"}},
+        {
+            "type": "Display",
+            "result": [
+                {
+                    "name": "Monitor",
+                    "serial": "PRIVATE",
+                    "output": {"width": 1366, "height": 768, "refreshRate": 60},
+                }
+            ],
+        },
+    ]
+    rows = parse_extra(json.dumps(payload).encode())
+    assert ("fetch_os", "Fedora Linux") in rows
+    assert ("fetch_uptime", "0d 1h 0m") in rows
+    assert ("fetch_packages", "2557 (rpm)") in rows
+    assert ("fetch_desktop", "GNOME 51") in rows
+    assert ("fetch_display", "Monitor 1366x768 @ 60 Hz") in rows
+    assert "PRIVATE" not in str(rows)
