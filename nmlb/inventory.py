@@ -482,3 +482,68 @@ def merge_extra(groups, rows, msg, *, verbose=False):
                 f"{msg[key]}: {value}{suffix}"
             )
     return groups
+
+
+def refine_inventory(data, msg, *, verbose=False):
+    """Hide equivalent normal-view observations, retaining verbose evidence."""
+
+    def values(group, key):
+        prefix = msg[key] + ": "
+        return [
+            line.removeprefix(prefix)
+            for line in data.get(group, [])
+            if line.startswith(prefix)
+        ]
+
+    def remove_matching(group, key, predicate):
+        prefix = msg[key] + ": "
+        data[group] = [
+            line
+            for line in data.get(group, [])
+            if not (
+                line.startswith(prefix) and predicate(line.removeprefix(prefix))
+            )
+        ]
+
+    if not values("platform", "fetch_board"):
+        data.setdefault("platform", []).append(
+            f"{msg['fetch_board']}: {msg['inv_board_unknown']}"
+        )
+    module_keys = ("fetch_dimm", "inv_dimm_details", "inv_edac_dimm")
+    if not any(values("memory", key) for key in module_keys):
+        data.setdefault("memory", []).append(
+            f"{msg['inv_dimm_details']}: {msg['inv_modules_unknown']}"
+        )
+    if verbose:
+        return data
+
+    firmware = {
+        item
+        for value in values("platform", "fetch_bios")
+        for item in value.split(" · ")
+    }
+    for key in ("inv_bios_vendor", "inv_bios_version"):
+        remove_matching("platform", key, lambda value: value in firmware)
+
+    maximums = values("cpu", "inv_cpu_max")
+    remove_matching("cpu", "fetch_cpu_frequency", lambda value: value in maximums)
+
+    devices = [
+        value.split(" · ") for value in values("storage", "inv_drive")
+    ]
+    remove_matching(
+        "storage", "disk_model", lambda value: any(value in dev[1:] for dev in devices)
+    )
+    totals = {
+        value.split(" / ", 1)[-1].split(" (", 1)[0]
+        for value in values("memory", "fetch_memory")
+        if " / " in value
+    }
+    totals.update(values("memory", "usable"))
+    remove_matching("memory", "inv_mem_total", lambda value: value in totals)
+    prefixes = {
+        value.partition(": ")[2].rsplit("/", 1)[0]
+        for value in values("network", "inv_prefix")
+    }
+    remove_matching("network", "private_ip", lambda value: value in prefixes)
+    return data

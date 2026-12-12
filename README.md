@@ -11,7 +11,7 @@
 <a href="LICENSE"><img src="assets/badges/license.svg" alt="GPL-3.0"></a>
 <img src="assets/badges/runtime.svg" alt="Offline runtime">
 
-[![CI](https://github.com/kayo-willian/no-machine-left-behind/actions/workflows/ci.yml/badge.svg?branch=experimental%2Ffastfetch-core)](https://github.com/kayo-willian/no-machine-left-behind/actions/workflows/ci.yml)
+[![CI](https://github.com/kayo-willian/no-machine-left-behind/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/kayo-willian/no-machine-left-behind/actions/workflows/ci.yml)
 
 [English](README.md) · [Português do Brasil](README.pt-BR.md)
 

@@ -22,7 +22,7 @@ from .fetch import (
     groups,
     wrap,
 )
-from .inventory import extended_inventory, merge_extra
+from .inventory import extended_inventory, merge_extra, refine_inventory
 from .io import publish, read_report
 from .live import observations, private_addresses
 from .manual import Cancelled, Form, ask_label, label, questionnaire
@@ -520,7 +520,7 @@ def inventory_data(machine, extra, msg, root, *, verbose=False, collect_apis=Fal
     )
     for group, lines in extended.items():
         data.setdefault(group, []).extend(lines)
-    return data
+    return refine_inventory(data, msg, verbose=verbose)
 
 
 def show_inventory(data, msg, options, selected=INVENTORY_GROUPS):
@@ -537,16 +537,15 @@ def show_inventory(data, msg, options, selected=INVENTORY_GROUPS):
 def inventory_menu(machine, extra, msg, options, root, warn, context):
     data = inventory_data(machine, extra, msg, root, collect_apis=context is None)
     color = bool(palette(sys.stdout, options.no_color))
-    labels = [msg["inv_group_" + group] for group in INVENTORY_GROUPS]
+    labels = [msg["inv_menu_" + group] for group in INVENTORY_GROUPS]
     while True:
-        index = choose(msg["inv_title"], [*labels, msg["inv_all"]], msg, warn, color)
+        index = choose(
+            msg["inv_title"], [msg["inv_all"], *labels], msg, warn, color,
+            first_separator=True,
+        )
         if index is None:
             return
-        selection = (
-            INVENTORY_GROUPS
-            if index == len(INVENTORY_GROUPS)
-            else (INVENTORY_GROUPS[index],)
-        )
+        selection = INVENTORY_GROUPS if index == 0 else (INVENTORY_GROUPS[index - 1],)
         show_inventory(data, msg, options, selection)
 
 

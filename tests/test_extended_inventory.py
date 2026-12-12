@@ -4,7 +4,7 @@ import time
 from nmlb.cli import messages
 from nmlb.collectors.reader import Reader
 from nmlb.fetch import groups, parse_extra, video_profiles
-from nmlb.inventory import cpu_features, extended_inventory
+from nmlb.inventory import cpu_features, extended_inventory, refine_inventory
 
 
 def test_extended_native_inventory(tree, report):
@@ -110,3 +110,37 @@ def test_component_groups_without_sources(report):
     assert "GPU: Example GPU" in sections["graphics"]
     assert not any("[Linux]" in line for lines in sections.values() for line in lines)
     assert any("Synthetic CPU" in line for line in sections["cpu"])
+
+
+def test_refine_inventory_preserves_details_without_duplicates():
+    msg = messages("en")
+    data = {
+        "platform": [
+            "Firmware: BIOS · Vendor · 4.6.5",
+            "Firmware vendor: Vendor",
+            "Firmware version: 4.6.5",
+        ],
+        "cpu": ["CPU (max frequency): 3900 MHz", "CPU0 maximum frequency: 3900 MHz"],
+        "memory": ["RAM (used / usable): 4 GiB / 16 GiB (25%)", "RAM visible to kernel: 16 GiB"],
+        "storage": ["Drive model: Test SSD", "Block device: sda · Test SSD · 120 GiB"],
+        "network": [
+            "Private IP (physical interfaces): 192.168.0.2",
+            "Private address and prefix: eth0: 192.168.0.2/24",
+        ],
+    }
+    result = refine_inventory(data, msg)
+    assert "Firmware vendor: Vendor" not in result["platform"]
+    assert "Firmware version: 4.6.5" not in result["platform"]
+    assert "Motherboard: Model not detected" in result["platform"]
+    assert result["cpu"] == ["CPU0 maximum frequency: 3900 MHz"]
+    assert "RAM visible to kernel: 16 GiB" not in result["memory"]
+    assert any("Physical modules not detected" in line for line in result["memory"])
+    assert result["storage"] == ["Block device: sda · Test SSD · 120 GiB"]
+    assert result["network"] == ["Private address and prefix: eth0: 192.168.0.2/24"]
+
+
+def test_refine_inventory_retains_distinct_values_and_verbose_evidence():
+    msg = messages("en")
+    cpu = ["CPU (max frequency): 3900 MHz", "CPU0 maximum frequency: 3800 MHz"]
+    assert refine_inventory({"cpu": cpu.copy()}, msg)["cpu"] == cpu
+    assert refine_inventory({"cpu": cpu.copy()}, msg, verbose=True)["cpu"] == cpu

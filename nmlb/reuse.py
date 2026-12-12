@@ -58,13 +58,15 @@ def heading(text, color):
     return f"\033[1;33m{text}\033[0m" if color else text
 
 
-def choose(title, items, msg, warn, color):
+def choose(title, items, msg, warn, color, *, first_separator=False):
     while True:
         print()
         print(heading(title.upper(), color))
         print(heading("-" * 28, color))
         for index, label in enumerate(items, 1):
             print(f"{heading(f'{index:2}', color)}  {label}")
+            if index == 1 and first_separator:
+                print(heading("-" * 28, color))
         print(f"{heading(' 0', color)}  {msg['catalog_back']}")
         answer = input(msg["choose"] + " ").strip().casefold()
         if answer in ("0", "q", "/q"):

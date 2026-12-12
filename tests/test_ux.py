@@ -261,12 +261,13 @@ def test_contribution_reuses_initial_scan(terminal, tree, context, monkeypatch):
 
 
 def test_inventory_submenu_no_logo_or_sources(terminal, tree, context, monkeypatch):
-    choices = iter(["2", "3", "12", "0", "0"])
+    choices = iter(["2", "4", "1", "0", "0"])
     monkeypatch.setattr("builtins.input", lambda prompt: next(choices))
     assert cli.main(["--no-color"], root=tree, context=context) == 0
     out, err = terminal.readouterr()
     assert out.count("NO MACHINE LEFT BEHIND") == 1
-    assert "Show complete inventory" in out
+    assert " 1  Show complete inventory" in out
+    assert " 4  Processor" in out
     assert "[Linux]" not in out and "[Fastfetch]" not in out
     assert "PROCESSOR" in out and "NETWORK INTERFACES" in out
     assert not err
