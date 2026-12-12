@@ -21,9 +21,7 @@ def resources(machine, live):
         for a in adapters
         if value(a["driver_bound"]) is True and value(a["operstate"]) == "up"
     ]
-    speeds = [
-        value(a["speed_mbps"]) for a in active if value(a["kind"]) == "ethernet"
-    ]
+    speeds = [value(a["speed_mbps"]) for a in active if value(a["kind"]) == "ethernet"]
     speeds = [speed for speed in speeds if speed is not None]
     free = live.get("root_available", (None, None))[0]
     return {
@@ -136,9 +134,7 @@ def os_advice(machine, report, msg):
         if available:
             # A maintained 64-bit candidate is preferable to legacy i386.
             modern = [name for name in available if "amd64" in name]
-            yield (
-                msg["catalog_" + key] + ": " + " / ".join((modern or available)[:2])
-            )
+            yield (msg["catalog_" + key] + ": " + " / ".join((modern or available)[:2]))
     if not choices:
         yield msg["catalog_no_os"]
     yield msg["catalog_os_note"]
@@ -161,9 +157,7 @@ def improvements(facts, report, msg):
     if disk is not None and disk < 128:
         yield msg["catalog_upgrade_disk"].format(free=f"{disk:.1f}")
     if link is not None and link < 1000:
-        yield msg["catalog_upgrade_link"].format(
-            speed=link, ceiling=f"{link / 8:g}"
-        )
+        yield msg["catalog_upgrade_link"].format(speed=link, ceiling=f"{link / 8:g}")
     if disk is None:
         yield msg["catalog_check_free"]
     if ram is None:

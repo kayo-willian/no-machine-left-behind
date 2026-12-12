@@ -30,10 +30,7 @@ def test_catalog_structure():
 
 def application(app_id):
     return next(
-        app
-        for area in catalog()
-        for app in applications(area)
-        if app["id"] == app_id
+        app for area in catalog() for app in applications(area) if app["id"] == app_id
     )
 
 

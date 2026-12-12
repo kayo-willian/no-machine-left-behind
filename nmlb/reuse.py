@@ -270,7 +270,9 @@ def show_app(app, machine, report, live, msg, warn, color):
         elif key == "official":
             print(app["source"])
         elif key == "penguin":
-            base = "https://github.com/kayo-willian/penguin-scripts/blob/main/standalone/"
+            base = (
+                "https://github.com/kayo-willian/penguin-scripts/blob/main/standalone/"
+            )
             print(base + app["penguin"])
             print(msg["catalog_penguin_note"])
         else:
