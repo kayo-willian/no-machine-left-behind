@@ -121,7 +121,10 @@ def test_refine_inventory_preserves_details_without_duplicates():
             "Firmware version: 4.6.5",
         ],
         "cpu": ["CPU (max frequency): 3900 MHz", "CPU0 maximum frequency: 3900 MHz"],
-        "memory": ["RAM (used / usable): 4 GiB / 16 GiB (25%)", "RAM visible to kernel: 16 GiB"],
+        "memory": [
+            "RAM (used / usable): 4 GiB / 16 GiB (25%)",
+            "RAM visible to kernel: 16 GiB",
+        ],
         "storage": ["Drive model: Test SSD", "Block device: sda · Test SSD · 120 GiB"],
         "network": [
             "Private IP (physical interfaces): 192.168.0.2",

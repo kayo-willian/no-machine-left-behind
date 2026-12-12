@@ -540,7 +540,11 @@ def inventory_menu(machine, extra, msg, options, root, warn, context):
     labels = [msg["inv_menu_" + group] for group in INVENTORY_GROUPS]
     while True:
         index = choose(
-            msg["inv_title"], [msg["inv_all"], *labels], msg, warn, color,
+            msg["inv_title"],
+            [msg["inv_all"], *labels],
+            msg,
+            warn,
+            color,
             first_separator=True,
         )
         if index is None:

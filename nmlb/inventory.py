@@ -500,9 +500,7 @@ def refine_inventory(data, msg, *, verbose=False):
         data[group] = [
             line
             for line in data.get(group, [])
-            if not (
-                line.startswith(prefix) and predicate(line.removeprefix(prefix))
-            )
+            if not (line.startswith(prefix) and predicate(line.removeprefix(prefix)))
         ]
 
     if not values("platform", "fetch_board"):
@@ -528,9 +526,7 @@ def refine_inventory(data, msg, *, verbose=False):
     maximums = values("cpu", "inv_cpu_max")
     remove_matching("cpu", "fetch_cpu_frequency", lambda value: value in maximums)
 
-    devices = [
-        value.split(" · ") for value in values("storage", "inv_drive")
-    ]
+    devices = [value.split(" · ") for value in values("storage", "inv_drive")]
     remove_matching(
         "storage", "disk_model", lambda value: any(value in dev[1:] for dev in devices)
     )
