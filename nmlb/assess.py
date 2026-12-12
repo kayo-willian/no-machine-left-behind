@@ -92,13 +92,111 @@ def select_disk(storage, minimum):
     return target, "below", []
 
 
+def generation_rank(name):
+    # Normalize separators so "PentiumPro", "pentium-pro" and "x86_64" match.
+    value = re.sub(r"[^a-z0-9]", "", name.casefold())
+    if any(k in value for k in ("x8664", "amd64", "64bit")):
+        return 7
+    if any(
+        k in value
+        for k in (
+            "686",
+            "pentiumpro",
+            "pentiumii",
+            "pentiumiii",
+            "pentiumiv",
+            "pentium4",
+            "pentiumm",
+            "pentiumd",
+            "pentiumdual",
+            "core",
+            "athlon",
+            "opteron",
+            "xeon",
+        )
+    ):
+        return 6
+    # Only an unqualified Pentium (or Pentium MMX/OverDrive/clock) is 586-class;
+    # other Pentium variants above already ranked 6, the rest stay unknown.
+    if "586" in value or re.fullmatch(
+        r"pentium(mmx|overdrive|[0-9]+(mhz|ghz)?)?", value
+    ):
+        return 5
+    if "486" in value:
+        return 4
+    if "386" in value:
+        return 3
+    return None
+
+
+def cpu_support(report, entry):
+    cpu = report["cpu"]
+    arch = value(cpu["architecture"])
+    capable = value(cpu["cpu_64bit_capable"])
+    minimum = entry.get("minimum_cpu") or {}
+    min_arch = minimum.get("architecture", "x86")
+    min_family = minimum.get("family", entry.get("minimum_cpu_family"))
+    min_generation = minimum.get("generation", entry.get("minimum_cpu_generation"))
+    if entry.get("requires_64bit") and capable is False:
+        return "not_recommended", "architecture", []
+    if arch is None:
+        return "unknown", None, ["cpu.architecture"]
+    if arch != min_arch:
+        return "not_recommended", "architecture", []
+    if entry.get("requires_64bit"):
+        if capable is None:
+            return "unknown", None, ["cpu.cpu_64bit_capable"]
+        return "candidate", None, []
+    # Non-64-bit image: a positive decision needs affirmative capability
+    # evidence, either verified x86-64 support (cpu_64bit_capable) or an
+    # explicit i686 capability flag. The observed family and generation are
+    # only consistency signals: an inferred i686 generation or a family 6
+    # record does not prove the required instructions are present, so it
+    # stays inconclusive. Conflicting signals (e.g. capability true with a
+    # below-minimum generation) also stay inconclusive rather than being
+    # resolved by the family or generation branch.
+    family = value(cpu["cpu_family"]) if cpu.get("cpu_family") else None
+    generation = value(cpu["cpu_generation"]) if cpu.get("cpu_generation") else None
+    i686 = value(cpu["cpu_i686_capable"]) if cpu.get("cpu_i686_capable") else None
+    minimum_rank = generation_rank(min_generation) if min_generation else None
+    eligible = capable is True or i686 is True
+    below = False
+    consistent = False
+    if family is not None and min_family is not None:
+        if family >= min_family:
+            consistent = True
+        else:
+            below = True
+    if generation is not None and minimum_rank is not None:
+        rank = generation_rank(generation)
+        if rank is not None:
+            if rank >= minimum_rank:
+                consistent = True
+            else:
+                below = True
+            if capable is False and rank == 7:
+                below = True
+    if minimum_rank == 6 and i686 is False:
+        below = True
+    if eligible and below:
+        return "unknown", None, ["cpu.cpu_generation"]
+    if below and consistent:
+        return "unknown", None, ["cpu.cpu_generation"]
+    if below:
+        key = "debian12_cpu" if entry.get("id") == "debian12" else "architecture"
+        return "not_recommended", key, []
+    if eligible:
+        return "candidate", None, []
+    return "unknown", None, ["cpu.cpu_generation"]
+
+
 def decide(report, entry, mode, clock, alerts):
     cpu = report["cpu"]
     memory = report["memory"]
     firmware = report["firmware"]
-    arch = value(cpu["architecture"])
-    capable = value(cpu["cpu_64bit_capable"])
-    blocked = arch not in (None, "x86") or capable is False
+    requires_64bit = bool(entry.get("requires_64bit"))
+    cpu_verdict, cpu_key, cpu_missing = cpu_support(report, entry)
+    blocked = cpu_verdict == "not_recommended"
     missing = []
     checks = [
         "free_space",
@@ -115,10 +213,10 @@ def decide(report, entry, mode, clock, alerts):
     ):
         for field in fields:
             proof.append(evidence(group + "." + field, report[group][field]))
-    if arch is None:
-        missing.append("cpu.architecture")
-    if capable is None:
-        missing.append("cpu.cpu_64bit_capable")
+    for field in ("cpu_family", "cpu_generation", "cpu_i686_capable"):
+        if cpu.get(field):
+            proof.append(evidence("cpu." + field, cpu[field]))
+    missing.extend(cpu_missing)
     width = firmware["uefi_bitness"]["value"]
     if width == 32:
         missing.append("firmware.uefi32_media")
@@ -131,7 +229,7 @@ def decide(report, entry, mode, clock, alerts):
     if not limits or not {"minimum", "recommended", "disk"} <= limits.keys():
         limits = None
     if not entry["active"] or not limits:
-        missing.append("catalog.debian13." + mode)
+        missing.append("catalog." + entry.get("id", "debian13") + "." + mode)
     ram = disk_state = "unknown"
     if limits:
         ram, pending = ram_result(
@@ -181,7 +279,7 @@ def decide(report, entry, mode, clock, alerts):
     )
     if critical or blocked:
         verdict = "not_recommended"
-        key = "disk_failure" if critical else "architecture"
+        key = "disk_failure" if critical else (cpu_key or "architecture")
     elif missing:
         verdict = "not_evaluable"
         key = "inconclusive"
@@ -191,11 +289,14 @@ def decide(report, entry, mode, clock, alerts):
     else:
         verdict = "candidate"
         key = "candidate"
+    reference = entry["reference"]
+    if key == "debian12_cpu":
+        reference = entry.get("cpu_reference", reference)
     return dict(
         mode=mode,
         verdict=verdict,
         evidence=proof,
-        basis=basis(entry["reference"]),
+        basis=basis(reference),
         missing_facts=missing,
         checks=checks,
         finding_ids=[
@@ -203,6 +304,7 @@ def decide(report, entry, mode, clock, alerts):
             for f in alerts
             if f["category"]
             in ("cpu", "firmware", "memory", "storage", "catalog", "general")
+            and not (f["message_key"] == "arch_exclusion" and not requires_64bit)
         ],
         message_key=key,
         params=dict(
@@ -250,7 +352,7 @@ def evaluate(report, *, sha256, now, tool, rules):
             k: entry[k]
             for k in ("name", "image", "verified_at", "support_end", "active")
         }
-        if key != "debian13":
+        if not entry.get("requirements"):
             distributions.append(
                 dict(
                     id=key,
@@ -272,6 +374,8 @@ def evaluate(report, *, sha256, now, tool, rules):
         for profile, mode in rules["profiles"].items():
             decision = decide(report, entry, mode, clock, alerts)
             distributions.append(dict(id=key + "_" + mode, **info, **decision))
+            if key != "debian13":
+                continue
             result = dict(id=profile, **decision)
             if profile == "light_server":
                 adapters = report["network"]["adapters"]

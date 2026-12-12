@@ -488,7 +488,10 @@
             "architecture",
             "inconclusive",
             "debian12",
-            "antix26"
+            "debian12_cpu",
+            "antix26",
+            "void",
+            "mx25"
           ]
         },
         "params": {
@@ -614,7 +617,10 @@
             "architecture",
             "inconclusive",
             "debian12",
-            "antix26"
+            "debian12_cpu",
+            "antix26",
+            "void",
+            "mx25"
           ]
         },
         "params": {
@@ -866,7 +872,7 @@
       "items": {
         "$ref": "#/$defs/distribution"
       },
-      "maxItems": 4
+      "maxItems": 7
     }
   },
   "additionalProperties": false
