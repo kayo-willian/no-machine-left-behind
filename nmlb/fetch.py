@@ -265,7 +265,10 @@ def parse_extra(data):
     shell_name = safe(shell.get("prettyName")) or safe(shell.get("processName"))
     if shell_name:
         rows.append(
-            ("fetch_shell", " ".join(filter(None, (shell_name, safe(shell.get("version"))))))
+            (
+                "fetch_shell",
+                " ".join(filter(None, (shell_name, safe(shell.get("version"))))),
+            )
         )
     for item in sequence(modules.get("display"))[:8]:
         item = mapping(item)
@@ -332,10 +335,15 @@ def parse_extra(data):
                 text += f" · {freq} MHz"
             rows.append(("fetch_gpu", text))
             memory = mapping(gpu.get("memory"))
-            for memory_type, key in (("dedicated", "inv_gpu_dedicated"), ("shared", "inv_gpu_shared")):
+            for memory_type, key in (
+                ("dedicated", "inv_gpu_dedicated"),
+                ("shared", "inv_gpu_shared"),
+            ):
                 capacity = positive(mapping(memory.get(memory_type)).get("total"))
                 if capacity is not None:
-                    rows.append((key, f"{safe(gpu.get('name'))}: {capacity / 2**30:.2f} GiB"))
+                    rows.append(
+                        (key, f"{safe(gpu.get('name'))}: {capacity / 2**30:.2f} GiB")
+                    )
     memory = mapping(modules.get("memory"))
     swap = modules.get("swap")
     if isinstance(swap, list):
@@ -528,7 +536,7 @@ def groups(machine, msg, rows, native, addresses, detail):
     field(0, "fetch_os", "os_label")
     field(0, "fetch_board")
     if "fetch_shell" in extra:
-        field(0, "fetch_shell")
+        put(0, "fetch_shell", *extra["fetch_shell"], source="Fastfetch")
     elif native:
         field(0, "fetch_shell")
     field(0, "inv_locale")
@@ -553,7 +561,13 @@ def groups(machine, msg, rows, native, addresses, detail):
         field(0, key)
     field(1, "processor", "processor")
     field(1, "fetch_gpu", "display_label")
-    field(1, "fetch_memory" if "fetch_memory" in extra or "fetch_memory" in native else "usable", "usable")
+    field(
+        1,
+        "fetch_memory"
+        if "fetch_memory" in extra or "fetch_memory" in native
+        else "usable",
+        "usable",
+    )
     for key in ("fetch_cpu_frequency", "fetch_dimm", "fetch_swap"):
         field(1, key)
     cpu = machine["cpu"]
@@ -589,7 +603,12 @@ def groups(machine, msg, rows, native, addresses, detail):
             if "sdp_w" in facts:
                 put(1, "inv_cpu_sdp", f"{facts['sdp_w']} W", source="Intel")
             if "cache_mb" in facts:
-                put(1, "inv_cpu_catalog_cache", f"{facts['cache_mb']} MB", source="Intel")
+                put(
+                    1,
+                    "inv_cpu_catalog_cache",
+                    f"{facts['cache_mb']} MB",
+                    source="Intel",
+                )
             put(1, "spec_source", spec["url"])
     if detail:
         field(1, "cpu0_freq")
@@ -616,7 +635,12 @@ def groups(machine, msg, rows, native, addresses, detail):
     if "root_used" in native:
         used, total = native["root_used"]
         if total:
-            put(2, "inv_root_used", f"{size(used, msg)} ({used / total:.0%})", source="Linux")
+            put(
+                2,
+                "inv_root_used",
+                f"{size(used, msg)} ({used / total:.0%})",
+                source="Linux",
+            )
     field(2, "fetch_bios")
     field(2, "fetch_filesystem")
     for disk in machine["storage"]["devices"][:4]:
@@ -773,8 +797,16 @@ def fetch_view(
     if extended:
         # Technical detail is separated by component, not mixed into the logo.
         for group in (
-            "platform", "cpu", "memory", "storage", "graphics", "network",
-            "virtualization", "power", "thermal", "expansion",
+            "platform",
+            "cpu",
+            "memory",
+            "storage",
+            "graphics",
+            "network",
+            "virtualization",
+            "power",
+            "thermal",
+            "expansion",
         ):
             extra_rows = extended.get(group, ())
             if extra_rows:

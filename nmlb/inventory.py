@@ -14,10 +14,32 @@ from .live import PRIVATE, physical_interfaces, read
 from .summary import size
 
 CPU_FEATURES = (
-    "lm", "sse", "sse2", "pni", "ssse3", "sse4_1", "sse4_2", "avx",
-    "avx2", "avx512f", "aes", "fma", "bmi1", "bmi2", "sha_ni",
-    "vmx", "svm", "ept", "npt", "nx", "neon", "asimd", "sve", "sve2",
-    "crc32", "atomics",
+    "lm",
+    "sse",
+    "sse2",
+    "pni",
+    "ssse3",
+    "sse4_1",
+    "sse4_2",
+    "avx",
+    "avx2",
+    "avx512f",
+    "aes",
+    "fma",
+    "bmi1",
+    "bmi2",
+    "sha_ni",
+    "vmx",
+    "svm",
+    "ept",
+    "npt",
+    "nx",
+    "neon",
+    "asimd",
+    "sve",
+    "sve2",
+    "crc32",
+    "atomics",
 )
 PCI = re.compile(r"[0-9a-fA-F]{4}:[0-9a-fA-F]{2}:[0-9a-fA-F]{2}\.[0-7]")
 DISK = re.compile(r"(?:[shv]d[a-z]+|xvd[a-z]+|nvme\d+n\d+|mmcblk\d+|pmem\d+)")
@@ -55,7 +77,9 @@ def driver(reader, path):
 def meminfo(reader):
     values = {}
     for line in read(reader, "proc/meminfo").splitlines():
-        match = re.fullmatch(r"(MemTotal|MemAvailable|SwapTotal|SwapFree):\s*(\d{1,16})\s+kB", line)
+        match = re.fullmatch(
+            r"(MemTotal|MemAvailable|SwapTotal|SwapFree):\s*(\d{1,16})\s+kB", line
+        )
         if match:
             values[match[1]] = int(match[2]) * 1024
     return values
@@ -87,8 +111,12 @@ def private_prefixes(reader):
             try:
                 with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:
                     request = struct.pack("256s", name.encode("ascii"))
-                    ip = socket.inet_ntoa(fcntl.ioctl(sock.fileno(), 0x8915, request)[20:24])
-                    mask = socket.inet_ntoa(fcntl.ioctl(sock.fileno(), 0x891B, request)[20:24])
+                    ip = socket.inet_ntoa(
+                        fcntl.ioctl(sock.fileno(), 0x8915, request)[20:24]
+                    )
+                    mask = socket.inet_ntoa(
+                        fcntl.ioctl(sock.fileno(), 0x891B, request)[20:24]
+                    )
                     prefix = ipaddress.IPv4Network("0.0.0.0/" + mask).prefixlen
                     addresses.append((name, ipaddress.ip_address(ip), prefix))
             except (OSError, ValueError):
@@ -136,7 +164,11 @@ def extended_inventory(root, machine, msg, *, private=False):
         level = integer(reader, path + "level", 8)
         kind = text(reader, path + "type")
         capacity = read(reader, path + "size")
-        if level and kind in ("Data", "Instruction", "Unified") and re.fullmatch(r"[0-9]{1,8}[KMG]", capacity):
+        if (
+            level
+            and kind in ("Data", "Instruction", "Unified")
+            and re.fullmatch(r"[0-9]{1,8}[KMG]", capacity)
+        ):
             add("cpu", "inv_cache", f"L{level} {kind}", capacity + " (CPU0)")
     for key, name in (
         ("inv_cpu_current", "scaling_cur_freq"),
@@ -148,21 +180,34 @@ def extended_inventory(root, machine, msg, *, private=False):
             add("cpu", key, f"{frequency / 1000:g} MHz")
     add("cpu", "inv_governor", text(reader, cpu0 + "cpufreq/scaling_governor"))
     if features:
-        virtualization = [flag for flag in ("vmx", "svm", "ept", "npt") if flag in features]
-        add("virtualization", "inv_virtual_flags", ", ".join(virtualization) or msg["inv_not_exposed"])
+        virtualization = [
+            flag for flag in ("vmx", "svm", "ept", "npt") if flag in features
+        ]
+        add(
+            "virtualization",
+            "inv_virtual_flags",
+            ", ".join(virtualization) or msg["inv_not_exposed"],
+        )
     if root == Path("/"):
         try:
             node = os.stat("/dev/kvm", follow_symlinks=False)
             if stat.S_ISCHR(node.st_mode):
                 access = os.access("/dev/kvm", os.R_OK | os.W_OK)
-                add("virtualization", "inv_kvm", msg["inv_accessible" if access else "inv_no_access"])
+                add(
+                    "virtualization",
+                    "inv_kvm",
+                    msg["inv_accessible" if access else "inv_no_access"],
+                )
         except OSError:
             add("virtualization", "inv_kvm", msg["inv_not_exposed"])
     iommu = entries(reader, "sys/class/iommu")
     if iommu:
         add("virtualization", "inv_iommu", len(iommu))
     memory = meminfo(reader)
-    for key, field in (("inv_mem_total", "MemTotal"), ("inv_mem_available", "MemAvailable")):
+    for key, field in (
+        ("inv_mem_total", "MemTotal"),
+        ("inv_mem_available", "MemAvailable"),
+    ):
         if field in memory:
             add("memory", key, size(memory[field], msg))
     for name in entries(reader, "sys/block", 32):
@@ -176,10 +221,20 @@ def extended_inventory(root, machine, msg, *, private=False):
         physical = integer(reader, path + "queue/physical_block_size", 65536)
         add("storage", "inv_drive", name, model, capacity)
         if logical or physical:
-            add("storage", "inv_sectors", name, f"{logical or '?'} / {physical or '?'} B")
+            add(
+                "storage",
+                "inv_sectors",
+                name,
+                f"{logical or '?'} / {physical or '?'} B",
+            )
         rotation = read(reader, path + "queue/rotational")
         if rotation in ("0", "1"):
-            add("storage", "inv_media", name, msg["inv_rotating" if rotation == "1" else "inv_nonrotating"])
+            add(
+                "storage",
+                "inv_media",
+                name,
+                msg["inv_rotating" if rotation == "1" else "inv_nonrotating"],
+            )
     for disk in machine["storage"]["devices"]:
         health = disk["health"]
         status = health["smart_overall"]["value"]
@@ -201,7 +256,14 @@ def extended_inventory(root, machine, msg, *, private=False):
         state = text(reader, path + "operstate")
         duplex = text(reader, path + "duplex")
         add("network", "inv_interface", name, state, driver(reader, path + "device"))
-        add("network", "inv_link", name, f"{speed} Mb/s" if speed else "", duplex, f"MTU {mtu}" if mtu else "")
+        add(
+            "network",
+            "inv_link",
+            name,
+            f"{speed} Mb/s" if speed else "",
+            duplex,
+            f"MTU {mtu}" if mtu else "",
+        )
     if private:
         for address in private_prefixes(reader):
             add("network", "inv_prefix", address)
@@ -216,21 +278,42 @@ def extended_inventory(root, machine, msg, *, private=False):
             if state == "connected":
                 add("graphics", "inv_connector", name, state)
     for name in entries(reader, "sys/class/power_supply", 16):
+        if not re.fullmatch(r"[A-Za-z0-9_.-]{1,64}", name):
+            continue
         path = "sys/class/power_supply/" + name + "/"
-        if read(reader, path + "type") != "Battery" or read(reader, path + "present") == "0":
+        if (
+            read(reader, path + "type") != "Battery"
+            or read(reader, path + "present") == "0"
+        ):
             continue
         charge = integer(reader, path + "capacity", 100)
         cycles = integer(reader, path + "cycle_count", 1000000)
-        add("power", "inv_battery", name, text(reader, path + "status"), f"{charge}%" if charge is not None else "")
+        add(
+            "power",
+            "inv_battery",
+            name,
+            text(reader, path + "status"),
+            f"{charge}%" if charge is not None else "",
+        )
         if cycles is not None:
             add("power", "inv_cycles", name, cycles)
         for family, unit in (("energy", "Wh"), ("charge", "Ah")):
             full = integer(reader, path + family + "_full")
             design = integer(reader, path + family + "_full_design")
             if full is not None and design:
-                add("power", "inv_battery_capacity", name, f"{full / 1e6:.2f} / {design / 1e6:.2f} {unit}")
+                add(
+                    "power",
+                    "inv_battery_capacity",
+                    name,
+                    f"{full / 1e6:.2f} / {design / 1e6:.2f} {unit}",
+                )
                 if full <= design * 1.5:
-                    add("power", "inv_battery_retention", name, f"{full / design * 100:.1f}%")
+                    add(
+                        "power",
+                        "inv_battery_retention",
+                        name,
+                        f"{full / design * 100:.1f}%",
+                    )
                 break
     for name in entries(reader, "sys/class/hwmon", 32):
         if not re.fullmatch(r"hwmon\d+", name):
@@ -243,7 +326,13 @@ def extended_inventory(root, machine, msg, *, private=False):
             value = read(reader, path + field)
             if re.fullmatch(r"-?\d{1,7}", value) and -50000 <= int(value) <= 200000:
                 label = text(reader, path + field.replace("_input", "_label"))
-                add("thermal", "inv_temperature", sensor, label or field, f"{int(value) / 1000:.1f} °C")
+                add(
+                    "thermal",
+                    "inv_temperature",
+                    sensor,
+                    label or field,
+                    f"{int(value) / 1000:.1f} °C",
+                )
     for name in entries(reader, "sys/bus/pci/devices", 96):
         if not PCI.fullmatch(name):
             continue
@@ -272,7 +361,14 @@ def extended_inventory(root, machine, msg, *, private=False):
         pair = ":".join(read(reader, path + key) for key in ("idVendor", "idProduct"))
         if re.fullmatch(r"[0-9a-fA-F]{4}:[0-9a-fA-F]{4}", pair):
             speed = read(reader, path + "speed")
-            add("expansion", "inv_usb", pair, f"{speed} Mb/s" if re.fullmatch(r"\d{1,6}(?:\.\d{1,3})?", speed) else "")
+            add(
+                "expansion",
+                "inv_usb",
+                pair,
+                f"{speed} Mb/s"
+                if re.fullmatch(r"\d{1,6}(?:\.\d{1,3})?", speed)
+                else "",
+            )
     return groups
 
 

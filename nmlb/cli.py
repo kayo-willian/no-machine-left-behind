@@ -207,8 +207,14 @@ def dashboard(options, msg, warn, root, context):
             )
         elif answer == "8":
             print_fetch(
-                snapshot[0], snapshot[1], snapshot[3], msg, options, root,
-                inventory_only=True, collect_apis=context is None,
+                snapshot[0],
+                snapshot[1],
+                snapshot[3],
+                msg,
+                options,
+                root,
+                inventory_only=True,
+                collect_apis=context is None,
             )
         elif answer == "7":
             choice = input("1 English   2 Português (Brasil) > ").strip()
@@ -498,7 +504,11 @@ def print_fetch(
     extended = None
     if detailed:
         extended = extended_inventory(root, machine, msg, private=bool(addresses))
-        probes = collect_extra(("OpenGL", "Vulkan")) if collect_apis and root == Path("/") else None
+        probes = (
+            collect_extra(("OpenGL", "Vulkan"))
+            if collect_apis and root == Path("/")
+            else None
+        )
         merge_extra(extended, [*(extra or []), *(probes or [])], msg)
     sys.stdout.write(
         fetch_view(
@@ -526,8 +536,14 @@ def print_fetch(
 def run_fetch(args, msg, warn, root, context):
     machine, result, rules, extra = fetch_snapshot(root, context)
     print_fetch(
-        machine, result, extra, msg, args, root,
-        inventory_only=args.command == "info", collect_apis=context is None,
+        machine,
+        result,
+        extra,
+        msg,
+        args,
+        root,
+        inventory_only=args.command == "info",
+        collect_apis=context is None,
     )
     if args.verbose:
         print(render(result, msg, rules["references"]).decode())
