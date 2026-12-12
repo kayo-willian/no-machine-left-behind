@@ -29,13 +29,13 @@ python3 -m venv .venv
 Execute `nmlb` para ver o inventário local, o resumo compacto e o menu interativo. Com entrada ou saída redirecionada, exibe o resumo e encerra. Use `nmlb info` somente para o inventário e `nmlb check` para avaliação sem interação. O Fastfetch é opcional. IPs privados podem aparecer no terminal local. Redirecione a saída antes de compartilhar.
 
 - **1** Explorar opções de reaproveitamento
-- **2** Melhorias de hardware
-- **3** Recomendações de sistema operacional
-- **4** Salvar relatório de hardware
-- **5** Abrir relatório salvo
-- **6** Contribuir com informações de hardware
-- **7** Alterar idioma
-- **8** Inventário detalhado de hardware
+- **2** Inventário detalhado de hardware
+- **3** Melhorias de hardware
+- **4** Recomendações de sistema operacional
+- **5** Salvar relatório de hardware
+- **6** Abrir relatório salvo
+- **7** Contribuir com informações de hardware
+- **8** Alterar idioma
 - **0** Sair
 
 Os relatórios de hardware ficam na pasta Documentos configurada, em `NMLB/reports`. Se ela estiver indisponível, o destino será `~/NMLB/reports`. Revise os relatórios antes de compartilhar.

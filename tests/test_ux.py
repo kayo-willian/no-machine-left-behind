@@ -30,21 +30,21 @@ def test_keyboard(terminal, private, tree, context, monkeypatch):
     answers = iter(
         [
             "bad",
-            "2",
-            "4",
+            "3",
+            "5",
             "Lab",
-            "5",
+            "6",
             "",
-            "5",
+            "6",
             "i",
             "-",
             "i",
             "missing",
             "i",
             "saved.json",
-            "5",
+            "6",
             "1",
-            "7",
+            "8",
             "1",
             "0",
         ]
@@ -72,7 +72,7 @@ def test_menu_slash_q_exits(terminal, monkeypatch):
 
 
 def test_menu_language_slash_q_goes_back(terminal, monkeypatch):
-    choices = iter(["7", "/q", "0"])
+    choices = iter(["8", "/q", "0"])
     monkeypatch.setattr("builtins.input", lambda prompt: next(choices))
     assert cli.main(["--no-color", "menu"]) == 0
     out, err = terminal.readouterr()
@@ -101,7 +101,7 @@ def test_check_verbose_is_noninteractive(terminal, tree, context, monkeypatch):
 
 
 def test_menu_separates_upgrades_and_os(terminal, tree, context, monkeypatch):
-    choices = iter(["2", "3", "0"])
+    choices = iter(["3", "4", "0"])
     monkeypatch.setattr("builtins.input", lambda prompt: next(choices))
     assert cli.main(["--no-color"], root=tree, context=context) == 0
     out, err = terminal.readouterr()
@@ -250,11 +250,23 @@ def test_contribution_reuses_initial_scan(terminal, tree, context, monkeypatch):
         calls.append(args)
         return scan(*args)
 
-    choices = iter(["6", "0"])
+    choices = iter(["7", "0"])
     monkeypatch.setattr("builtins.input", lambda prompt: next(choices))
     monkeypatch.setattr(cli, "scan", once)
     assert cli.main(["--no-color"], root=tree, context=context) == 0
     out, err = terminal.readouterr()
     assert "issues/new?template=hardware.yml" in out
     assert len(calls) == 1
+    assert not err
+
+
+def test_inventory_submenu_no_logo_or_sources(terminal, tree, context, monkeypatch):
+    choices = iter(["2", "3", "12", "0", "0"])
+    monkeypatch.setattr("builtins.input", lambda prompt: next(choices))
+    assert cli.main(["--no-color"], root=tree, context=context) == 0
+    out, err = terminal.readouterr()
+    assert out.count("NO MACHINE LEFT BEHIND") == 1
+    assert "Show complete inventory" in out
+    assert "[Linux]" not in out and "[Fastfetch]" not in out
+    assert "PROCESSOR" in out and "NETWORK INTERFACES" in out
     assert not err

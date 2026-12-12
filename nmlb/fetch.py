@@ -288,7 +288,10 @@ def parse_extra(data):
             mm_width = positive(physical.get("width"))
             mm_height = positive(physical.get("height"))
             dimensions = ""
-            if mm_width and mm_height and max(mm_width, mm_height) < 10000:
+            if (
+                mm_width and mm_height and max(mm_width, mm_height) < 10000
+                and not re.search(r\'\\d+(?:\\.\\d+)?\\s*"\', name)
+            ):
                 dimensions = f' · {math.hypot(mm_width, mm_height) / 25.4:.1f}"'
             display_type = item.get("type")
             if display_type in ("Builtin", "External"):
@@ -533,7 +536,24 @@ def wrap(text, width):
             yield line[start:]
 
 
-def groups(machine, msg, rows, native, addresses, detail):
+COMPONENT_KEYS = {
+    "fetch_board": "platform",
+    "boot_mode": "platform",
+    "fetch_bios": "platform",
+    "fetch_gpu": "graphics",
+    "gpu_id": "graphics",
+    "fetch_display": "graphics",
+    "fetch_memory": "memory",
+    "usable": "memory",
+    "fetch_dimm": "memory",
+    "fetch_swap": "memory",
+    "cpu_memory_limit": "memory",
+    "battery_label": "power",
+    "usb_ids": "expansion",
+}
+
+
+def groups(machine, msg, rows, native, addresses, detail, *, component=False, sources=None):
     extra = {}
     for key, value in rows or []:
         if key.startswith("inv_"):
@@ -560,13 +580,21 @@ def groups(machine, msg, rows, native, addresses, detail):
                 local.setdefault(key, []).append(value)
     unknown = msg["unknown_fact"]
     sections = [[], [], [], []]
+    split = {}
+    if sources is None:
+        sources = detail
 
     def put(section, key, *values, source=""):
         # Live inventory lists observations, not empty schema fields.
         text = " · ".join(dict.fromkeys(v for v in values if v and v != unknown))
         if text:
-            suffix = f" [{source}]" if detail and source else ""
-            sections[section].append(f"{msg[key]}: {text}{suffix}")
+            suffix = f" [{source}]" if sources and source else ""
+            line = f"{msg[key]}: {text}{suffix}"
+            if component:
+                group = COMPONENT_KEYS.get(key, ("system", "cpu", "storage", "network")[section])
+                split.setdefault(group, []).append(line)
+            else:
+                sections[section].append(line)
 
     def field(section, key, fallback=None):
         values = extra.get(key, [])
@@ -671,8 +699,9 @@ def groups(machine, msg, rows, native, addresses, detail):
                     f"{facts['cache_mb']} MB",
                     source="Intel",
                 )
-            put(1, "spec_source", spec["url"])
-    if detail:
+            if sources:
+                put(1, "spec_source", spec["url"])
+    if detail and not component:
         field(1, "cpu0_freq")
     field(2, "disks", "disks")
     firmware = machine["firmware"]
@@ -715,7 +744,7 @@ def groups(machine, msg, rows, native, addresses, detail):
     field(3, "network_label", "network_label")
     put(3, "private_ip", *addresses, source="Linux")
     field(3, "fetch_display")
-    if detail:
+    if detail and not component:
         field(3, "usb_ids")
     battery = machine["battery"]["present"]["value"]
     if battery is not None:
@@ -738,7 +767,7 @@ def groups(machine, msg, rows, native, addresses, detail):
                 safe(item["driver"]["value"]),
                 source="Linux",
             )
-    return sections
+    return split if component else sections
 
 
 def options(report, msg):

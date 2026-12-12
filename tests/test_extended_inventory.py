@@ -94,3 +94,13 @@ def test_shell_process_is_not_a_shell(report):
     )
     assert "Shell: bash 5.3.15" in sections[0]
     assert not any("Shell: nmlb" in line for line in sections[0])
+
+
+def test_component_groups_without_sources(report):
+    sections = groups(
+        report, messages("en"), [("fetch_gpu", "Example GPU")], {}, (), True,
+        component=True, sources=False,
+    )
+    assert "GPU: Example GPU" in sections["graphics"]
+    assert not any("[Linux]" in line for lines in sections.values() for line in lines)
+    assert any("Synthetic CPU" in line for line in sections["cpu"])

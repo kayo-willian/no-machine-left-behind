@@ -19,6 +19,8 @@ from .fetch import (
     collect_video_profiles,
     configured_shell_version,
     fetch_view,
+    groups,
+    wrap,
 )
 from .inventory import extended_inventory, merge_extra
 from .io import publish, read_report
@@ -27,7 +29,7 @@ from .manual import Cancelled, Form, ask_label, label, questionnaire
 from .model import dumps, walk_facts
 from .report_text import render, validate_text
 from .reports import browse, store
-from .reuse import explore, heading
+from .reuse import choose, explore, heading
 from .reuse_capacity import improvements, os_advice, resources
 from .scan import VERSION, Context, scan
 from .summary import hardware, palette, size, summary
@@ -184,11 +186,13 @@ def dashboard(options, msg, warn, root, context):
         if answer == "1":
             explore(local, lambda: observations(root), msg, warn, options)
         elif answer == "2":
+            inventory_menu(snapshot[0], snapshot[3], msg, options, root, warn, context)
+        elif answer == "3":
             facts = resources(snapshot[0], observations(root))
             section(msg["catalog_bottlenecks"], improvements(facts, snapshot[1], msg))
-        elif answer == "3":
-            section(msg["choices"], os_advice(snapshot[0], snapshot[1], msg))
         elif answer == "4":
+            section(msg["choices"], os_advice(snapshot[0], snapshot[1], msg))
+        elif answer == "5":
             try:
                 name = ask_label(msg)
                 machine, *_ = local()
@@ -200,28 +204,17 @@ def dashboard(options, msg, warn, root, context):
                 save_machine(args, msg, warn, saved, dumps(saved))
             except Cancelled:
                 warn("cancelled")
-        elif answer == "5":
+        elif answer == "6":
             data = browse(msg, warn)
             if data is not None:
                 show_saved_report(data, msg, warn, options)
-        elif answer == "6":
+        elif answer == "7":
             print(msg["contribute_hardware"])
             print(
                 "https://github.com/kayo-willian/no-machine-left-behind/"
                 "issues/new?template=hardware.yml"
             )
         elif answer == "8":
-            print_fetch(
-                snapshot[0],
-                snapshot[1],
-                snapshot[3],
-                msg,
-                options,
-                root,
-                inventory_only=True,
-                collect_apis=context is None,
-            )
-        elif answer == "7":
             choice = input("1 English   2 Português (Brasil) > ").strip()
             if choice in ("1", "2"):
                 msg.update(messages("en" if choice == "1" else "pt-BR"))
@@ -477,6 +470,79 @@ def show_saved_report(data, msg, warn, options):
     return 0
 
 
+INVENTORY_GROUPS = (
+    "system",
+    "platform",
+    "cpu",
+    "memory",
+    "storage",
+    "graphics",
+    "network",
+    "virtualization",
+    "power",
+    "thermal",
+    "expansion",
+)
+
+
+def inventory_data(machine, extra, msg, root, *, verbose=False, collect_apis=False):
+    native = observations(root)
+    if root == Path("/") and native.get("fetch_shell"):
+        if not any(key == "fetch_shell" for key, _ in extra or []):
+            native["fetch_shell"] = configured_shell_version(native["fetch_shell"])
+    addresses = (
+        private_addresses(root)
+        if sys.stdout.isatty()
+        and not any(os.getenv(k) for k in ("SSH_CLIENT", "SSH_CONNECTION", "SSH_TTY"))
+        else ()
+    )
+    data = groups(
+        machine, msg, extra, native, addresses, True,
+        component=True, sources=verbose,
+    )
+    extended = extended_inventory(
+        root, machine, msg, private=bool(addresses), verbose=verbose
+    )
+    probes = (
+        collect_extra(("OpenGL", "Vulkan"))
+        if collect_apis and root == Path("/")
+        else None
+    )
+    codecs = collect_video_profiles() if collect_apis and root == Path("/") else []
+    merge_extra(extended, [*(extra or []), *(probes or []), *codecs], msg, verbose=verbose)
+    for group, lines in extended.items():
+        data.setdefault(group, []).extend(lines)
+    return data
+
+
+def show_inventory(data, msg, options, selected=INVENTORY_GROUPS):
+    color = bool(palette(sys.stdout, options.no_color))
+    width = terminal_width() if sys.stdout.isatty() else 100
+    for group in selected:
+        print()
+        print(heading(msg["inv_group_" + group], color))
+        for line in dict.fromkeys(data.get(group, ()) or [msg["inv_not_exposed"]]):
+            for part in wrap(line, max(20, width)):
+                print(part)
+
+
+def inventory_menu(machine, extra, msg, options, root, warn, context):
+    data = inventory_data(machine, extra, msg, root, collect_apis=context is None)
+    color = bool(palette(sys.stdout, options.no_color))
+    labels = [msg["inv_group_" + group] for group in INVENTORY_GROUPS]
+    while True:
+        index = choose(
+            msg["inv_title"], [*labels, msg["inv_all"]], msg, warn, color
+        )
+        if index is None:
+            return
+        selection = (
+            INVENTORY_GROUPS if index == len(INVENTORY_GROUPS)
+            else (INVENTORY_GROUPS[index],)
+        )
+        show_inventory(data, msg, options, selection)
+
+
 def print_fetch(
     machine,
     result,
@@ -490,6 +556,14 @@ def print_fetch(
     show_hint=True,
     collect_apis=False,
 ):
+    if inventory_only and not saved:
+        data = inventory_data(
+            machine, extra, msg, root,
+            verbose=options.verbose, collect_apis=collect_apis,
+        )
+        print(heading(msg["inv_title"], bool(palette(sys.stdout, options.no_color))))
+        show_inventory(data, msg, options)
+        return
     terminal = sys.stdout.isatty()
     width = terminal_width() if terminal else 80
     colors = palette(sys.stdout, options.no_color)

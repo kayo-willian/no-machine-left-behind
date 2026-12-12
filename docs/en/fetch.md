@@ -5,13 +5,13 @@ Run `nmlb` for the local inventory, a compact summary and the interactive menu. 
 ## Interactive menu
 
 - **1** Explore reuse options
-- **2** Hardware improvements
-- **3** Operating system recommendations
-- **4** Save hardware report
-- **5** Open saved report
-- **6** Contribute hardware information
-- **7** Change language
-- **8** Detailed hardware inventory
+- **2** Detailed hardware inventory
+- **3** Hardware improvements
+- **4** Operating system recommendations
+- **5** Save hardware report
+- **6** Open saved report
+- **7** Contribute hardware information
+- **8** Change language
 - **0** Exit
 
 The first screen contains only hardware, broad light-use roles and concise limitations. Select a category, group and application to view a scenario assessment. Upgrade suggestions and OS advice are separate actions. The hardware snapshot is collected once per session. The legacy `nmlb menu` alias behaves like `nmlb`; `nmlb fetch` prints a one-shot summary. Neither alias is needed for normal use. Use `--verbose` for detailed evidence and `nmlb manual` for manual entry.
@@ -34,6 +34,6 @@ Opening a saved report from the menu uses the same compact overview, with the re
 
 ## Extended hardware inventory
 
-Select **8** in the interactive menu or run `nmlb info`. The inventory groups CPU features and caches, motherboard/firmware, memory, storage, graphics, network, virtualization, battery, thermal sensors and PCI/USB devices. Local RAM/swap usage, root occupancy, shell version and physical monitor size are shown when available. Optional Fastfetch supplies memory module/slot details, monitor dimensions and GPU memory; OpenGL/Vulkan are probed only in the detailed view. Optional `vainfo` advertises VA-API profiles; this is not an encoding or decoding benchmark. No tool is installed automatically.
+Select **2** in the interactive menu, then a component or **12** for everything. `nmlb info` prints all sections without the logo or menu. Only `nmlb info --verbose` includes source annotations and manufacturer references. The inventory groups CPU features and caches, motherboard/firmware, memory, storage, graphics, network, virtualization, battery, thermal sensors and PCI/USB devices. Local RAM/swap usage, root occupancy, shell version and physical monitor size are shown when available. Optional Fastfetch supplies memory module/slot details, monitor dimensions and GPU memory; OpenGL/Vulkan are probed only in the detailed view. Optional `vainfo` advertises VA-API profiles; this is not an encoding or decoding benchmark. No tool is installed automatically.
 
 For sharing or an AI-assisted review, run `nmlb --no-color info > hardware.txt`. Redirected output excludes private IP addresses. Usernames, hostnames, serial numbers, MAC addresses and UUIDs are intentionally not collected for display; review the file before sharing it. The additional live inventory does not alter the versioned JSON report. Missing sensors, firmware fields or device capabilities are not invented. CPU manufacturer specifications are not measured power; KVM permissions are not a virtualization test. Disk SMART queries remain disabled pending physical validation, so SMART temperature, power-on hours and health may be unavailable. No sudo is requested.

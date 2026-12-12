@@ -10,6 +10,7 @@ from pathlib import Path
 
 from .collectors.common import description
 from .collectors.reader import Reader
+from .device_names import records
 from .live import PRIVATE, physical_interfaces, read
 from .summary import size
 
@@ -138,14 +139,65 @@ def private_prefixes(reader):
     ][:16]
 
 
-def extended_inventory(root, machine, msg, *, private=False):
+PCI_CLASSES = {
+    "0600": "Host bridge",
+    "0601": "ISA bridge",
+    "0604": "PCI bridge",
+    "0106": "SATA controller",
+    "0108": "NVMe controller",
+    "0200": "Ethernet controller",
+    "0280": "Network controller",
+    "0300": "Display controller",
+    "0302": "3D controller",
+    "0403": "Audio controller",
+    "0c03": "USB controller",
+    "0c05": "SMBus controller",
+    "0780": "Communication controller",
+}
+
+
+def local_device_names(reader, bus):
+    """Resolve local installed ID files; no downloads or bundled bulk data."""
+    result = {
+        f"{vendor}:{device}": name
+        for (kind, vendor, device), name in records().items()
+        if kind == bus
+    }
+    for folder in ("usr/share/hwdata", "usr/share/misc", "usr/share"):
+        try:
+            data = reader.read(f"{folder}/{bus}.ids", 8 * 1024 * 1024)
+        except (OSError, ValueError):
+            continue
+        vendor = None
+        for line in data.splitlines():
+            match = re.fullmatch(r"([0-9a-fA-F]{4})\\s+.+", line)
+            if match:
+                vendor = match[1].lower()
+                continue
+            if not line.startswith("\t"):
+                vendor = None
+            match = re.fullmatch(r"\t([0-9a-fA-F]{4})[ \t]+(.+)", line)
+            if vendor and match:
+                try:
+                    label = description(match[2])
+                except ValueError:
+                    continue
+                result.setdefault(f"{vendor}:{match[1].lower()}", label)
+        break
+    return result
+
+
+def extended_inventory(root, machine, msg, *, private=False, verbose=False):
     reader = Reader(root, time.monotonic() + 4)
     groups = {}
 
     def add(group, key, *parts):
         values = [str(part) for part in parts if part is not None and part != ""]
         if values:
-            groups.setdefault(group, []).append(f"{msg[key]}: " + " · ".join(values))
+            suffix = " [Linux]" if verbose else ""
+            groups.setdefault(group, []).append(
+                f"{msg[key]}: " + " · ".join(values) + suffix
+            )
 
     for key, attr in (
         ("inv_board_version", "board_version"),
@@ -210,6 +262,22 @@ def extended_inventory(root, machine, msg, *, private=False):
     ):
         if field in memory:
             add("memory", key, size(memory[field], msg))
+    for controller in entries(reader, "sys/devices/system/edac/mc", 16):
+        if not re.fullmatch(r"mc\d+", controller):
+            continue
+        base = f"sys/devices/system/edac/mc/{controller}"
+        for dimm in entries(reader, base, 64):
+            if not re.fullmatch(r"dimm\d+", dimm):
+                continue
+            path = f"{base}/{dimm}/"
+            capacity = integer(reader, path + "size")
+            if capacity:
+                add(
+                    "memory", "inv_edac_dimm", controller + "/" + dimm,
+                    f"{capacity} MiB", text(reader, path + "dimm_mem_type"),
+                    text(reader, path + "dimm_dev_type"),
+                    text(reader, path + "dimm_edac_mode"),
+                )
     for name in entries(reader, "sys/block", 32):
         if not DISK.fullmatch(name):
             continue
@@ -333,6 +401,13 @@ def extended_inventory(root, machine, msg, *, private=False):
                     label or field,
                     f"{int(value) / 1000:.1f} °C",
                 )
+    pci_names = local_device_names(reader, "pci")
+    usb_names = local_device_names(reader, "usb")
+    for name in entries(reader, "sys/bus/pci/slots", 64):
+        if re.fullmatch(r"[A-Za-z0-9_.-]{1,32}", name):
+            address = read(reader, f"sys/bus/pci/slots/{name}/address")
+            if re.fullmatch(r"[0-9a-fA-F]{4}:[0-9a-fA-F]{2}:[0-9a-fA-F]{2}", address):
+                add("expansion", "inv_pci_slot", name, address)
     for name in entries(reader, "sys/bus/pci/devices", 96):
         if not PCI.fullmatch(name):
             continue
@@ -345,7 +420,11 @@ def extended_inventory(root, machine, msg, *, private=False):
         identity = vendor[2:] + ":" + device[2:]
         cls = kind[2:] if re.fullmatch(r"0x[0-9a-fA-F]{6}", kind) else ""
         group = "platform" if cls.startswith(("0600", "0601")) else "expansion"
-        add(group, "inv_pci", name, identity, cls, driver(reader, path.rstrip("/")))
+        label = pci_names.get(identity.lower()) or PCI_CLASSES.get(cls[:4], "")
+        add(
+            group, "inv_pci", label, name, identity, cls,
+            driver(reader, path.rstrip("/"))
+        )
         current = text(reader, path + "current_link_speed")
         width = integer(reader, path + "current_link_width", 64)
         maximum = text(reader, path + "max_link_speed")
@@ -364,6 +443,8 @@ def extended_inventory(root, machine, msg, *, private=False):
             add(
                 "expansion",
                 "inv_usb",
+                usb_names.get(pair.lower(), ""),
+                name,
                 pair,
                 f"{speed} Mb/s"
                 if re.fullmatch(r"\d{1,6}(?:\.\d{1,3})?", speed)
@@ -372,7 +453,7 @@ def extended_inventory(root, machine, msg, *, private=False):
     return groups
 
 
-def merge_extra(groups, rows, msg):
+def merge_extra(groups, rows, msg, *, verbose=False):
     """Only already allowlisted Fastfetch values may reach the extended view."""
     categories = {
         "inv_empty_slot": "memory",
@@ -387,5 +468,7 @@ def merge_extra(groups, rows, msg):
     }
     for key, value in rows or []:
         if key in categories:
-            groups.setdefault(categories[key], []).append(f"{msg[key]}: {value}")
+            source = "vainfo" if key == "inv_va_profile" else "Fastfetch"
+            suffix = f" [{source}]" if verbose else ""
+            groups.setdefault(categories[key], []).append(f"{msg[key]}: {value}{suffix}")
     return groups
