@@ -1,0 +1,25 @@
+{
+  "version": "0.1",
+  "records": [
+    {
+      "bus": "pci",
+      "vendor_id": "10ec",
+      "device_id": "8168",
+      "name": "Realtek RTL8111/8168 family (Gigabit Ethernet)",
+      "url": "https://pci-ids.ucw.cz/read/PC/10ec/8168",
+      "evidence_class": "device_identifier",
+      "redistribution_basis": "Independently encoded factual identifier and family name; no bulk dataset.",
+      "retrieved_at": "2026-12-12"
+    },
+    {
+      "bus": "usb",
+      "vendor_id": "0bda",
+      "device_id": "f179",
+      "name": "Realtek RTL8188FTV (Wi-Fi)",
+      "url": "https://usb-ids.gowdy.us/read/UD/0BDA/F179",
+      "evidence_class": "device_identifier",
+      "redistribution_basis": "Independently encoded factual identifier and family name; no bulk dataset.",
+      "retrieved_at": "2026-12-12"
+    }
+  ]
+}

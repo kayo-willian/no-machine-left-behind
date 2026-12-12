@@ -15,6 +15,7 @@ from pathlib import Path
 
 from .assess import comparisons
 from .collectors.common import description
+from .device_names import device_name
 from .model import _check_depth, _unique
 from .processors import processor_spec
 from .summary import attention, hardware, size
@@ -569,7 +570,15 @@ def groups(machine, msg, rows, native, addresses, detail):
         for item in machine[group]["adapters"][:8]:
             vendor, device = (item[k]["value"] for k in ("vendor_id", "device_id"))
             pair = f"{vendor}:{device}" if vendor and device else ""
-            put(index, key, pair, safe(item["driver"]["value"]), source="Linux")
+            name = device_name(item)
+            put(
+                index,
+                key,
+                name or pair,
+                pair if name and detail else "",
+                safe(item["driver"]["value"]),
+                source="Linux",
+            )
     return sections
 
 

@@ -16,7 +16,7 @@ As imagens de Linux seguem critérios documentados próprios. A ficha prioriza o
 
 ## Privacidade e fontes
 
-Em terminal, a ficha e o inventário podem mostrar endereços IPv4 privados RFC1918 e IPv6 ULA do contexto de rede do processo Linux. A leitura não envia pacotes nem consulta serviços de IP. O programa pula essa leitura quando a saída está redirecionada ou identifica uma sessão SSH. Uma gravação do terminal, tela compartilhada ou sessão remota não reconhecida pode expor os valores. Prefira redirecionar a saída antes de compartilhar. Esses dados ficam fora dos relatórios.
+Em terminal, a ficha e o inventário podem mostrar endereços IPv4 primários privados RFC1918 e IPv6 ULA associados a interfaces físicas do contexto de rede do processo Linux. Bridges virtuais são excluídas; endereços de VPNs e VLANs podem ficar de fora. A leitura não envia pacotes nem consulta serviços de IP. O programa pula essa leitura quando a saída está redirecionada ou identifica uma sessão SSH. Uma gravação do terminal, tela compartilhada ou sessão remota não reconhecida pode expor os valores. Prefira redirecionar a saída antes de compartilhar. Esses dados ficam fora dos relatórios.
 
 A visão nativa combina o inventário Linux com atributos selecionados do sysfs sobre placa-mãe, fabricante e produto USB, frequência da CPU0 e estatísticas do sistema de arquivos. O leitor complementar não solicita números de série nem conteúdo dos dispositivos USB. Campos indisponíveis não aparecem na ficha nem no inventário detalhado; fatos desconhecidos permanecem nos relatórios versionados e nas evidências técnicas. Incertezas relevantes à segurança permanecem nos pontos de atenção. A identificação da fonte não está implementada, portanto não há campo vazio.
 
@@ -25,3 +25,5 @@ O [Fastfetch](https://github.com/fastfetch-cli/fastfetch) é um executável opci
 A visão principal mantém dados de sistema, CPU, memória, firmware e drivers, com letras verticais a partir de 48 colunas. IDs USB brutos permanecem nos detalhes. O catálogo inicial de CPUs contém especificações Intel registradas independentemente, apenas para exibição, não como evidência de capacidade da máquina ou suporte de upgrade da placa-mãe. Todos os perfis aparecem nos grupos de resultados.
 
 O inglês é o padrão independentemente do idioma do sistema. Use `nmlb --lang pt-BR` ou configure explicitamente `NMLB_LANG=pt-BR`. O rodapé acompanha o sufixo experimental do pipx. Exemplos de aplicativos são opções para investigar, não compatibilidade comprovada; os orçamentos locais continuam heurísticos. Virtualização, backup/NAS e mídia exigem verificações adicionais. Consulte, por exemplo, os [requisitos oficiais do Pi-hole](https://docs.pi-hole.net/main/prerequisites/).
+
+O catálogo de dispositivos identifica famílias de hardware por barramento e IDs exatos de fabricante/produto. Na ausência de registro, a ficha mostra os IDs observados. O nome não comprova velocidade de link nem compatibilidade de driver.

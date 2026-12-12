@@ -191,31 +191,18 @@ def test_local_addresses_only(tree, context, monkeypatch, capsys):
     import os
     import sys
 
-    from nmlb.live import private_addresses
+    from nmlb import live
 
     net = tree / f"proc/{os.getpid()}/net"
     net.mkdir(parents=True)
-    (net / "fib_trie").write_text(
-        "".join(
-            f"|-- {ip}\n   /32 host LOCAL\n"
-            for ip in (
-                "127.0.0.1",
-                "8.8.8.8",
-                "100.64.0.1",
-                "192.168.1.42",
-                "172.32.0.1",
-                "169.254.1.1",
-                "10.1.1.2",
-                "172.16.1.1",
-            )
-        )
-        + "|-- 10.1.1.3\n /32 link BROADCAST"
-    )
     (net / "if_inet6").write_text(
-        "fd000000000000000000000000000001 01 40 00 80 eth0\nfe800000000000000000000000000001 02 40 00 80 eth1"
+        "fd000000000000000000000000000001 01 40 00 80 eth0\n"
+        "fd000000000000000000000000000002 02 40 00 80 docker0\n"
+        "fe800000000000000000000000000001 03 40 00 80 eth0"
     )
-    addresses = private_addresses(tree)
-    assert addresses == ("192.168.1.42", "10.1.1.2", "172.16.1.1", "fd00::1")
+    monkeypatch.setattr(live, "physical_interfaces", lambda reader: ["eth0"])
+    addresses = live.private_addresses(tree)
+    assert addresses == ("fd00::1",)
     for k in ("SSH_CLIENT", "SSH_CONNECTION", "SSH_TTY"):
         monkeypatch.delenv(k, raising=False)
     for tty, cmd, show in [
@@ -230,9 +217,28 @@ def test_local_addresses_only(tree, context, monkeypatch, capsys):
         assert cli.main(cmd, root=tree, context=context) == 0
         out, err = capsys.readouterr()
         assert all((ip in out) == show and ip not in err for ip in addresses)
+        assert "fd00::2" not in out + err
     monkeypatch.setenv("SSH_TTY", "remote")
     assert cli.main([], root=tree, context=context) == 0
     assert addresses[0] not in capsys.readouterr().out
+
+
+def test_physical_interface_classification(tmp_path):
+    import time
+
+    from nmlb.collectors.reader import Reader
+    from nmlb.live import physical_interfaces
+
+    folder = tmp_path / "sys/class/net"
+    folder.mkdir(parents=True)
+    physical = tmp_path / "sys/devices/pci0000:00/0000:00:01.0/net/lan0"
+    virtual = tmp_path / "sys/devices/virtual/net/docker0"
+    physical.mkdir(parents=True)
+    virtual.mkdir(parents=True)
+    (physical / "device").symlink_to("../..")
+    (folder / "lan0").symlink_to("../../../" + str(physical.relative_to(tmp_path)))
+    (folder / "docker0").symlink_to("../../../" + str(virtual.relative_to(tmp_path)))
+    assert physical_interfaces(Reader(tmp_path, time.monotonic() + 2)) == ["lan0"]
 
 
 def test_live_hardware_allowlist(tree):

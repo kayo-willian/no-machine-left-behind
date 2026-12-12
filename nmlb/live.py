@@ -1,8 +1,11 @@
 """Ephemeral GNU/Linux facts. Never attached to either report."""
 
+import fcntl
 import ipaddress
 import os
 import re
+import socket
+import struct
 import time
 from pathlib import Path
 
@@ -24,15 +27,51 @@ def read(reader, path):
         return ""
 
 
+def physical_interfaces(reader):
+    """Classify by sysfs device linkage, never interface name prefixes."""
+    result = []
+    try:
+        entries = reader.entries("sys/class/net")
+    except (OSError, ValueError):
+        return result
+    for name in entries[:256]:
+        if not re.fullmatch(r"[A-Za-z0-9_.-]{1,15}", name) or name == "lo":
+            continue
+        try:
+            path = reader.resolve("sys/class/net/" + name)
+            if path.parts[:3] == ("sys", "devices", "virtual"):
+                continue
+            reader.resolve(path / "device")
+        except (OSError, ValueError):
+            continue
+        result.append(name)
+    return result
+
+
+def interface_ipv4(name):
+    """Read the primary IPv4 address without transmitting packets."""
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:
+            request = struct.pack("256s", name.encode("ascii"))
+            reply = fcntl.ioctl(sock.fileno(), 0x8915, request)  # SIOCGIFADDR
+            return socket.inet_ntoa(reply[20:24])
+    except (OSError, ValueError):
+        return ""
+
+
 def private_addresses(root):
-    # Read local routing-table entries in this process's namespace, never a peer.
+    # Only physical interface addresses; never probe the Internet.
     reader = Reader(root, time.monotonic() + 1)
+    names = physical_interfaces(reader)
+    local = [interface_ipv4(name) for name in names] if root == Path("/") else []
     folder = f"proc/{os.getpid()}/net/"
-    trie = read(reader, folder + "fib_trie")
-    local = re.findall(r"\|-- ([0-9.]+)\s+/32 host LOCAL\b", trie)
     for line in read(reader, folder + "if_inet6").splitlines():
         fields = line.split()
-        if len(fields) == 6 and re.fullmatch("[0-9a-fA-F]{32}", fields[0]):
+        if (
+            len(fields) == 6
+            and fields[5] in names
+            and re.fullmatch("[0-9a-fA-F]{32}", fields[0])
+        ):
             local.append(str(ipaddress.IPv6Address(int(fields[0], 16))))
     result = []
     for text in local:
@@ -42,7 +81,7 @@ def private_addresses(root):
             continue
         if any(address in block for block in PRIVATE) and text not in result:
             result.append(text)
-    return tuple(result[:4])
+    return tuple(result[:8])
 
 
 def observations(root):

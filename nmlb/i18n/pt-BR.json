@@ -274,7 +274,7 @@
   "battery_label": "Bateria presente",
   "power_supply": "Fonte",
   "disk_model": "Modelo de disco",
-  "private_ip": "IP privado (local / virtual)",
+  "private_ip": "IP privado (interfaces físicas)",
   "cpu0_freq": "Máximo da CPU0",
   "budget_met": "dentro da estimativa local",
   "heuristic_label": "Estimativas locais",

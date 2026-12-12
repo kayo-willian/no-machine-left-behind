@@ -16,7 +16,7 @@ Image comparisons use separate documented criteria. The overview favors the 64-b
 
 ## Privacy and sources
 
-On a terminal, the overview and inventory may show local RFC1918 IPv4 and IPv6 ULA addresses read from the current process's Linux network namespace. No packets or external IP services are used. The reader is skipped for redirected stdout and known SSH sessions. Terminal recording, screen sharing or an undetected remote session can still reveal these values. Use redirected output before sharing. These observations never enter a report.
+On a terminal, the overview and inventory may show local RFC1918 primary IPv4 and IPv6 ULA addresses associated with physical interfaces in the current process's network namespace. Virtual bridges are excluded; addresses on VPNs or virtual LANs may be omitted. The IPv4 query uses a local interface ioctl and IPv6 uses procfs; no packets or external IP services are used. The reader is skipped for redirected stdout and known SSH sessions. Terminal recording, screen sharing or an undetected remote session can still reveal these values. Use redirected output before sharing. These observations never enter a report.
 
 The native view combines the Linux inventory with selected sysfs board, USB vendor/product and CPU0 frequency attributes plus filesystem statistics. No device serial or USB contents are requested by the supplementary native reader. Unavailable inventory fields are omitted from the live overview and info view; unknown facts remain in versioned reports and technical evidence. Safety-relevant uncertainty remains in the attention section. PSU model identification is not implemented, so no placeholder is shown.
 
@@ -25,3 +25,5 @@ The native view combines the Linux inventory with selected sysfs board, USB vend
 The main view retains system, CPU, memory, firmware and driver fields, with vertical letters at 48 columns and above. Raw USB IDs remain in the detail view. The initial processor catalog contains independently encoded Intel specifications; these are display-only, not detected machine capabilities or evidence of motherboard upgrade support. All workload names are retained in grouped results.
 
 English is the default regardless of system locale. Use `nmlb --lang pt-BR` or explicitly set `NMLB_LANG=pt-BR`. The pipx experimental suffix is reflected in the overview footer. Workload examples identify possible software to investigate, not verified installation compatibility; local resource budgets are still heuristics. Virtualization, backup/NAS and media workloads require additional verification. For example, Pi-hole publishes its own [hardware and operating-system prerequisites](https://docs.pi-hole.net/main/prerequisites/), which must be checked separately.
+
+The device-name catalog resolves exact bus/vendor/product IDs to known hardware families. The display falls back to the observed IDs when no record exists. A known name does not certify link speed or driver compatibility.
