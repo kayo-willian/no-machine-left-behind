@@ -1,4 +1,17 @@
-from nmlb.reuse import applications, catalog, evidence, prometheus_storage, verdict
+import pytest
+
+from nmlb.cli import messages
+from nmlb.reuse import (
+    applications,
+    catalog,
+    evidence,
+    prometheus_storage,
+    size_jellyfin,
+    size_postgresql,
+    size_vm,
+    size_zabbix,
+    verdict,
+)
 
 
 def test_catalog_structure():
@@ -32,3 +45,19 @@ def test_prometheus_storage_range():
     assert rate == 5000 / 15
     assert high == 2 * low
     assert 0.8 < low < 0.81
+
+
+@pytest.mark.parametrize(
+    ("calculator", "answers", "expected"),
+    [
+        (size_zabbix, ["10", "60", "60"], "10.00"),
+        (size_postgresql, ["512", "16", "32"], "1.00 GiB"),
+        (size_jellyfin, ["3", "8"], "24 Mb/s"),
+        (size_vm, ["2", "2048", "2048", "20"], "6.00 GiB"),
+    ],
+)
+def test_workload_calculators(calculator, answers, expected, monkeypatch, capsys):
+    choices = iter(answers)
+    monkeypatch.setattr("builtins.input", lambda prompt: next(choices))
+    calculator(messages("en"), lambda *args: pytest.fail("unexpected warning"))
+    assert expected in capsys.readouterr().out

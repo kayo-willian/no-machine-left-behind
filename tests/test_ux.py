@@ -226,7 +226,8 @@ def test_menu_reuse_area_is_distinct(terminal, tree, context, monkeypatch):
     monkeypatch.setattr("builtins.input", lambda prompt: next(choices))
     assert cli.main(["menu", "--no-color"], root=tree, context=context) == 0
     out, err = terminal.readouterr()
-    assert "Synthetic CPU" not in out
+    assert out.count("Synthetic CPU") == 1
+    assert "DETECTED HARDWARE" in out
     assert "NO MACHINE LEFT BEHIND" not in out
     assert "SHA-256" not in out + err
     assert "Pi-hole" in out and "BIND9" in out
