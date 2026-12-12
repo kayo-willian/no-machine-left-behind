@@ -157,7 +157,16 @@ def test_overview_exits_without_menu(tree, context, monkeypatch, capsys):
     )
     assert cli.main(["--lang", "en", "--no-color"], root=tree, context=context) == 0
     out = capsys.readouterr().out
-    assert out.index("NO MACHINE LEFT BEHIND") < out.index("Office / study")
+    heading = out.index("NO MACHINE LEFT BEHIND")
+    for area in (
+        "Desktop / learning",
+        "Development / virtualization",
+        "Networking / infrastructure",
+        "Servers / storage",
+        "Gaming",
+    ):
+        assert heading < out.index(area)
+    assert "Office / study" not in out
     assert "1  Technical details" not in out
 
 
