@@ -112,7 +112,7 @@
   "reason_internal_error": "internal error",
   "reason_unsupported": "unsupported",
   "check": "Usage: nmlb check [--verbose] [--format text/json] [-o PATH] [--force]\nCheck this Linux computer offline. No files are saved by default.\n--verbose shows technical details. JSON always includes full assessment data.\n-o PATH saves the assessment. Use --force only to replace an assessment of the same format.",
-  "menu": "1  Technical details\n2  Enter hardware manually\n3  Save this hardware report\n4  Open saved reports\n5  Recovery guide\n6  Change language\n7  Analyze this computer\n0  Exit",
+  "menu": "NMLB · Menu\n\n1  Analyze this computer\n2  Hardware details\n3  Save hardware report\n4  Open saved report\n5  Contribute hardware information\n6  Change language\n0  Exit",
   "choose": "Enter a number and press Enter:",
   "retry": "Choose a number from 1 to 6.",
   "path_prompt": "Report file (Enter to go back):",
@@ -320,5 +320,6 @@
   "workload_example_offline_docs": "Kiwix, local documents",
   "workload_reason_hypervisor": "hypervisor and firmware readiness",
   "workload_reason_storage_health": "disk health and backup capacity",
-  "workload_reason_media_compatibility": "codec and playback support"
+  "workload_reason_media_compatibility": "codec and playback support",
+  "contribute_hardware": "Share hardware specifications or observed compatibility using the GitHub form below. Do not include IP addresses, serial numbers, or personal data. Nothing is uploaded automatically."
 }

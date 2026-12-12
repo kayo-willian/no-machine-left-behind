@@ -1,0 +1,38 @@
+name: Hardware contribution
+description: Share independently verifiable hardware facts or real reuse experience.
+title: "[Hardware] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        English is preferred. Portuguese contributions are welcome.
+        Do not include IP or MAC addresses, serial numbers, hostnames, credentials, or personal information.
+        This issue is public. Review and redact any attachments before publishing.
+  - type: input
+    id: component
+    attributes:
+      label: Component or computer model
+      placeholder: Manufacturer and exact model
+    validations:
+      required: true
+  - type: textarea
+    id: specifications
+    attributes:
+      label: Hardware facts
+      description: CPU, GPU, RAM, storage, firmware or device IDs, as applicable.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence and sources
+      description: Official specifications or documentation links. For observed compatibility, include the Linux distribution, kernel, driver, workload and what was actually tested. Distinguish observations from estimates.
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy
+      options:
+        - label: I reviewed my submission and removed personal data and unique device identifiers.
+          required: true

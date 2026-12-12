@@ -112,7 +112,7 @@
   "reason_internal_error": "erro interno",
   "reason_unsupported": "sem suporte",
   "check": "Uso: nmlb check [--verbose] [--format text/json] [-o PATH] [--force]\nVerifica este computador Linux offline. Por padrão, nada é salvo.\n--verbose mostra os detalhes técnicos. O JSON sempre inclui a avaliação completa.\n-o PATH salva a avaliação. Use --force apenas para substituir uma avaliação do mesmo formato.",
-  "menu": "1  Detalhes técnicos\n2  Informar hardware manualmente\n3  Salvar este relatório\n4  Abrir relatórios salvos\n5  Guia de recuperação\n6  Alterar idioma\n7  Analisar este computador\n0  Sair",
+  "menu": "NMLB · Menu\n\n1  Analisar este computador\n2  Detalhes do hardware\n3  Salvar relatório de hardware\n4  Abrir relatório salvo\n5  Contribuir com informações de hardware\n6  Alterar idioma\n0  Sair",
   "choose": "Digite um número e pressione Enter:",
   "retry": "Escolha um número de 1 a 6.",
   "path_prompt": "Arquivo do relatório (Enter para voltar):",
@@ -320,5 +320,6 @@
   "workload_example_offline_docs": "Kiwix, documentos locais",
   "workload_reason_hypervisor": "hipervisor e configuração do firmware",
   "workload_reason_storage_health": "saúde e capacidade de backup do disco",
-  "workload_reason_media_compatibility": "suporte a codecs e reprodução"
+  "workload_reason_media_compatibility": "suporte a codecs e reprodução",
+  "contribute_hardware": "Compartilhe especificações ou compatibilidade observada pelo formulário do GitHub abaixo. Não inclua IPs, números de série ou dados pessoais. Nada é enviado automaticamente."
 }

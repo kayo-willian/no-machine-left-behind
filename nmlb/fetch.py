@@ -618,6 +618,7 @@ def fetch_view(
     detail=False,
     unicode_logo=True,
     command="nmlb",
+    inventory_only=False,
 ):
     width = max(2, width)
     beside = width >= 48
@@ -678,6 +679,8 @@ def fetch_view(
                 params["indicator"]
             ]
             emit(msg[item["message_key"]].format(**params))
+    if inventory_only:
+        return "\n".join(lines) + "\n"
     if not detail:
         lines.append("")
         emit(msg["uses"] + " · " + msg["heuristic_label"], "1;33")

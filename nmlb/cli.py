@@ -140,7 +140,7 @@ def main(argv=None, *, root=Path("/"), context=None):
 
 
 def dashboard(options, msg, warn, root, context):
-    """Import, manual entry and help must never trigger a local scan."""
+    """Keep menu actions compact; collect only for local hardware actions."""
     snapshot = None
 
     def local():
@@ -151,24 +151,21 @@ def dashboard(options, msg, warn, root, context):
 
     while True:
         print(msg["menu"])
-        answer = input(msg["choose"] + " ").strip().lower()
-        if answer in ("0", "q", "/q", ""):
+        answer = input(msg["choose"] + " ").strip().casefold()
+        if answer in ("0", "q", "/q"):
             return 0
+        if not answer:
+            continue
         if answer == "1":
-            machine, result, rules, _ = local()
-            print(
-                render(
-                    result, msg, rules["references"], hardware(machine, msg)
-                ).decode()
-            )
+            snapshot = fetch_snapshot(root, context)
+            print_fetch(snapshot[0], snapshot[1], snapshot[3], msg, options, root)
         elif answer == "2":
-            args = parse(["manual"])
-            args.no_color = options.no_color
-            args.verbose = options.verbose
-            try:
-                execute(args, msg, warn, root, context)
-            except Cancelled:
-                warn("cancelled")
+            machine, result, rules, extra = local()
+            print_fetch(
+                machine, result, extra, msg, options, root, inventory_only=True
+            )
+            if options.verbose:
+                print(render(result, msg, rules["references"]).decode())
         elif answer == "3":
             try:
                 name = ask_label(msg)
@@ -187,22 +184,19 @@ def dashboard(options, msg, warn, root, context):
                 args = parse(["assess"])
                 args.no_color = options.no_color
                 args.verbose = options.verbose
-                run_assessment(args, msg, warn, data)
+                run_assessment(args, msg, warn, data, interactive_details=False)
         elif answer == "5":
-            print(msg["recovery_quick"])
+            print(msg["contribute_hardware"])
+            print(
+                "https://github.com/kayo-willian/no-machine-left-behind/"
+                "issues/new?template=hardware.yml"
+            )
         elif answer == "6":
             choice = input("1 English   2 Português (Brasil) > ").strip()
             if choice in ("1", "2"):
                 msg.update(messages("en" if choice == "1" else "pt-BR"))
-                if snapshot:
-                    print_fetch(
-                        snapshot[0], snapshot[1], snapshot[3], msg, options, root
-                    )
-            elif choice and choice.casefold() != "/q":
+            elif choice and choice.casefold() not in ("q", "/q"):
                 warn("bad_answer")
-        elif answer == "7":
-            snapshot = fetch_snapshot(root, context)
-            print_fetch(snapshot[0], snapshot[1], snapshot[3], msg, options, root)
         else:
             warn("retry")
         print()
@@ -336,7 +330,9 @@ def save_machine(args, msg, warn, report, data):
     return 0
 
 
-def run_assessment(args, msg, warn, data=None, *, to_stderr=False):
+def run_assessment(
+    args, msg, warn, data=None, *, to_stderr=False, interactive_details=True
+):
     rules = load_rules()
     try:
         source = None
@@ -367,7 +363,7 @@ def run_assessment(args, msg, warn, data=None, *, to_stderr=False):
         validate = validate_text
     else:
         terminal = not to_stderr and args.output == "-" and sys.stdout.isatty()
-        interactive = terminal and sys.stdin.isatty()
+        interactive = interactive_details and terminal and sys.stdin.isatty()
         colors = palette(sys.stdout, args.no_color) if terminal else {}
         width = min(80, shutil.get_terminal_size().columns) if terminal else 80
         output = summary(machine, result, msg, colors, width)
@@ -435,7 +431,7 @@ def command_name():
     return "nmlb-experimental" if name == "nmlb-experimental" else "nmlb"
 
 
-def print_fetch(machine, result, extra, msg, options, root):
+def print_fetch(machine, result, extra, msg, options, root, *, inventory_only=False):
     terminal = sys.stdout.isatty()
     width = terminal_width() if terminal else 80
     colors = palette(sys.stdout, options.no_color)
@@ -460,7 +456,8 @@ def print_fetch(machine, result, extra, msg, options, root):
             bool(colors),
             native=observations(root),
             addresses=addresses,
-            detail=options.command == "info" or options.verbose,
+            detail=inventory_only or options.command == "info" or options.verbose,
+            inventory_only=inventory_only,
             unicode_logo=unicode_logo,
             command=command_name(),
         )

@@ -30,7 +30,7 @@ def test_keyboard(terminal, private, tree, context, monkeypatch):
     answers = iter(
         [
             "bad",
-            "7",
+            "1",
             "3",
             "Lab",
             "4",
@@ -42,10 +42,8 @@ def test_keyboard(terminal, private, tree, context, monkeypatch):
             "missing",
             "i",
             "saved.json",
-            "",
             "4",
             "1",
-            "",
             "6",
             "1",
             "0",
@@ -212,3 +210,35 @@ def test_unknown_and_units(tmp_path, context, capsys):
     assert cli.main(["--lang", "en", "check"], root=tmp_path, context=context) == 6
     out, err = capsys.readouterr()
     assert msg["unknown_fact"] in out and msg["empty"] in err
+
+
+def test_empty_menu_input_does_not_exit(terminal, monkeypatch):
+    choices = iter(["", " ", "0"])
+    monkeypatch.setattr("builtins.input", lambda prompt: next(choices))
+    assert cli.main(["menu"]) == 0
+    out, err = terminal.readouterr()
+    assert out.count(cli.messages("en")["menu"]) == 3
+    assert not err
+
+
+def test_menu_hardware_details_are_compact(terminal, tree, context, monkeypatch):
+    choices = iter(["2", "0"])
+    monkeypatch.setattr("builtins.input", lambda prompt: next(choices))
+    assert cli.main(["menu", "--no-color"], root=tree, context=context) == 0
+    out, err = terminal.readouterr()
+    assert "Synthetic CPU" in out
+    assert "SHA-256" not in out + err
+    assert cli.messages("en")["uses"] not in out
+
+
+def test_contribution_does_not_scan(terminal, monkeypatch):
+    def fail(*args):
+        pytest.fail("unexpected hardware collection")
+
+    choices = iter(["5", "0"])
+    monkeypatch.setattr("builtins.input", lambda prompt: next(choices))
+    monkeypatch.setattr(cli, "scan", fail)
+    assert cli.main(["menu"]) == 0
+    out, err = terminal.readouterr()
+    assert "issues/new?template=hardware.yml" in out
+    assert not err
