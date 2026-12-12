@@ -16,6 +16,7 @@ from pathlib import Path
 from .assess import comparisons
 from .collectors.common import description
 from .model import _check_depth, _unique
+from .processors import processor_spec
 from .summary import attention, hardware, size
 from .workloads import grouped, workload_lines
 
@@ -422,51 +423,67 @@ def groups(machine, msg, rows, native, addresses, detail):
         )
     field(0, "fetch_os", "os_label", True)
     field(0, "fetch_board", required=True)
-    if detail:
-        if rows:
-            put(
-                0,
-                "fetch_shell",
-                safe(Path(os.getenv("SHELL", "")).name),
-                source="SHELL",
-            )
-        if "fetch_kernel" not in extra:
-            put(
-                0,
-                "fetch_kernel",
-                *(
-                    safe(machine["os"][k]["value"])
-                    for k in ("kernel_release", "kernel_arch")
-                ),
-                source="Linux",
-            )
-        for key in (
+    put(
+        0,
+        "fetch_shell",
+        safe(Path(os.getenv("SHELL", "")).name) if rows else "",
+        source="SHELL",
+    )
+    if "fetch_kernel" not in extra:
+        put(
+            0,
             "fetch_kernel",
-            "fetch_uptime",
-            "fetch_packages",
-            "fetch_desktop",
-            "fetch_wm",
-            "fetch_terminal",
-        ):
-            field(0, key)
+            *(
+                safe(machine["os"][k]["value"])
+                for k in ("kernel_release", "kernel_arch")
+            ),
+            source="Linux",
+        )
+    for key in (
+        "fetch_kernel",
+        "fetch_uptime",
+        "fetch_packages",
+        "fetch_desktop",
+        "fetch_wm",
+        "fetch_terminal",
+    ):
+        field(0, key)
     field(1, "processor", "processor", True)
     field(1, "fetch_gpu", "display_label", True)
     field(1, "fetch_memory" if "fetch_memory" in extra else "usable", "usable", True)
-    if detail:
-        for key in ("cpu0_freq", "fetch_cpu_frequency", "fetch_dimm", "fetch_swap"):
-            field(1, key, required=key == "fetch_dimm")
-        put(1, "power_supply", required=True)
-        cpu = machine["cpu"]
-        arch = cpu["architecture"]["value"]
-        capable = cpu["cpu_64bit_capable"]["value"]
+    for key in ("fetch_cpu_frequency", "fetch_dimm", "fetch_swap"):
+        field(1, key, required=key == "fetch_dimm")
+    cpu = machine["cpu"]
+    arch = cpu["architecture"]["value"]
+    capable = cpu["cpu_64bit_capable"]["value"]
+    put(
+        1,
+        "cpu_arch",
+        arch,
+        ("64 bit" if capable else "32 bit") if capable is not None else "",
+        required=True,
+        source="Linux",
+    )
+    spec = processor_spec(cpu["model_name"]["value"])
+    if spec:
+        facts = spec["facts"]
         put(
             1,
-            "cpu_arch",
-            arch,
-            ("64 bit" if capable else "32 bit") if capable is not None else "",
-            required=True,
-            source="Linux",
+            "cpu_spec",
+            f"{facts['generation']} ({facts['year']})",
+            f"{facts['base_mhz'] / 1000:g} / {facts['max_mhz'] / 1000:g} GHz",
+            source="Intel",
         )
+        put(
+            1,
+            "cpu_memory_limit",
+            f"{facts['max_memory_gb']} GB ({facts['memory_type']})",
+            source="Intel",
+        )
+        if detail:
+            put(1, "spec_source", spec["url"])
+    if detail:
+        field(1, "cpu0_freq")
     field(2, "disks", "disks", True)
     firmware = machine["firmware"]
     mode = firmware["boot_mode"]["value"]
@@ -488,33 +505,35 @@ def groups(machine, msg, rows, native, addresses, detail):
         )
     else:
         field(2, "fetch_root")
-    if detail:
-        field(2, "fetch_bios")
-        field(2, "fetch_filesystem")
-        for disk in machine["storage"]["devices"]:
-            put(
-                2,
-                "disk_model",
-                safe(disk["model"]["value"]),
-                required=True,
-                source="Linux",
-            )
+    field(2, "fetch_bios")
+    field(2, "fetch_filesystem")
+    for disk in machine["storage"]["devices"][:4]:
+        put(
+            2,
+            "disk_model",
+            safe(disk["model"]["value"]),
+            required=detail,
+            source="Linux",
+        )
+    put(2, "power_supply", required=True)
     field(3, "network_label", "network_label", True)
     put(3, "private_ip", *addresses, source="Linux")
     field(3, "fetch_display")
-    field(3, "usb_ids", required=detail)
+    if detail:
+        field(3, "usb_ids", required=True)
     battery = machine["battery"]["present"]["value"]
     if battery is not None:
         put(3, "battery_label", msg["yes" if battery else "no"], source="Linux")
-    if detail:
-        for group, key, index in (
-            ("network", "network_id", 3),
-            ("graphics", "gpu_id", 1),
-        ):
-            for item in machine[group]["adapters"]:
-                vendor, device = (item[k]["value"] for k in ("vendor_id", "device_id"))
-                pair = f"{vendor}:{device}" if vendor and device else ""
-                put(index, key, pair, safe(item["driver"]["value"]), source="Linux")
+    for group, key, index in (
+        ("network", "network_id", 3),
+        ("graphics", "gpu_id", 1),
+    ):
+        if group == "graphics" and not detail:
+            continue
+        for item in machine[group]["adapters"][:8]:
+            vendor, device = (item[k]["value"] for k in ("vendor_id", "device_id"))
+            pair = f"{vendor}:{device}" if vendor and device else ""
+            put(index, key, pair, safe(item["driver"]["value"]), source="Linux")
     return sections
 
 
@@ -563,7 +582,7 @@ def fetch_view(
     detail=False,
 ):
     width = max(2, width)
-    beside = width >= 80
+    beside = width >= 48
     margin = 8 if beside else 0
 
     def paint(value, code):
@@ -607,12 +626,15 @@ def fetch_view(
             emit(msg[item["message_key"]].format(**params))
     if not detail:
         lines.append("")
+        margin = 0
         emit(msg["uses"] + " · " + msg["heuristic_label"], "1;33")
         for text in grouped(machine, report, msg):
             emit(text)
+        lines.append("")
         emit(msg["choices"], "1;33")
         for text in list(options(report, msg)) or [msg["no_choice"]]:
             emit(text)
+        lines.append("")
         emit(msg["attention"], "1;31")
         checks = list(dict.fromkeys(attention(report, msg)))
         for label, text in checks:
@@ -620,6 +642,7 @@ def fetch_view(
                 emit(label + " · " + text, "1;31")
         for text in [t for label, t in checks if not label][:2]:
             emit(text)
+        lines.append("")
         emit(msg["overview_hint"])
     else:
         lines.append("")

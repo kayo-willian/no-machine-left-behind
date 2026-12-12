@@ -1,0 +1,41 @@
+{
+  "version": "0.1",
+  "records": [
+    {
+      "id": "intel-i7-3770",
+      "model": "i7-3770",
+      "vendor": "Intel",
+      "url": "https://www.intel.com/content/www/us/en/products/sku/65719/intel-core-i73770-processor-8m-cache-up-to-3-90-ghz/specifications.html",
+      "retrieved_at": "2026-12-12",
+      "record_license": "GPL-3.0-only",
+      "redistribution_basis": "Independently encoded factual specifications; no copied prose or dataset.",
+      "evidence_class": "manufacturer_specification",
+      "facts": {
+        "generation": "Ivy Bridge",
+        "year": 2012,
+        "base_mhz": 3400,
+        "max_mhz": 3900,
+        "max_memory_gb": 32,
+        "memory_type": "DDR3 1333/1600"
+      }
+    },
+    {
+      "id": "intel-atom-x5-z8350",
+      "model": "x5-z8350",
+      "vendor": "Intel",
+      "url": "https://www.intel.com/content/www/us/en/products/sku/93361/intel-atom-x5z8350-processor-2m-cache-up-to-1-92-ghz/specifications.html",
+      "retrieved_at": "2026-12-12",
+      "record_license": "GPL-3.0-only",
+      "redistribution_basis": "Independently encoded factual specifications; no copied prose or dataset.",
+      "evidence_class": "manufacturer_specification",
+      "facts": {
+        "generation": "Cherry Trail",
+        "year": 2016,
+        "base_mhz": 1440,
+        "max_mhz": 1920,
+        "max_memory_gb": 2,
+        "memory_type": "DDR3L-RS 1600"
+      }
+    }
+  ]
+}

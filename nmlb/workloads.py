@@ -110,18 +110,16 @@ def workload_lines(machine, report, msg):
 
 
 def grouped(machine, report, msg):
-    """Show examples sharing the same decision and a common reason."""
+    """Cover every profile, grouping by verdict instead of discarding examples."""
     results = evaluate_workloads(machine, report)
     for status in ("blocked", "candidate", "unknown", "limited"):
         group = [row for row in results if row[1] == status]
         if not group:
             continue
+        yield msg["workload_status_" + status] + ":"
         if status == "blocked":
-            yield msg["workload_status_blocked"]
             return
-        reason = group[0][2][:1]
-        examples = [msg["workload_" + row[0]] for row in group if row[2][:1] == reason][
-            :2
-        ]
-        detail = msg["workload_reason_" + reason[0]] if reason else msg["budget_met"]
-        yield f"{msg['workload_status_' + status]} · {', '.join(examples)} — {detail}"
+        examples = [msg["workload_" + row[0]] for row in group]
+        for index in range(0, len(examples), 3):
+            yield "  " + " / ".join(examples[index : index + 3])
+    yield msg["workload_note_short"]

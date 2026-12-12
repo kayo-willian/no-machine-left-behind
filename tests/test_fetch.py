@@ -177,7 +177,7 @@ def test_layout(report, width, lang):
     for detail in (False, True):
         view = fetch.fetch_view(report, assessment, msg, rows, width, detail=detail)
         assert all(len(line) <= width for line in view.splitlines())
-        assert (LOGO[0] in view) == (width >= 80)
+        assert (LOGO[0] in view) == (width >= 48)
         assert " ".join(view.split()).count("Synthetic CPU") == 1
         assert "GPU: GPU" in view
         if detail:
