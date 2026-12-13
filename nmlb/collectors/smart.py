@@ -56,10 +56,7 @@ def _capture(reader, argv):
         or argv[0] not in TOOLS
         or (
             argv[1:] != ["--help"]
-            and (
-                argv[1:-1] != OPTIONS
-                or not re.fullmatch("/dev/sd[a-z]+", argv[-1])
-            )
+            and (argv[1:-1] != OPTIONS or not re.fullmatch("/dev/sd[a-z]+", argv[-1]))
         )
     ):
         raise PermissionError
