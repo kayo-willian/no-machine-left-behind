@@ -18,14 +18,18 @@ body:
     id: reproduce
     attributes:
       label: Steps to reproduce
-      description: Include the command/menu path and sanitized output.
+      description: Include the command/menu path, sanitized output and whether the problem occurs in an interactive terminal or with redirected output.
+      placeholder: |
+        Command or menu path / Comando ou caminho do menu
+        Interactive terminal or redirected output / Terminal interativo ou saída redirecionada
+        Sanitized output / Saída sem dados sensíveis
     validations:
       required: true
   - type: textarea
     id: environment
     attributes:
       label: Environment
-      description: NMLB version/commit, distribution, kernel, architecture, Python and optional tools, if relevant.
+      description: NMLB version (nmlb --version) or commit, distribution, kernel, architecture, Python version, and whether Fastfetch or vainfo is installed, if relevant.
     validations:
       required: true
   - type: checkboxes
