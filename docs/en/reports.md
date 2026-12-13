@@ -17,3 +17,7 @@ nmlb scan --label Lab -o machine.json
 nmlb assess machine.json --verbose
 nmlb assess machine.json --format json
 ```
+
+## Detailed inventory snapshot
+
+New `nmlb scan` reports and menu option 5 capture the same bounded, privacy-filtered component inventory as option 2 at save time. Option 6 opens the saved inventory by category, including the complete view. No live hardware collection is performed when opening a report. Measurements such as free space, temperatures and battery charge describe the time of capture, not the current state. The optional `inventory_snapshot` extension (version 1) stores display rows in the language selected when saving; the structured MachineReport 0.1 facts remain the assessment input. Older reports remain readable with their original limited summary; older NMLB installations may reject new reports. Private IP collection is explicitly disabled for saving, raw tool output is never persisted, and suspicious or oversized rows are omitted and counted. Review reports before sharing. Existing reports cannot recover observations that were never saved.

@@ -57,3 +57,7 @@ python -m venv .venv
 ```
 
 Execute os testes em um clone confiável, pois os testes de saída criam ali um diretório temporário privado. Consulte o [registro da verificação local](../verification.md).
+
+## Inventário detalhado salvo
+
+Novos relatórios de `nmlb scan` e da opção 5 capturam o inventário por componentes da opção 2 no momento da gravação, respeitando limites e privacidade. A opção 6 abre esse inventário por categoria, inclusive a visão completa. Nenhuma coleta no hardware atual é feita ao abrir um relatório. Espaço livre, temperaturas e carga da bateria representam o momento da coleta. A extensão opcional `inventory_snapshot` (versão 1) guarda linhas de apresentação no idioma escolhido ao salvar; os fatos estruturados MachineReport 0.1 continuam sendo a entrada da avaliação. Relatórios antigos continuam legíveis com seu resumo original limitado; instalações antigas do NMLB podem rejeitar relatórios novos. A coleta de IPs privados é explicitamente desabilitada para gravação, saídas brutas não são persistidas e linhas suspeitas ou grandes demais são omitidas e contadas. Revise antes de compartilhar. Relatórios antigos não recuperam dados que nunca foram gravados.

@@ -562,5 +562,9 @@
   "inv_modules_unknown": "Módulos físicos não detectados; quantidade de slots e velocidade desconhecidas",
   "inv_vulkan_driver": "Driver Vulkan",
   "inv_smart_not_applicable": "SMART ATA não se aplica",
-  "inv_gpu_catalog": "Identificação gráfica PCI"
+  "inv_gpu_catalog": "Identificação gráfica PCI",
+  "saved_legacy_inventory": "Relatório antigo: somente os dados originais estão disponíveis. Salve um novo relatório para incluir o inventário detalhado.",
+  "saved_snapshot_language": "Inventário gravado em {language}; os valores são da coleta salva, não do computador atual.",
+  "saved_snapshot_omitted": "{count} linhas do inventário omitidas por privacidade ou limites de tamanho.",
+  "saved_label": "Apelido"
 }

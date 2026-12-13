@@ -1,4 +1,4 @@
-"""Read-only extended inventory; live values never enter saved reports."""
+"""Read-only extended inventory for live views and filtered saved snapshots."""
 
 import ipaddress
 import os

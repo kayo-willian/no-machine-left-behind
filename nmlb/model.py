@@ -6,6 +6,8 @@ import re
 from importlib.resources import files
 from typing import NotRequired, TypedDict
 
+from .snapshot import validate_snapshot
+
 LIMIT = 2 * 1024 * 1024
 SCHEMA = json.loads(files("nmlb").joinpath("machine-0.1.schema.json").read_bytes())
 FIELDS = SCHEMA["properties"]
@@ -194,6 +196,10 @@ def validate(report):
     if not _matches(report, SCHEMA):
         raise ValueError("Invalid MachineReport")
     _semantics(report)
+    if "inventory_snapshot" in report:
+        if report["mode"] != "scan":
+            raise ValueError("Snapshot requires a local scan")
+        validate_snapshot(report["inventory_snapshot"])
     for item in report["battery"]["batteries"]:
         percent = item["retention_percent"]["value"]
         if percent is not None:

@@ -32,6 +32,8 @@ from .reports import browse, store
 from .reuse import choose, explore, heading
 from .reuse_capacity import improvements, os_advice, resources
 from .scan import VERSION, Context, scan
+from .snapshot import GROUPS as INVENTORY_GROUPS
+from .snapshot import make_snapshot
 from .summary import hardware, palette, size, summary
 
 
@@ -186,8 +188,8 @@ def dashboard(options, msg, warn, root, context):
         elif answer == "5":
             try:
                 name = ask_label(msg)
-                machine, *_ = local()
-                saved = dict(machine)
+                saved = scan(context or Context.local(root, os.environ), root)
+                attach_inventory(saved, msg, root, context)
                 if name:
                     saved["label"] = name
                 args = parse(["scan"])
@@ -241,6 +243,8 @@ def execute(args, msg, warn, root, context):
     report = scan(context or Context.local(root, os.environ), root)
     if args.command == "scan" and args.label is not None:
         report["label"] = args.label
+    if args.command == "scan":
+        attach_inventory(report, msg, root, context)
     data = dumps(report)
     if args.command == "check":
         status = run_assessment(args, msg, warn, data, interactive_details=False)
@@ -398,35 +402,48 @@ def show_saved_report(data, msg, warn, options):
         return 3
     validate_assessment(result, rules)
     result = display_report(machine, result, rules)
-    print_fetch(machine, result, None, msg, options, None, saved=True)
+    snapshot = machine.get("inventory_snapshot")
+    if snapshot is None:
+        print_fetch(machine, result, None, msg, options, None, saved=True)
+        print(msg["saved_legacy_inventory"])
+    else:
+        print(msg["saved_view"])
+        if machine.get("label"):
+            print(msg["saved_label"] + ": " + machine["label"])
+        print(machine["generated_at"])
+        print(msg["saved_snapshot_language"].format(language=snapshot["language"]))
+        if snapshot["omitted"]:
+            print(msg["saved_snapshot_omitted"].format(count=snapshot["omitted"]))
+        if sys.stdin.isatty() and sys.stdout.isatty():
+            browse_inventory(snapshot["groups"], msg, options, warn)
+        else:
+            show_inventory(snapshot["groups"], msg, options)
     if options.verbose:
         print(render(result, msg, rules["references"], hardware(machine, msg)).decode())
     return 0
 
 
-INVENTORY_GROUPS = (
-    "system",
-    "platform",
-    "cpu",
-    "memory",
-    "storage",
-    "graphics",
-    "network",
-    "virtualization",
-    "power",
-    "thermal",
-    "expansion",
-)
+def attach_inventory(machine, msg, root, context):
+    real = root == Path("/") and context is None
+    extra = collect_extra() if real else None
+    data = inventory_data(
+        machine, extra, msg, root, collect_apis=real, private=False
+    )
+    language = "pt-BR" if msg["inv_title"] == messages("pt-BR")["inv_title"] else "en"
+    machine["inventory_snapshot"] = make_snapshot(data, language)
 
 
-def inventory_data(machine, extra, msg, root, *, verbose=False, collect_apis=False):
+def inventory_data(
+    machine, extra, msg, root, *, verbose=False, collect_apis=False, private=True
+):
     native = observations(root)
     if root == Path("/") and native.get("fetch_shell"):
         if not any(key == "fetch_shell" for key, _ in extra or []):
             native["fetch_shell"] = configured_shell_version(native["fetch_shell"])
     addresses = (
         private_addresses(root)
-        if sys.stdout.isatty()
+        if private
+        and sys.stdout.isatty()
         and not any(os.getenv(k) for k in ("SSH_CLIENT", "SSH_CONNECTION", "SSH_TTY"))
         else ()
     )
@@ -470,6 +487,10 @@ def show_inventory(data, msg, options, selected=INVENTORY_GROUPS):
 
 def inventory_menu(machine, extra, msg, options, root, warn, context):
     data = inventory_data(machine, extra, msg, root, collect_apis=context is None)
+    browse_inventory(data, msg, options, warn)
+
+
+def browse_inventory(data, msg, options, warn):
     color = bool(palette(sys.stdout, options.no_color))
     labels = [msg["inv_menu_" + group] for group in INVENTORY_GROUPS]
     while True:

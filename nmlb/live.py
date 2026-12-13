@@ -1,4 +1,4 @@
-"""Ephemeral GNU/Linux facts. Never attached to either report."""
+"""GNU/Linux observations; private addresses are live-only."""
 
 import fcntl
 import ipaddress

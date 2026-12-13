@@ -562,5 +562,9 @@
   "inv_modules_unknown": "Physical modules not detected; slot count and speed unknown",
   "inv_vulkan_driver": "Vulkan driver",
   "inv_smart_not_applicable": "ATA SMART not applicable",
-  "inv_gpu_catalog": "PCI graphics identification"
+  "inv_gpu_catalog": "PCI graphics identification",
+  "saved_legacy_inventory": "Older report: only the original collected facts are available. Save a new report to include the detailed inventory.",
+  "saved_snapshot_language": "Inventory captured in {language}; values are from the saved scan, not the current host.",
+  "saved_snapshot_omitted": "{count} inventory rows omitted for privacy or size limits.",
+  "saved_label": "Nickname"
 }
