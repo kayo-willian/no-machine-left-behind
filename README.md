@@ -88,6 +88,6 @@ Tested on physical Fedora 45 and Debian 13 x86-64 systems. Recommendations are e
 
 ## Inspiration
 
-Old hardware. [Fastfetch](https://github.com/fastfetch-cli/fastfetch). Kanye West. *Kill Bill*.
+Old hardware. Kanye West. *Kill Bill*. Fastfetch.
 
 <div align="center"><sub>GNU/Linux · GPL-3.0 · Open source</sub></div>
