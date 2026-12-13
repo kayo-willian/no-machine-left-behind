@@ -92,7 +92,7 @@ Fastfetch is optional. Installation needs Internet access; normal use works offl
 
 - Inspect hardware in 11 categories and identify practical reuse options.
 - Explore hardware upgrades and operating system recommendations.
-- Save, reopen and import detailed hardware reports without scanning the receiving computer.
+- Save detailed hardware reports, then reopen or import them without scanning the receiving computer.
 
 | Command | Purpose |
 | --- | --- |

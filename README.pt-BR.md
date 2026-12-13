@@ -92,7 +92,7 @@ O Fastfetch é opcional. A instalação precisa de Internet; a execução normal
 
 - Consultar o hardware em 11 categorias e explorar possibilidades de reaproveitamento.
 - Consultar melhorias de hardware e recomendações de sistemas operacionais.
-- Salvar, reabrir e importar relatórios detalhados sem coletar dados do computador que recebe o arquivo.
+- Salvar relatórios detalhados e depois reabri-los ou importá-los sem coletar dados do computador que recebe o arquivo.
 
 | Comando | Finalidade |
 | --- | --- |
