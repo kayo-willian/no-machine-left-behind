@@ -262,7 +262,7 @@ def test_emmc_inventory(tree, report, lang):
     rows = extended_inventory(tree, report, msg)["storage"]
     assert any("mmcblk2 · HBG4a2" in line for line in rows)
     assert msg["normal"].format(device="disk0") in rows
-    assert msg["wear"].format(device="disk0", indicator="life_b", low=50, high=60) in rows
+    assert msg["wear"].format(device="disk0", indicator="B", low=50, high=60) in rows
     assert any(msg["inv_smart_not_applicable"] in line for line in rows)
     assert not any(msg["inv_smart_pending"] in line for line in rows)
 

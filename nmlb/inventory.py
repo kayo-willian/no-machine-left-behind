@@ -320,7 +320,8 @@ def extended_inventory(root, machine, msg, *, private=False, verbose=False):
             for indicator in ("pre_eol", "life_a", "life_b"):
                 raw = health["emmc_" + indicator + "_raw"]["value"]
                 key, _, params = emmc(indicator, raw)
-                message = msg[key].format(device=identity, indicator=indicator, **params)
+                label = {"life_a": "A", "life_b": "B", "pre_eol": "pre-EOL"}[indicator]
+                message = msg[key].format(device=identity, indicator=label, **params)
                 groups.setdefault("storage", []).append(
                     message + (" [Linux]" if verbose else "")
                 )
