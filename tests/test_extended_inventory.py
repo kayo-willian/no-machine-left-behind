@@ -147,3 +147,52 @@ def test_refine_inventory_retains_distinct_values_and_verbose_evidence():
     cpu = ["CPU (max frequency): 3900 MHz", "CPU0 maximum frequency: 3800 MHz"]
     assert refine_inventory({"cpu": cpu.copy()}, msg)["cpu"] == cpu
     assert refine_inventory({"cpu": cpu.copy()}, msg, verbose=True)["cpu"] == cpu
+
+
+def test_oem_placeholders_and_bios_date(tree, report):
+    from nmlb.collectors.system import firmware, machine
+    from nmlb.live import observations
+
+    dmi = tree / "sys/class/dmi/id"
+    dmi.mkdir(parents=True, exist_ok=True)
+    for name, value in (
+        ("sys_vendor", "To be filled by O.E.M."),
+        ("product_name", "To be filled by O.E.M."),
+        ("board_vendor", ""),
+        ("board_name", ""),
+        ("board_version", ""),
+        ("bios_date", "10/16/2023"),
+    ):
+        (dmi / name).write_text(value + "\n")
+    reader = Reader(tree, time.monotonic() + 2)
+    assert machine(reader)["vendor"]["value"] is None
+    assert machine(reader)["model"]["value"] is None
+    assert "fetch_board" not in observations(tree)
+    report["firmware"] = firmware(reader)
+    detail = extended_inventory(tree, report, messages("en"))
+    assert "Firmware date: 10/16/2023" in detail["platform"]
+
+
+def test_graphics_api_json():
+    data = [
+        {
+            "type": "OpenGL",
+            "result": {
+                "version": "4.2 (Compatibility Profile) Mesa 26.2.8",
+                "renderer": "Mesa Intel HD Graphics 4000",
+            },
+        },
+        {
+            "type": "Vulkan",
+            "result": {
+                "apiVersion": "1.2.354",
+                "driver": "Intel open-source Mesa driver",
+                "gpus": [{"name": "Intel HD Graphics 4000"}],
+            },
+        },
+    ]
+    rows = parse_extra(json.dumps(data).encode())
+    assert ("inv_opengl", "4.2 (Compatibility Profile) Mesa 26.2.8") in rows
+    assert ("inv_vulkan", "1.2.354") in rows
+    assert ("inv_vulkan_device", "Intel HD Graphics 4000") in rows
+    assert ("inv_vulkan_driver", "Intel open-source Mesa driver") in rows

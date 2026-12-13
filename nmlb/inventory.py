@@ -201,11 +201,15 @@ def extended_inventory(root, machine, msg, *, private=False, verbose=False):
 
     for key, attr in (
         ("inv_board_version", "board_version"),
-        ("inv_bios_date", "bios_date"),
         ("inv_bios_vendor", "bios_vendor"),
         ("inv_bios_version", "bios_version"),
     ):
         add("platform", key, text(reader, "sys/class/dmi/id/" + attr))
+    # The general description filter rejects slashes, including valid BIOS dates.
+    # Reuse the dedicated, already validated date field from the machine report.
+    bios_date = machine["firmware"]["bios_date"]["value"]
+    if isinstance(bios_date, str) and re.fullmatch(r"[0-9./-]{6,10}", bios_date):
+        add("platform", "inv_bios_date", bios_date)
     features = cpu_features(reader)
     add("cpu", "inv_cpu_flags", ", ".join(features))
     cpu0 = "sys/devices/system/cpu/cpu0/"
@@ -472,6 +476,7 @@ def merge_extra(groups, rows, msg, *, verbose=False):
         "inv_gl_renderer": "graphics",
         "inv_vulkan": "graphics",
         "inv_vulkan_device": "graphics",
+        "inv_vulkan_driver": "graphics",
         "inv_va_profile": "graphics",
     }
     for key, value in rows or []:

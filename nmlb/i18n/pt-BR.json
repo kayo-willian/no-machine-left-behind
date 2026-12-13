@@ -585,5 +585,6 @@
   "inv_menu_thermal": "Temperaturas",
   "inv_menu_expansion": "Dispositivos PCI / USB",
   "inv_board_unknown": "Modelo não detectado",
-  "inv_modules_unknown": "Módulos físicos não detectados; quantidade de slots e velocidade desconhecidas"
+  "inv_modules_unknown": "Módulos físicos não detectados; quantidade de slots e velocidade desconhecidas",
+  "inv_vulkan_driver": "Driver Vulkan"
 }

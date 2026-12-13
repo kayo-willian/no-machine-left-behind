@@ -413,6 +413,9 @@ def parse_extra(data):
     version = safe(vulkan.get("apiVersion"))
     if version:
         rows.append(("inv_vulkan", version))
+        driver = safe(vulkan.get("driver"))
+        if driver:
+            rows.append(("inv_vulkan_driver", driver))
         for gpu in sequence(vulkan.get("gpus"))[:8]:
             label = safe(mapping(gpu).get("name"))
             if label:
