@@ -33,7 +33,7 @@ NMLB reads Linux hardware information and compares it with documented requiremen
 
 <div align="center">
 
-<img src="assets/screenshots/nmlb-main-menu.png" width="44%" alt="NMLB interactive main menu"> <img src="assets/screenshots/nmlb-reuse-menu.png" width="46%" alt="NMLB practical reuse categories">
+<img src="assets/screenshots/nmlb-reuse-menu.png" alt="NMLB interactive menu and practical reuse categories">
 
 <sub>Interactive menu and reuse options.</sub>
 

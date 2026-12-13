@@ -33,7 +33,7 @@ O NMLB lê informações do hardware no Linux e compara os dados com requisitos 
 
 <div align="center">
 
-<img src="assets/screenshots/nmlb-main-menu.png" width="44%" alt="Menu interativo principal do NMLB"> <img src="assets/screenshots/nmlb-reuse-menu.png" width="46%" alt="Categorias de reaproveitamento do NMLB">
+<img src="assets/screenshots/nmlb-reuse-menu.png" alt="Menu interativo e categorias de reaproveitamento do NMLB">
 
 <sub>Menu interativo e opções de reaproveitamento.</sub>
 
