@@ -23,6 +23,24 @@ No Machine Left Behind (NMLB) is a personal open-source GNU/Linux toolkit for un
 
 NMLB reads Linux hardware information and compares it with documented requirements and planning estimates. It runs offline as a regular user, with no third-party Python runtime dependencies. It never installs operating systems or applications for you.
 
+<div align="center">
+
+<img src="assets/screenshots/nmlb-fedora-overview.png" width="100%" alt="NMLB running on Fedora Linux 45">
+
+<sub>Local hardware overview on Fedora 45.</sub>
+
+</div>
+
+### Tested on real hardware
+
+<div align="center">
+
+<img src="assets/screenshots/nmlb-debian-overview.jpg" width="34%" alt="NMLB inventory and menu on Debian 13"> <img src="assets/screenshots/nmlb-debian-laptop.png" width="60%" alt="Older Positivo laptop running NMLB on Debian 13">
+
+<sub>Positivo laptop with an Intel Atom x5-Z8350 and 2 GB of RAM, running Debian 13.</sub>
+
+</div>
+
 ## Quick start
 
 Open a terminal on the computer you want to examine. You need **Python 3.11 or newer**. Choose only the commands for your distribution.
