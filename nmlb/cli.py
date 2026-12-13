@@ -426,9 +426,7 @@ def show_saved_report(data, msg, warn, options):
 def attach_inventory(machine, msg, root, context):
     real = root == Path("/") and context is None
     extra = collect_extra() if real else None
-    data = inventory_data(
-        machine, extra, msg, root, collect_apis=real, private=False
-    )
+    data = inventory_data(machine, extra, msg, root, collect_apis=real, private=False)
     language = "pt-BR" if msg["inv_title"] == messages("pt-BR")["inv_title"] else "en"
     machine["inventory_snapshot"] = make_snapshot(data, language)
 

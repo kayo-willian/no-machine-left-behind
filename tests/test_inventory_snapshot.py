@@ -16,10 +16,26 @@ def test_full_report_round_trip(tree, context, capsys, monkeypatch):
     report = loads(data)
     Draft202012Validator(SCHEMA).validate(report)
     assert set(report["inventory_snapshot"]["groups"]) == set(GROUPS)
-    assert any("Synthetic CPU" in row for row in report["inventory_snapshot"]["groups"]["cpu"])
-    for name in ("scan", "observations", "collect_extra", "extended_inventory", "private_addresses"):
+    assert any(
+        "Synthetic CPU" in row for row in report["inventory_snapshot"]["groups"]["cpu"]
+    )
+    for name in (
+        "scan",
+        "observations",
+        "collect_extra",
+        "extended_inventory",
+        "private_addresses",
+    ):
         monkeypatch.setattr(cli, name, lambda *a, **k: pytest.fail("Live collection"))
-    assert cli.show_saved_report(data, cli.messages("en"), lambda k: pytest.fail(k), cli.parse(["--no-color"])) == 0
+    assert (
+        cli.show_saved_report(
+            data,
+            cli.messages("en"),
+            lambda k: pytest.fail(k),
+            cli.parse(["--no-color"]),
+        )
+        == 0
+    )
     out = capsys.readouterr().out
     assert "Synthetic CPU" in out
     assert "Saved hardware report" in out

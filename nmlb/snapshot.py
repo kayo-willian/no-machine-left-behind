@@ -62,13 +62,14 @@ def make_snapshot(data, language):
 
 
 def validate_snapshot(snapshot):
-    if any(
-        not allowed(row) for rows in snapshot["groups"].values() for row in rows
-    ):
+    if any(not allowed(row) for rows in snapshot["groups"].values() for row in rows):
         raise ValueError("Unsafe inventory snapshot")
-    if sum(
-        len(row.encode("utf-8"))
-        for rows in snapshot["groups"].values()
-        for row in rows
-    ) > MAX_BYTES:
+    if (
+        sum(
+            len(row.encode("utf-8"))
+            for rows in snapshot["groups"].values()
+            for row in rows
+        )
+        > MAX_BYTES
+    ):
         raise ValueError("Inventory snapshot too large")
