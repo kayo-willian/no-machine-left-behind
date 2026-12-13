@@ -12,6 +12,8 @@ NMLB inspects a computer and records what it finds. It does not repair hardware,
 4. **Decide.** Read critical findings, inconclusive facts and operational checks; identify what actually failed. An inspection result is not itself a repair or an installation.
 5. **Repair or install separately.** Only after backups, verified media, a confirmed target and a clear plan. Re-scan afterwards and verify data.
 
+In a live session, the reported current root filesystem may belong to the live environment rather than the installed system. Do not interpret its free space as the free space of the target disk.
+
 Booting a live session is not inherently read-only: automounting or other OS activity in the live environment may write to the target's disks. Do not assume a live boot leaves the target disks unchanged.
 
 ## Live media cautions

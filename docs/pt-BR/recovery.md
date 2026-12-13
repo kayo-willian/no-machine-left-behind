@@ -12,6 +12,8 @@ O NMLB inspeciona um computador e registra o que encontra. Não repara hardware,
 4. **Decida.** Leia achados críticos, fatos inconclusivos e verificações operacionais; identifique o que realmente falhou. Um resultado de inspeção não é, por si só, reparo nem instalação.
 5. **Repare ou instale separadamente.** Só depois de backups, mídia verificada, alvo confirmado e plano claro. Faça nova coleta depois e verifique os dados.
 
+Em uma sessão live, o sistema de arquivos raiz atual informado pode pertencer ao ambiente live, não ao sistema instalado. Não interprete seu espaço livre como o espaço livre do disco alvo.
+
 Inicializar uma sessão live não é, por si só, uma sessão somente leitura: montagens automáticas ou outra atividade do SO no ambiente live podem gravar no disco do alvo. Não assuma que uma sessão live deixa os discos do alvo inalterados.
 
 ## Cuidados com a mídia live
