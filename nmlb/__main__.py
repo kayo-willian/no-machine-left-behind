@@ -4,8 +4,7 @@ import sys
 def main():
     if sys.version_info < (3, 11):
         print(
-            "Use Python 3.11+ on GNU/Linux.\n"
-            "Use Python 3.11+ no GNU/Linux.",
+            "Use Python 3.11+ on GNU/Linux.\nUse Python 3.11+ no GNU/Linux.",
             file=sys.stderr,
         )
         return 4

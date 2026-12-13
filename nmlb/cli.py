@@ -101,7 +101,9 @@ def main(argv=None, *, root=Path("/"), context=None):
                 print("nmlb", VERSION)
                 return 0
             if args.help:
-                print(msg[{"menu": "menu_help"}.get(args.command, args.command or "help")])
+                print(
+                    msg[{"menu": "menu_help"}.get(args.command, args.command or "help")]
+                )
                 return 0
             if args.command == "assess" and not args.report:
                 raise ValueError

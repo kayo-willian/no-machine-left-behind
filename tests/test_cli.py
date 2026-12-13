@@ -147,7 +147,6 @@ def test_experimental_command_name(monkeypatch):
     assert cli.command_name() == "nmlb"
 
 
-
 def test_manual_registration_removed(capsys):
     assert cli.main(["manual"]) == 2
     assert not capsys.readouterr().out
