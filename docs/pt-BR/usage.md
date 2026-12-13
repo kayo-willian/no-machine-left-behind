@@ -33,7 +33,7 @@ sudo dnf install python3 git pipx
 
 Em outras distribuições, use o gerenciador de pacotes documentado para obter Python 3.11+, suporte a ambientes virtuais, Git e pipx. A disponibilidade varia conforme a versão.
 
-Execute novamente `python3 --version`. Se o sistema oferecer somente Python 3.10 ou anterior, não substitua nem remova o Python do sistema. Considere uma distribuição leve mais recente e suportada, se apropriado, ou um interpretador Python 3.11+ confiável instalado separadamente e suportado pela distribuição. O NMLB não executa no Python 3.10 ou anterior. Se já houver um interpretador adequado, por exemplo `python3.11`, use `pipx install --python python3.11 ...` com a URL da próxima etapa.
+Execute novamente `python3 --version`. Se o sistema oferecer somente Python 3.10 ou anterior, não substitua nem remova o Python do sistema. Considere uma distribuição leve mais recente e suportada, se apropriado, ou um interpretador Python 3.11+ confiável instalado separadamente e suportado pela distribuição. O NMLB não executa no Python 3.10 ou anterior. Se já houver um interpretador adequado, por exemplo `python3.11`, use `pipx install --python python3.11 "git+https://github.com/kayo-willian/no-machine-left-behind.git@v0.1.0"` e continue com `pipx ensurepath` na etapa 3.
 
 ## 3. Instale a versão estável
 
