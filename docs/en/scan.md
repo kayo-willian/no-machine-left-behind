@@ -14,7 +14,7 @@ python -B -m nmlb scan --label "Lab PC"
 
 See the [installation and menu guide](usage.md). Use `scan --verbose` for collector IDs and statuses on stderr. The JSON stays unchanged.
 
-Global options precede `scan`. Language selection uses `--lang en|pt-BR`, then `NMLB_LANG`, defaulting to English. All output is plain text or JSON, including with `NO_COLOR` or `--no-color`. NMLB requires GNU/Linux. Use [assess](assess.md) to interpret a report.
+Place `--lang` before `scan`; `--verbose` and `--no-color` are also accepted after the command. Language selection uses `--lang en|pt-BR`, then `NMLB_LANG`, defaulting to English. Use `NO_COLOR` or `--no-color` to disable terminal colors. JSON output remains machine-readable. NMLB requires GNU/Linux. Use [assess](assess.md) to interpret a report.
 
 ## Reading the result
 

@@ -14,7 +14,7 @@ python -B -m nmlb scan --label "PC de laboratório"
 
 Consulte o [guia de instalação e menu](usage.md). Use `scan --verbose` para ver identificadores e estados dos coletores na saída de erros. O JSON permanece igual.
 
-As opções globais vêm antes de `scan`. A escolha de idioma segue a ordem `--lang en|pt-BR`, `NMLB_LANG`, com inglês por padrão. Toda saída usa texto simples ou JSON, inclusive com `NO_COLOR` ou `--no-color`. O NMLB exige GNU/Linux. Use [assess](assess.md) para interpretar o relatório.
+Coloque `--lang` antes de `scan`; `--verbose` e `--no-color` também são aceitos após o comando. A escolha de idioma segue a ordem `--lang en|pt-BR`, `NMLB_LANG`, com inglês por padrão. Use `NO_COLOR` ou `--no-color` para desativar as cores do terminal. A saída JSON continua legível por programas. O NMLB exige GNU/Linux. Use [assess](assess.md) para interpretar o relatório.
 
 ## Como ler o resultado
 
