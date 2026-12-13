@@ -1,8 +1,8 @@
 """Read-only ATA SMART infrastructure.
 
-Physical acceptance AC-29 is still pending: the intended query has not
-been validated on an eligible physical SATA SSD, so active SMART stays
-disabled. ACTIVE_SMART=False is the shipped default. The flag is an
+The intended ATA query was validated manually on a physical SATA SSD.
+The integrated executor still lacks a user-facing opt-in and physical
+end-to-end validation, so ACTIVE_SMART=False remains the shipped default. The flag is an
 internal safety gate, not a user authorization mechanism; there is no
 user-facing opt-in, and flipping it in code would not by itself
 constitute explicit user authorization.
@@ -22,6 +22,7 @@ from .linux import failure
 
 ACTIVE_SMART = False
 TOOL = "/usr/sbin/smartctl"
+TOOLS = (TOOL, "/usr/bin/smartctl")
 OPTIONS = ["-j", "-d", "ata", "-n", "standby,3", "-H", "-A"]
 LIMIT = 1024 * 1024
 FIELDS = ("smart_overall", "reallocated_sectors", "pending_sectors")
@@ -31,11 +32,34 @@ def unavailable(reason):
     return {key: unknown(reason) for key in FIELDS}
 
 
+def _tool():
+    """Choose a trusted system executable, never a PATH or user override."""
+    for path in TOOLS:
+        try:
+            info = os.stat(path)
+        except FileNotFoundError:
+            continue
+        if (
+            stat.S_ISREG(info.st_mode)
+            and info.st_uid == 0
+            and not info.st_mode & 0o6022
+            and info.st_mode & stat.S_IXUSR
+        ):
+            return path
+    raise FileNotFoundError("No trusted smartctl executable")
+
+
 def _capture(reader, argv):
-    if not ACTIVE_SMART or (
-        argv != [TOOL, "--help"]
-        and (
-            argv[:-1] != [TOOL, *OPTIONS] or not re.fullmatch("/dev/sd[a-z]+", argv[-1])
+    if (
+        not ACTIVE_SMART
+        or not argv
+        or argv[0] not in TOOLS
+        or (
+            argv[1:] != ["--help"]
+            and (
+                argv[1:-1] != OPTIONS
+                or not re.fullmatch("/dev/sd[a-z]+", argv[-1])
+            )
         )
     ):
         raise PermissionError
@@ -105,7 +129,8 @@ def execute(reader, name, device_id):
         or device_id != f"{os.major(info.st_rdev)}:{os.minor(info.st_rdev)}"
     ):
         raise PermissionError
-    code, help_text = _capture(reader, [TOOL, "--help"])
+    tool = _tool()
+    code, help_text = _capture(reader, [tool, "--help"])
     if code or not all(
         token in help_text
         for token in (
@@ -118,7 +143,7 @@ def execute(reader, name, device_id):
         )
     ):
         raise NotImplementedError
-    return _capture(reader, [TOOL, *OPTIONS, path])
+    return _capture(reader, [tool, *OPTIONS, path])
 
 
 def _reject_constant(value):

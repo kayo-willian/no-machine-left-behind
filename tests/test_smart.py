@@ -171,7 +171,8 @@ def test_error(reader, monkeypatch, error, reason):
     assert smart.query(reader, "sda", True)["smart_overall"] == unknown(reason)
 
 
-def test_fixed_command(reader, monkeypatch):
+@pytest.mark.parametrize("tool", smart.TOOLS)
+def test_fixed_command(reader, monkeypatch, tool):
     commands = []
 
     def capture(r, argv):
@@ -183,6 +184,7 @@ def test_fixed_command(reader, monkeypatch):
     reader.root = Path("/")
     monkeypatch.setattr(smart, "ACTIVE_SMART", True)
     monkeypatch.setattr(smart, "_capture", capture)
+    monkeypatch.setattr(smart, "_tool", lambda: tool)
     info = SimpleNamespace(st_mode=stat.S_IFREG, st_rdev=os.makedev(8, 0))
     with monkeypatch.context() as m:
         m.setattr(
@@ -202,9 +204,9 @@ def test_fixed_command(reader, monkeypatch):
             smart.execute(reader, "sda", "8:1")
         smart.execute(reader, "sda", "8:0")
     assert commands == [
-        ["/usr/sbin/smartctl", "--help"],
+        [tool, "--help"],
         [
-            "/usr/sbin/smartctl",
+            tool,
             "-j",
             "-d",
             "ata",
@@ -276,3 +278,44 @@ def test_allowlist_and_stderr(reader, monkeypatch):
     with pytest.raises(PermissionError):
         smart._capture(reader, ["ls"])
     assert smart._capture(reader, [smart.TOOL, "--help"]) == (0, b"ok\n")
+
+
+def test_tool_fedora_fallback(monkeypatch):
+    def inspect(path):
+        if path == smart.TOOL:
+            raise FileNotFoundError
+        assert path == "/usr/bin/smartctl"
+        return SimpleNamespace(st_uid=0, st_mode=stat.S_IFREG | 0o755)
+
+    monkeypatch.setattr(smart, "os", SimpleNamespace(stat=inspect))
+    assert smart._tool() == "/usr/bin/smartctl"
+
+
+@pytest.mark.parametrize("uid, mode", [(1000, 0o755), (0, 0o777), (0, 0o4755)])
+def test_tool_rejects_untrusted_binary(monkeypatch, uid, mode):
+    info = SimpleNamespace(st_uid=uid, st_mode=stat.S_IFREG | mode)
+    monkeypatch.setattr(smart, "os", SimpleNamespace(stat=lambda path: info))
+    with pytest.raises(FileNotFoundError):
+        smart._tool()
+
+
+def test_physical_ata_response_shape():
+    # Sanitized minimal fixture based on the maintainer's smartctl 7.5 query.
+    data = {
+        "smartctl": {"exit_status": 0},
+        "device": {"type": "ata", "protocol": "ATA"},
+        "smart_status": {"passed": True},
+        "ata_smart_attributes": {
+            "table": [
+                {"id": 5, "name": "Reallocated_Sector_Ct", "raw": {"value": 0}},
+                {"id": 197, "name": "Current_Pending_Sector", "raw": {"value": 0}},
+            ]
+        },
+        "temperature": {"current": 36},
+        "power_on_time": {"hours": 3544},
+        "power_cycle_count": 1985,
+    }
+    result = smart.parse(0, json.dumps(data).encode())
+    assert result["smart_overall"]["value"] == "passed"
+    assert result["reallocated_sectors"]["value"] == 0
+    assert result["pending_sectors"]["value"] == 0
