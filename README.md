@@ -11,9 +11,10 @@
 <a href="LICENSE"><img src="assets/badges/license.svg" alt="GPL-3.0"></a>
 <img src="assets/badges/runtime.svg" alt="Offline runtime">
 
-[![CI](https://github.com/kayo-willian/no-machine-left-behind/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/kayo-willian/no-machine-left-behind/actions/workflows/ci.yml)
+<a href="https://github.com/kayo-willian/no-machine-left-behind/releases/tag/v0.1.0"><img src="assets/badges/release.svg" alt="Release v0.1.0"></a>
+<a href="docs/verification.md"><img src="assets/badges/tested.svg" alt="Tested on Fedora 45 and Debian 13"></a>
 
-[English](README.md) · [Português do Brasil](README.pt-BR.md)
+<a href="README.pt-BR.md"><img src="assets/badges/lang-pt.svg" alt="Português do Brasil"></a>
 
 </div>
 

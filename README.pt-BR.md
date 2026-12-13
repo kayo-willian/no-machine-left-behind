@@ -6,14 +6,15 @@
 
 **Not dead. Just forgotten.**
 
-<a href="docs/pt-BR/usage.md"><img src="assets/badges/platform.svg" alt="GNU/Linux"></a>
+<a href="docs/pt-BR/usage.md"><img src="assets/badges/platform-pt.svg" alt="GNU/Linux"></a>
 <a href="pyproject.toml"><img src="assets/badges/python.svg" alt="Python 3.11+"></a>
-<a href="LICENSE"><img src="assets/badges/license.svg" alt="GPL-3.0"></a>
-<img src="assets/badges/runtime.svg" alt="Execução offline">
+<a href="LICENSE"><img src="assets/badges/license-pt.svg" alt="GPL-3.0"></a>
+<img src="assets/badges/runtime-pt.svg" alt="Execução offline">
 
-[![CI](https://github.com/kayo-willian/no-machine-left-behind/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/kayo-willian/no-machine-left-behind/actions/workflows/ci.yml)
+<a href="https://github.com/kayo-willian/no-machine-left-behind/releases/tag/v0.1.0"><img src="assets/badges/release.svg" alt="Release v0.1.0"></a>
+<a href="docs/verification.md"><img src="assets/badges/tested-pt.svg" alt="Testado em Fedora 45 e Debian 13"></a>
 
-[English](README.md) · [Português do Brasil](README.pt-BR.md)
+<a href="README.md"><img src="assets/badges/lang-en.svg" alt="English"></a>
 
 </div>
 
