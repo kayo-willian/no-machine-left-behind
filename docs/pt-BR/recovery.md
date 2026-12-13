@@ -1,14 +1,14 @@
 # Procedimentos de recuperação
 
-[English](../en/recovery.md) · [Coleta de hardware](scan.md) · [Entrada manual](manual.md) · [Avaliação](assess.md)
+[English](../en/recovery.md) · [Coleta de hardware](scan.md) · [Avaliação](assess.md)
 
-O NMLB inspeciona um computador e registra o que encontra. Não repara hardware, recupera arquivos, verifica ou repara sistemas de arquivos, apaga discos, particiona discos, restaura backups nem instala sistema operacional. Inspeção, reparo e instalação são decisões separadas, cada uma com suas verificações. As regras detalhadas de cada passo estão em [Coleta de hardware](scan.md), [Entrada manual](manual.md) e [Avaliação](assess.md). A inspeção apenas registra fatos; não modifica o computador alvo.
+O NMLB inspeciona um computador e registra o que encontra. Não repara hardware, recupera arquivos, verifica ou repara sistemas de arquivos, apaga discos, particiona discos, restaura backups nem instala sistema operacional. Inspeção, reparo e instalação são decisões separadas, cada uma com suas verificações. As regras detalhadas de cada passo estão em [Coleta de hardware](scan.md) e [Avaliação](assess.md). A inspeção apenas registra fatos; não modifica o computador alvo.
 
 ## Ordem da recuperação
 
 1. **Proteja os dados.** Faça backup dos arquivos importantes em armazenamento separado e conhecido como bom; verifique os backups antes de mexer em qualquer coisa.
 2. **Prepare uma mídia live verificada.** Obtenha uma imagem GNU/Linux confiável da fonte oficial e verifique-a contra checksums ou assinatura; grave-a em um pendrive descartável, confirme o dispositivo alvo e inicialize o alvo em **Try / Live**, não **Install**.
-3. **Inspecione.** Inicialize a sessão live ou use um ambiente Linux instalado adequado; execute o NMLB a partir de uma cópia confiável como `python3 -B -m nmlb` (ou o `nmlb` instalado) e leia o relatório com [Coleta de hardware](scan.md), [Entrada manual](manual.md) ou [Avaliação](assess.md). Se o alvo não puder executar o NMLB, registre hardware conhecido manualmente.
+3. **Inspecione.** Inicialize a sessão live ou use um ambiente Linux instalado adequado; execute o NMLB a partir de uma cópia confiável como `python3 -B -m nmlb` (ou o `nmlb` instalado) e leia o relatório com [Coleta de hardware](scan.md) ou [Avaliação](assess.md). Se o alvo não puder executar o NMLB, utilize um ambiente Linux live compatível quando possível.
 4. **Decida.** Leia achados críticos, fatos inconclusivos e verificações operacionais; identifique o que realmente falhou. Um resultado de inspeção não é, por si só, reparo nem instalação.
 5. **Repare ou instale separadamente.** Só depois de backups, mídia verificada, alvo confirmado e plano claro. Faça nova coleta depois e verifique os dados.
 
@@ -34,11 +34,7 @@ Inicializar uma sessão live não é, por si só, uma sessão somente leitura: m
 nmlb check
 nmlb scan -o machine.json
 nmlb assess machine.json
-nmlb manual -o machine.json
 ```
 
 Na raiz do clone confiável, substitua `nmlb` por `python3 -B -m nmlb`.
 
-## Entrada manual
-
-Use `nmlb manual`, ou escolha **2** no menu, quando o alvo não puder executar o NMLB, não inicializar, não tiver pendrive live adequado, não tiver GNU/Linux ou Python 3.11+, ou quando os fatos vierem de etiqueta de produto, manual do usuário, comprovante de compra ou outras notas confiáveis. O questionário roda em um computador Linux adequado; fatos são declarações suas, não hardware verificado.

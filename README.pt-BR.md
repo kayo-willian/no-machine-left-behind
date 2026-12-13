@@ -43,7 +43,7 @@ Execute `nmlb` para ver o inventário local, o resumo compacto e o menu interati
 
 [Visão geral e privacidade](docs/pt-BR/fetch.md) · [Registros de conhecimento](nmlb/knowledge/sources.json)
 
-[Instalação e uso](docs/pt-BR/usage.md) · [Coleta de hardware](docs/pt-BR/scan.md) · [Avaliação](docs/pt-BR/assess.md) · [Entrada manual](docs/pt-BR/manual.md) · [Procedimentos de recuperação](docs/pt-BR/recovery.md) · [Verificação](docs/verification.md)
+[Instalação e uso](docs/pt-BR/usage.md) · [Coleta de hardware](docs/pt-BR/scan.md) · [Avaliação](docs/pt-BR/assess.md) · [Biblioteca de relatórios](docs/pt-BR/reports.md) · [Procedimentos de recuperação](docs/pt-BR/recovery.md) · [Verificação](docs/verification.md)
 
 [Catálogo de reaproveitamento](docs/pt-BR/reuse-catalog.md)
 
@@ -52,7 +52,7 @@ Execute `nmlb` para ver o inventário local, o resumo compacto e o menu interati
 - Ficha compacta e inventário técnico organizado por componente.
 - 157 perfis de reaproveitamento em 10 áreas e 29 grupos, incluindo servidores, redes, monitoramento e virtualização.
 - Estimativas de capacidade por cenário, melhorias de hardware e recomendações de sistemas operacionais.
-- Entrada manual offline, relatórios versionados e biblioteca local.
+- Relatórios de hardware versionados e biblioteca local.
 - Referências oficiais e links opcionais do Penguin Scripts em sistemas suportados.
 
 As estimativas orientam o planejamento, não são benchmarks ou garantias de compatibilidade. SMART ativo permanece desabilitado até validação física. O NMLB não instala programas nem sistemas operacionais.
@@ -67,7 +67,6 @@ As estimativas orientam o planejamento, não são benchmarks ou garantias de com
 | `nmlb check` | Avaliação sem interação |
 | `nmlb scan` | Salvar JSON de máquina |
 | `nmlb assess machine.json` | Avaliar máquina salva |
-| `nmlb manual` | Informar hardware manualmente |
 | `nmlb --help` | Ajuda dos comandos |
 
 Use `nmlb --lang pt-BR` para português. Para compartilhar o inventário em texto, execute `nmlb --no-color info > hardware.txt` e revise o arquivo.

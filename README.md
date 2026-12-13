@@ -43,7 +43,7 @@ Run `nmlb` for the local inventory, a compact summary and the interactive menu. 
 
 [Overview and privacy](docs/en/fetch.md) · [Knowledge records](nmlb/knowledge/sources.json)
 
-[Installation and hardware collection](docs/en/scan.md) · [Assessment](docs/en/assess.md) · [Manual input](docs/en/manual.md) · [Recovery workflows](docs/en/recovery.md) · [Verification](docs/verification.md)
+[Installation and hardware collection](docs/en/scan.md) · [Assessment](docs/en/assess.md) · [Report library](docs/en/reports.md) · [Recovery workflows](docs/en/recovery.md) · [Verification](docs/verification.md)
 
 [Application reuse catalog](docs/en/reuse-catalog.md)
 
@@ -52,7 +52,7 @@ Run `nmlb` for the local inventory, a compact summary and the interactive menu. 
 - Compact hardware overview and a detailed inventory organized by component.
 - 157 reuse profiles in 10 areas and 29 groups, including servers, networking, monitoring and virtualization.
 - Scenario-based capacity estimates, hardware improvements and operating system recommendations.
-- Offline manual hardware entry, versioned reports and local report library.
+- Versioned hardware reports and local report library.
 - Optional upstream documentation and Penguin Scripts references on supported systems.
 
 The estimates are planning guidance, not performance benchmarks or compatibility guarantees. Active SMART is disabled pending physical verification. No software or operating system is installed by NMLB.
@@ -67,7 +67,6 @@ The estimates are planning guidance, not performance benchmarks or compatibility
 | `nmlb check` | Noninteractive assessment |
 | `nmlb scan` | Save machine JSON |
 | `nmlb assess machine.json` | Evaluate a saved machine |
-| `nmlb manual` | Enter hardware manually |
 | `nmlb --help` | Command help |
 
 Use `nmlb --lang pt-BR` for Brazilian Portuguese. For a shareable text inventory, run `nmlb --no-color info > hardware.txt` and review it before sharing.

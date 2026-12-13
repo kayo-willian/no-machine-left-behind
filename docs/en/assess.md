@@ -37,7 +37,7 @@ The [Debian installer requirements](https://www.debian.org/releases/trixie/amd64
 
 Usable RAM takes precedence. Below minimum, a missing or sufficient installed amount leaves the comparison inconclusive. If both are below minimum, capacity is limited. Installed RAM alone allows a nominal comparison. Usable RAM above installed RAM requires rechecking both.
 
-The target is the largest eligible non-removable physical device of known size, with ascending local ID as the tie-breaker. Sizes are never summed. For scans and [manual reports](manual.md), the comparison requires evidence of a native ATA, NVMe, MMC or SD interface. Suspected virtual disks and uncertain origins cannot establish capacity. An incomplete inventory or unknown size or removability blocks a negative conclusion when it could change the result. A confirmed adequate disk can still qualify. Local IDs refer only to this input.
+The target is the largest eligible non-removable physical device of known size, with ascending local ID as the tie-breaker. Sizes are never summed. For scans and legacy manually declared reports, the comparison requires evidence of a native ATA, NVMe, MMC or SD interface. Suspected virtual disks and uncertain origins cannot establish capacity. An incomplete inventory or unknown size or removability blocks a negative conclusion when it could change the result. A confirmed adequate disk can still qualify. Local IDs refer only to this input.
 
 ## Practical reuse recommendations
 

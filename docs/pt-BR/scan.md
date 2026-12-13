@@ -14,13 +14,13 @@ python -B -m nmlb scan --label "PC de laboratório"
 
 Consulte o [guia de instalação e menu](usage.md). Use `scan --verbose` para ver identificadores e estados dos coletores na saída de erros. O JSON permanece igual.
 
-As opções globais vêm antes de `scan`. A escolha de idioma segue a ordem `--lang en|pt-BR`, `NMLB_LANG` e localidade das mensagens, com inglês por padrão. Toda saída usa texto simples ou JSON, inclusive com `NO_COLOR` ou `--no-color`. O NMLB exige GNU/Linux. Use [assess](assess.md) para interpretar o relatório. Use o [questionário manual](manual.md) no GNU/Linux.
+As opções globais vêm antes de `scan`. A escolha de idioma segue a ordem `--lang en|pt-BR`, `NMLB_LANG` e localidade das mensagens, com inglês por padrão. Toda saída usa texto simples ou JSON, inclusive com `NO_COLOR` ou `--no-color`. O NMLB exige GNU/Linux. Use [assess](assess.md) para interpretar o relatório.
 
 ## Como ler o resultado
 
-O resumo vai para stderr. Use `-o -` para receber JSON em stdout. Sem caminho explícito, o arquivo é `nmlb-report-YYYYMMDDTHHMMSSZ.json` na [biblioteca de relatórios](manual.md#encontrar-e-importar-relatórios), conforme o relógio UTC observado e com sufixo em caso de colisão; a mensagem de gravação indica essa pasta e esse arquivo. A opção **6** do menu lista essa mesma biblioteca. O rótulo opcional aceita até 80 caracteres. Evite dados pessoais e revise o arquivo antes de compartilhá-lo. Descrições de hardware podem identificar uma máquina. Nenhum relatório é enviado pela rede.
+O resumo vai para stderr. Use `-o -` para receber JSON em stdout. Sem caminho explícito, o arquivo é `nmlb-report-YYYYMMDDTHHMMSSZ.json` na [biblioteca de relatórios](reports.md#encontrar-e-importar-relatórios), conforme o relógio UTC observado e com sufixo em caso de colisão; a mensagem de gravação indica essa pasta e esse arquivo. A opção **6** do menu lista essa mesma biblioteca. O rótulo opcional aceita até 80 caracteres. Evite dados pessoais e revise o arquivo antes de compartilhá-lo. Descrições de hardware podem identificar uma máquina. Nenhum relatório é enviado pela rede.
 
-O [esquema MachineReport 0.1](../../schemas/machine-0.1.schema.json) define fatos tipados. Um valor detectado inclui a fonte em `via`. Um valor desconhecido é nulo e traz o motivo. Uma estimativa inclui a base de cálculo. Somente o questionário produz declarações manuais.
+O [esquema MachineReport 0.1](../../schemas/machine-0.1.schema.json) define fatos tipados. Um valor detectado inclui a fonte em `via`. Um valor desconhecido é nulo e traz o motivo. Uma estimativa inclui a base de cálculo. Relatórios antigos com dados declarados continuam legíveis; novos relatórios são coletados automaticamente.
 
 - Modelo, família, processadores lógicos e evidências positivas de recursos da CPU vêm de `/proc/cpuinfo` (até 4 MiB para os registros repetidos por processador). A ausência de uma flag deixa a capacidade desconhecida. Flags de virtualização sozinhas não comprovam disponibilidade operacional. A contagem física exige o par de identificadores de pacote e núcleo no sysfs para cada processador listado.
 - RAM utilizável e swap vêm de `MemTotal` e `SwapTotal` em `/proc/meminfo`, em unidades de 1024 bytes. Swap zero é válido. A RAM instalada permanece desconhecida. As demais leituras têm limite de 64 KiB por arquivo.

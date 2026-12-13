@@ -14,7 +14,7 @@ Execute `nmlb` para ver o inventário local, o resumo compacto e o menu interati
 - **8** Alterar idioma
 - **0** Sair
 
-A primeira tela contém somente hardware, áreas de uso leve e limitações breves. Selecione categoria, grupo e aplicação para avaliar um cenário. Melhorias e recomendações de SO ficam em ações separadas. O inventário é coletado uma vez por sessão. O alias `nmlb menu` funciona como `nmlb`; `nmlb fetch` exibe a ficha e encerra. Nenhum dos aliases é necessário para uso normal. Use `--verbose` para evidências e `nmlb manual` para entrada manual.
+A primeira tela contém somente hardware, áreas de uso leve e limitações breves. Selecione categoria, grupo e aplicação para avaliar um cenário. Melhorias e recomendações de SO ficam em ações separadas. O inventário é coletado uma vez por sessão. O alias `nmlb menu` funciona como `nmlb`; `nmlb fetch` exibe a ficha e encerra. Nenhum dos aliases é necessário para uso normal. Use `--verbose` para evidências.
 
 ## Privacidade e fontes
 

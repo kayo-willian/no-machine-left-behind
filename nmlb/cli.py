@@ -57,7 +57,7 @@ def parse(argv):
             sub.add_argument(flag, action="store_true", default=argparse.SUPPRESS)
         sub.add_argument("-o", dest="output", default=None if name == "scan" else "-")
         sub.add_argument("--force", action="store_true")
-        if name in ("scan", "manual"):
+        if name == "scan":
             sub.add_argument("--label")
         else:
             sub.add_argument("--format", choices=("text", "json"), default="text")

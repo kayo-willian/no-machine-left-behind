@@ -37,7 +37,7 @@ Os [requisitos do instalador Debian](https://www.debian.org/releases/trixie/amd6
 
 A RAM utilizável tem prioridade. Abaixo do mínimo, uma quantidade instalada desconhecida ou suficiente deixa a comparação inconclusiva. Se ambas estiverem abaixo do mínimo, há limitação. A RAM instalada sozinha permite comparação nominal. RAM utilizável acima da instalada exige conferir as duas medições.
 
-O alvo é o maior dispositivo físico elegível, não removível e de tamanho conhecido. O menor ID local em ordem alfabética desempata. Os tamanhos nunca são somados. Em coletas automáticas e [relatórios manuais](manual.md), a comparação exige evidência de interface ATA nativa, NVMe, MMC ou SD. Discos com sinais de virtualização ou origem incerta não comprovam capacidade. Inventário incompleto, tamanho ou removibilidade desconhecidos impedem uma conclusão negativa quando podem mudar o resultado. Um disco suficiente já confirmado pode qualificar o perfil. Os IDs locais valem apenas para a entrada analisada.
+O alvo é o maior dispositivo físico elegível, não removível e de tamanho conhecido. O menor ID local em ordem alfabética desempata. Os tamanhos nunca são somados. Em coletas automáticas e relatórios antigos com dados declarados, a comparação exige evidência de interface ATA nativa, NVMe, MMC ou SD. Discos com sinais de virtualização ou origem incerta não comprovam capacidade. Inventário incompleto, tamanho ou removibilidade desconhecidos impedem uma conclusão negativa quando podem mudar o resultado. Um disco suficiente já confirmado pode qualificar o perfil. Os IDs locais valem apenas para a entrada analisada.
 
 ## Sugestões práticas de reaproveitamento
 

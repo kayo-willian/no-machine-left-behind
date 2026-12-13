@@ -14,13 +14,13 @@ python -B -m nmlb scan --label "Lab PC"
 
 See the [installation and menu guide](../../README.md). Use `scan --verbose` for collector IDs and statuses on stderr. The JSON stays unchanged.
 
-Global options precede `scan`. Language selection uses `--lang en|pt-BR`, then `NMLB_LANG`, then the message locale, defaulting to English. All output is plain text or JSON, including with `NO_COLOR` or `--no-color`. NMLB requires GNU/Linux. Use [assess](assess.md) to interpret a report. Use the [manual questionnaire](manual.md) on GNU/Linux.
+Global options precede `scan`. Language selection uses `--lang en|pt-BR`, then `NMLB_LANG`, then the message locale, defaulting to English. All output is plain text or JSON, including with `NO_COLOR` or `--no-color`. NMLB requires GNU/Linux. Use [assess](assess.md) to interpret a report.
 
 ## Reading the result
 
-The summary goes to stderr. Use `-o -` for JSON on stdout. With no path, the file is `nmlb-report-YYYYMMDDTHHMMSSZ.json` in the [report library](manual.md#find-and-import-reports), using the observed UTC clock and a suffix for collisions; the saved message names that folder and file. That same library is listed by **6** in the menu. A label is optional, up to 80 characters. Keep personal information out of it and review the file before sharing. Hardware descriptions can be identifying. No report is uploaded.
+The summary goes to stderr. Use `-o -` for JSON on stdout. With no path, the file is `nmlb-report-YYYYMMDDTHHMMSSZ.json` in the [report library](reports.md#find-and-import-reports), using the observed UTC clock and a suffix for collisions; the saved message names that folder and file. That same library is listed by **6** in the menu. A label is optional, up to 80 characters. Keep personal information out of it and review the file before sharing. Hardware descriptions can be identifying. No report is uploaded.
 
-The [MachineReport 0.1 schema](../../schemas/machine-0.1.schema.json) defines typed facts. A detected value includes its source in `via`. An unknown value is null with a reason. An estimate includes its calculation basis. Only the questionnaire produces manual declarations.
+The [MachineReport 0.1 schema](../../schemas/machine-0.1.schema.json) defines typed facts. A detected value includes its source in `via`. An unknown value is null with a reason. An estimate includes its calculation basis. Legacy manually declared reports remain readable; new reports are collected automatically.
 
 - CPU model, family, logical processors and positive flag evidence come from `/proc/cpuinfo` (up to 4 MiB for repeated processor records). Missing flags leave capability unknown. Virtualization flags alone cannot establish availability. Physical core count requires a package/core pair in sysfs for every listed processor.
 - Usable RAM and swap come from `MemTotal` and `SwapTotal` in `/proc/meminfo`, in units of 1024 bytes. Zero swap is valid. Installed RAM remains unknown. Other reads are limited to 64 KiB each.
