@@ -29,8 +29,6 @@ jobs:
           isolated/bin/nmlb --lang en | grep 'NO MACHINE LEFT BEHIND'
           isolated/bin/nmlb --lang pt-BR info | grep 'Placa-mãe'
           isolated/bin/nmlb --lang pt-BR check | grep 'Possibilidades de uso'
-          python -c 'print("\n" * 14 + "s")' | isolated/bin/nmlb manual --label Lab -o - > manual.json
-          isolated/bin/nmlb assess manual.json | grep 'Manually declared'
           isolated/bin/nmlb scan -o - > machine.json
           isolated/bin/nmlb assess machine.json --verbose | grep 'SHA-256'
           isolated/bin/nmlb assess machine.json --format json > assessment.json
@@ -48,6 +46,6 @@ jobs:
           code=0
           output=$(python -B -m nmlb 2>&1) || code=$?
           test "$code" -eq 4
-          grep -q "on a phone" <<< "$output"
-          grep -q "no celular" <<< "$output"
+          grep -q "Use Python 3.11+" <<< "$output"
+          grep -q "Use Python 3.11+ no GNU/Linux" <<< "$output"
           ! grep -q Traceback <<< "$output"

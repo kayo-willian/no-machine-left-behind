@@ -24,8 +24,8 @@ from .fetch import (
 )
 from .inventory import extended_inventory, merge_extra, refine_inventory
 from .io import publish, read_report
+from .labels import Cancelled, ask_label, label
 from .live import observations, private_addresses
-from .manual import Cancelled, Form, ask_label, label, questionnaire
 from .model import dumps, walk_facts
 from .report_text import render, validate_text
 from .reports import browse, store
@@ -51,13 +51,11 @@ def parse(argv):
     parser.add_argument("--verbose", action="store_true")
     parser.add_argument("--version", action="store_true")
     commands = parser.add_subparsers(dest="command")
-    for name in ("scan", "assess", "check", "manual"):
+    for name in ("scan", "assess", "check"):
         sub = commands.add_parser(name)
         for flag in ("--verbose", "--no-color"):
             sub.add_argument(flag, action="store_true", default=argparse.SUPPRESS)
-        sub.add_argument(
-            "-o", dest="output", default=None if name in ("scan", "manual") else "-"
-        )
+        sub.add_argument("-o", dest="output", default=None if name == "scan" else "-")
         sub.add_argument("--force", action="store_true")
         if name in ("scan", "manual"):
             sub.add_argument("--label")
@@ -85,7 +83,7 @@ def main(argv=None, *, root=Path("/"), context=None):
     # Select translated usage errors even when argument parsing fails.
     language = None
     for index, token in enumerate(argv):
-        if token in ("scan", "assess", "check", "manual", "fetch", "info", "menu"):
+        if token in ("scan", "assess", "check", "fetch", "info", "menu"):
             break
         if token == "--lang" and index + 1 < len(argv):
             language = argv[index + 1]
@@ -103,17 +101,11 @@ def main(argv=None, *, root=Path("/"), context=None):
                 print("nmlb", VERSION)
                 return 0
             if args.help:
-                print(
-                    msg[
-                        {"manual": "manual_help", "menu": "menu_help"}.get(
-                            args.command, args.command or "help"
-                        )
-                    ]
-                )
+                print(msg[{"menu": "menu_help"}.get(args.command, args.command or "help")])
                 return 0
             if args.command == "assess" and not args.report:
                 raise ValueError
-            if args.command in ("scan", "manual") and args.label is not None:
+            if args.command == "scan" and args.label is not None:
                 args.label = label(args.label)
         except ValueError:
             warn("usage")
@@ -138,9 +130,6 @@ def main(argv=None, *, root=Path("/"), context=None):
         warn("cancelled")
         return 2
     except EOFError:
-        if args.command == "manual":
-            warn("cancelled")
-            return 2
         print()
         return 0
     except NotImplementedError:
@@ -242,61 +231,11 @@ def has_hardware(report):
     )
 
 
-def assess_manual(args, msg, warn, data):
-    view = parse(["assess"])
-    view.verbose = args.verbose
-    view.no_color = args.no_color
-    return run_assessment(view, msg, warn, data, to_stderr=args.output == "-")
-
-
 def execute(args, msg, warn, root, context):
     if args.command in (None, "fetch", "info", "menu"):
         return run_fetch(args, msg, warn, root, context)
     if args.command == "assess":
         return run_assessment(args, msg, warn)
-    if args.command == "manual":
-        form = Form(msg)
-        name = args.label
-        ask_name = True
-        pending = None
-        while True:
-            try:
-                report, evaluate = questionnaire(msg, name, form, ask_name=ask_name)
-            except (Cancelled, EOFError):
-                if pending is not None:
-                    return pending
-                raise
-            ask_name = False
-            name = report.get("label")
-            data = dumps(report)
-            status = save_machine(args, msg, warn, report, data)
-            if status == 0:
-                if evaluate:
-                    return assess_manual(args, msg, warn, data)
-                return 0
-            pending = status
-            # Saving failed: keep the form/report for correction at review
-            # or for an alternate destination. Giving up preserves status 5;
-            # an assessment is only shown after a successful save.
-            while True:
-                print(msg["save_retry"], end=" ", file=sys.stderr, flush=True)
-                try:
-                    choice = input("").strip()
-                except (EOFError, StopIteration):
-                    return status
-                lowered = choice.casefold()
-                if lowered in ("", "/q", "q"):
-                    return status
-                if lowered == "r":
-                    break
-                if args.output != choice:
-                    args.output = choice
-                    args.force = False
-                status = save_machine(args, msg, warn, report, data)
-                if status == 0:
-                    if evaluate:
-                        return assess_manual(args, msg, warn, data)
-                    return 0
     report = scan(context or Context.local(root, os.environ), root)
     if args.command == "scan" and args.label is not None:
         report["label"] = args.label
@@ -326,13 +265,6 @@ def save_machine(args, msg, warn, report, data):
     except (OSError, ValueError):
         warn("output")
         return 5
-    if report["mode"] == "manual":
-        warn(
-            "manual_summary"
-            if any(f["source"] == "manual" for f in walk_facts(report))
-            else "manual_empty"
-        )
-        return 0
     warn(
         "summary",
         model=report["cpu"]["model_name"]["value"] or msg["unknown"],

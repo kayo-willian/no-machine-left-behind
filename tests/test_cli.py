@@ -111,7 +111,7 @@ def test_unsupported_environment(tmp_path, env):
 
 @pytest.mark.parametrize("system", ["android", "darwin", "win32"])
 @pytest.mark.parametrize(
-    "args", [["scan"], ["check"], ["manual"], ["assess", "missing.json"]]
+    "args", [["scan"], ["check"], ["info"], ["assess", "missing.json"]]
 )
 def test_platform(system, args):
     assert cli.main(args, context=Context(system, False, 1000, "3.13")) == 4
@@ -145,3 +145,9 @@ def test_experimental_command_name(monkeypatch):
     assert cli.command_name() == "nmlb-experimental"
     monkeypatch.setattr("sys.argv", ["/usr/bin/nmlb"])
     assert cli.command_name() == "nmlb"
+
+
+
+def test_manual_registration_removed(capsys):
+    assert cli.main(["manual"]) == 2
+    assert not capsys.readouterr().out

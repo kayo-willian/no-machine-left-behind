@@ -6,6 +6,5 @@ Usage: nmlb [--lang en|pt-BR] [--no-color] [--verbose] [COMMAND]
   check   Assess this computer without interaction or saving by default.
   scan    Save a hardware report in JSON.
   assess  Read a saved report and suggest possible uses.
-  manual  Enter computer details on GNU/Linux.
 
 Use nmlb COMMAND --help for options or --version for the version.

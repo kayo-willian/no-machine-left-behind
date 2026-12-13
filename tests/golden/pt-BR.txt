@@ -6,6 +6,5 @@ Uso: nmlb [--lang en|pt-BR] [--no-color] [--verbose] [COMANDO]
   check     Avalia este computador sem interação nem salvar por padrão.
   scan      Salva um relatório de hardware em JSON.
   assess    Lê um relatório salvo e sugere possíveis usos.
-  manual    Informa o hardware do computador no GNU/Linux.
 
 Use nmlb COMANDO --help para opções ou --version para a versão.
