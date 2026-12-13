@@ -20,6 +20,26 @@
       "evidence_class": "device_identifier",
       "redistribution_basis": "Independently encoded factual identifier and family name; no bulk dataset.",
       "retrieved_at": "2026-12-12"
+    },
+    {
+      "bus": "pci",
+      "vendor_id": "8086",
+      "device_id": "22b0",
+      "name": "Intel HD Graphics (Cherry Trail / Braswell)",
+      "url": "https://manuals.plus/devices/pci/8086/device/22b0",
+      "evidence_class": "device_identifier",
+      "redistribution_basis": "Independently encoded factual identifier and family name; no bulk dataset.",
+      "retrieved_at": "2026-12-12"
+    },
+    {
+      "bus": "sdio",
+      "vendor_id": "024c",
+      "device_id": "b723",
+      "name": "Realtek RTL8723BS (Wi-Fi)",
+      "url": "https://code.googlesource.com/linux/torvalds/linux/+/111d0bda8eeb4b54e0c63897b071effbf9fd9251/drivers/staging/rtl8723bs/os_dep/sdio_intf.c",
+      "evidence_class": "device_identifier",
+      "redistribution_basis": "Independently encoded factual identifier and family name; no bulk dataset.",
+      "retrieved_at": "2026-12-12"
     }
   ]
 }

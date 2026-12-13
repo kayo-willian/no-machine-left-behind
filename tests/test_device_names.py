@@ -9,6 +9,8 @@ from nmlb.model import detected
     [
         ("pci", "0x10ec", "0x8168", "Realtek RTL8111/8168 family (Gigabit Ethernet)"),
         ("usb", "0x0bda", "0xf179", "Realtek RTL8188FTV (Wi-Fi)"),
+        ("sdio", "0x024c", "0xb723", "Realtek RTL8723BS (Wi-Fi)"),
+        ("pci", "0x024c", "0xb723", ""),
         ("pci", "0x0bda", "0xf179", ""),
         ("usb", "0x1234", "0x5678", ""),
     ],

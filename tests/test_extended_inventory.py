@@ -7,6 +7,7 @@ from nmlb.cli import messages
 from nmlb.collectors.reader import Reader
 from nmlb.fetch import groups, parse_extra, video_profiles
 from nmlb.inventory import cpu_features, extended_inventory, refine_inventory
+from nmlb.model import detected, unknown
 
 
 def test_extended_native_inventory(tree, report):
@@ -235,3 +236,45 @@ def test_fastfetch_rejects_duplicate_id_outside_gpu():
     data = b'[{"type":"Vulkan","result":{"deviceId":354,"deviceId":354}}]'
     with pytest.raises(ValueError):
         parse_extra(data)
+
+
+@pytest.mark.parametrize("lang", ["en", "pt-BR"])
+def test_emmc_inventory(tree, report, lang):
+    path = tree / "sys/block/mmcblk2/device"
+    path.mkdir(parents=True)
+    (path / "name").write_text("HBG4a2")
+    (path.parent / "size").write_text("61071360")
+    report["storage"]["devices"] = [
+        {
+            "id": "disk0",
+            "interface": detected("mmc", "sysfs:block"),
+            "health": {
+                "smart_overall": unknown("not_applicable"),
+                "pending_sectors": unknown("not_applicable"),
+                "reallocated_sectors": unknown("not_applicable"),
+                "emmc_pre_eol_raw": detected("0x01", "sysfs:mmc"),
+                "emmc_life_a_raw": detected("0x01", "sysfs:mmc"),
+                "emmc_life_b_raw": detected("0x06", "sysfs:mmc"),
+            },
+        }
+    ]
+    msg = messages(lang)
+    rows = extended_inventory(tree, report, msg)["storage"]
+    assert any("mmcblk2 · HBG4a2" in line for line in rows)
+    assert msg["normal"].format(device="disk0") in rows
+    assert msg["wear"].format(device="disk0", indicator="life_b", low=50, high=60) in rows
+    assert any(msg["inv_smart_not_applicable"] in line for line in rows)
+    assert not any(msg["inv_smart_pending"] in line for line in rows)
+
+
+def test_cherry_trail_pci_inventory(tree, report):
+    path = tree / "sys/bus/pci/devices/0000:00:02.0"
+    path.mkdir(parents=True)
+    for name, value in (
+        ("vendor", "0x8086"),
+        ("device", "0x22b0"),
+        ("class", "0x030000"),
+    ):
+        (path / name).write_text(value)
+    detail = extended_inventory(tree, report, messages("en"))
+    assert any("Cherry Trail" in line for line in detail["graphics"])

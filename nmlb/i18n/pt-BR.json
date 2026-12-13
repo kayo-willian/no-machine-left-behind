@@ -507,7 +507,7 @@
   "inv_sectors": "Setor lógico / físico",
   "inv_media": "Tipo de mídia",
   "inv_smart": "Saúde SMART",
-  "inv_smart_pending": "Não consultada; validação SMART ativa pendente",
+  "inv_smart_pending": "Não consultada; coleta SMART integrada desabilitada",
   "inv_reallocated_sectors": "Setores realocados",
   "inv_pending_sectors": "Setores pendentes",
   "inv_interface": "Interface / estado / driver",
@@ -560,5 +560,7 @@
   "inv_menu_expansion": "Dispositivos PCI / USB",
   "inv_board_unknown": "Modelo não detectado",
   "inv_modules_unknown": "Módulos físicos não detectados; quantidade de slots e velocidade desconhecidas",
-  "inv_vulkan_driver": "Driver Vulkan"
+  "inv_vulkan_driver": "Driver Vulkan",
+  "inv_smart_not_applicable": "SMART ATA não se aplica",
+  "inv_gpu_catalog": "Identificação gráfica PCI"
 }

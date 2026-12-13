@@ -11,6 +11,7 @@ from pathlib import Path
 from .collectors.common import description
 from .collectors.reader import Reader
 from .device_names import records
+from .findings import emmc
 from .live import PRIVATE, physical_interfaces, read
 from .summary import size
 
@@ -289,7 +290,8 @@ def extended_inventory(root, machine, msg, *, private=False, verbose=False):
         if not DISK.fullmatch(name):
             continue
         path = "sys/block/" + name + "/"
-        model = text(reader, path + "device/model")
+        model_attr = "name" if name.startswith("mmcblk") else "model"
+        model = text(reader, path + "device/" + model_attr)
         sectors = integer(reader, path + "size")
         capacity = size(sectors * 512, msg) if sectors is not None else ""
         logical = integer(reader, path + "queue/logical_block_size", 65536)
@@ -312,18 +314,28 @@ def extended_inventory(root, machine, msg, *, private=False, verbose=False):
             )
     for disk in machine["storage"]["devices"]:
         health = disk["health"]
+        bus = disk["interface"]["value"]
+        identity = disk["id"]
+        if bus == "mmc":
+            for indicator in ("pre_eol", "life_a", "life_b"):
+                raw = health["emmc_" + indicator + "_raw"]["value"]
+                key, _, params = emmc(indicator, raw)
+                message = msg[key].format(device=identity, indicator=indicator, **params)
+                groups.setdefault("storage", []).append(
+                    message + (" [Linux]" if verbose else "")
+                )
+        if bus in ("mmc", "sd"):
+            add("storage", "inv_smart", identity, msg["inv_smart_not_applicable"])
+            continue
         status = health["smart_overall"]["value"]
         if status is not None:
-            add("storage", "inv_smart", disk["id"], status)
+            add("storage", "inv_smart", identity, status)
+        else:
+            add("storage", "inv_smart", identity, msg["inv_smart_pending"])
         for key in ("reallocated_sectors", "pending_sectors"):
             count = health[key]["value"]
             if count is not None:
-                add("storage", "inv_" + key, disk["id"], count)
-    if machine["storage"]["devices"] and not any(
-        disk["health"]["smart_overall"]["value"] is not None
-        for disk in machine["storage"]["devices"]
-    ):
-        add("storage", "inv_smart", msg["inv_smart_pending"])
+                add("storage", "inv_" + key, identity, count)
     for name in physical_interfaces(reader)[:16]:
         path = "sys/class/net/" + name + "/"
         speed = integer(reader, path + "speed", 1_000_000)
@@ -428,6 +440,8 @@ def extended_inventory(root, machine, msg, *, private=False, verbose=False):
         cls = kind[2:] if re.fullmatch(r"0x[0-9a-fA-F]{6}", kind) else ""
         group = "platform" if cls.startswith(("0600", "0601")) else "expansion"
         label = pci_names.get(identity.lower()) or PCI_CLASSES.get(cls[:4], "")
+        if cls.startswith("03") and identity.lower() in pci_names:
+            add("graphics", "inv_gpu_catalog", pci_names[identity.lower()], identity)
         add(
             group,
             "inv_pci",

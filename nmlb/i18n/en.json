@@ -507,7 +507,7 @@
   "inv_sectors": "Logical / physical sector",
   "inv_media": "Media",
   "inv_smart": "SMART health",
-  "inv_smart_pending": "Not queried; active SMART validation pending",
+  "inv_smart_pending": "Not queried; integrated SMART collection disabled",
   "inv_reallocated_sectors": "Reallocated sectors",
   "inv_pending_sectors": "Pending sectors",
   "inv_interface": "Interface / state / driver",
@@ -560,5 +560,7 @@
   "inv_menu_expansion": "PCI / USB devices",
   "inv_board_unknown": "Model not detected",
   "inv_modules_unknown": "Physical modules not detected; slot count and speed unknown",
-  "inv_vulkan_driver": "Vulkan driver"
+  "inv_vulkan_driver": "Vulkan driver",
+  "inv_smart_not_applicable": "ATA SMART not applicable",
+  "inv_gpu_catalog": "PCI graphics identification"
 }
