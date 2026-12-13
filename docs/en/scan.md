@@ -12,9 +12,9 @@ python -B -m nmlb --lang en scan -o -
 python -B -m nmlb scan --label "Lab PC"
 ```
 
-See the [installation and menu guide](../../README.md). Use `scan --verbose` for collector IDs and statuses on stderr. The JSON stays unchanged.
+See the [installation and menu guide](usage.md). Use `scan --verbose` for collector IDs and statuses on stderr. The JSON stays unchanged.
 
-Global options precede `scan`. Language selection uses `--lang en|pt-BR`, then `NMLB_LANG`, then the message locale, defaulting to English. All output is plain text or JSON, including with `NO_COLOR` or `--no-color`. NMLB requires GNU/Linux. Use [assess](assess.md) to interpret a report.
+Global options precede `scan`. Language selection uses `--lang en|pt-BR`, then `NMLB_LANG`, defaulting to English. All output is plain text or JSON, including with `NO_COLOR` or `--no-color`. NMLB requires GNU/Linux. Use [assess](assess.md) to interpret a report.
 
 ## Reading the result
 
@@ -25,10 +25,10 @@ The [MachineReport 0.1 schema](../../schemas/machine-0.1.schema.json) defines ty
 - CPU model, family, logical processors and positive flag evidence come from `/proc/cpuinfo` (up to 4 MiB for repeated processor records). Missing flags leave capability unknown. Virtualization flags alone cannot establish availability. Physical core count requires a package/core pair in sysfs for every listed processor.
 - Usable RAM and swap come from `MemTotal` and `SwapTotal` in `/proc/meminfo`, in units of 1024 bytes. Zero swap is valid. Installed RAM remains unknown. Other reads are limited to 64 KiB each.
 - Machine vendor, model and optional BIOS strings come from selected DMI attributes. OS ID and version come from `os-release`, read as data. The kernel release, kernel architecture and Python process width describe the running environment.
-- Storage reports raw capacity in bytes from 512-byte sectors, media, bus, removability and model when available. It excludes partitions, optical and virtual devices such as zram and special MMC regions. The card type distinguishes MMC from SD. For MMC the pre-EOL byte and both lifetime bytes remain separate and uninterpreted. Capacity gives no measure of free space.
+- Storage reports raw capacity in bytes from 512-byte sectors, media, bus, removability and model when available. It excludes partitions, optical and virtual devices such as zram and special MMC regions. The card type distinguishes MMC from SD. For MMC the pre-EOL byte and both lifetime bytes remain separate and uninterpreted. Raw capacity gives no measure of free space; the optional inventory snapshot records observed root occupancy when available.
 - An observed EFI directory establishes UEFI boot in this environment. Missing EFI evidence leaves boot mode unknown. The firmware width can differ from the CPU width. Secure Boot remains unknown because this build has no validated EFI variable parser.
 - The power supply type identifies battery entries. An entry without a readable `present` flag can supply measurements while physical presence remains unknown. Estimated retention is 100 × full / design using only matching units (µWh or µAh), positive design capacity and full capacity between zero and 150% of design. The upper bound is a plausibility check. Missing design capacity leaves the percentage unknown. These data cannot establish physical safety.
-- PCI network and display functions are combined with physical network and DRM devices. Driver binding, link state and speed are separate observations. The kernel state `unknown` becomes `kernel_unknown`. An interface name alone cannot identify Ethernet. No connectivity test runs. The report omits interface names, MAC addresses and raw command output.
+- PCI network and display functions are combined with physical network and DRM devices. Driver binding, link state and speed are separate observations. The kernel state `unknown` becomes `kernel_unknown`. An interface name alone cannot identify Ethernet. No connectivity test runs. The typed facts omit interface names, MAC addresses and raw command output. The optional inventory snapshot can include physical interface names, but excludes IP addresses.
 
 ### Scope and validation
 

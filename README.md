@@ -6,7 +6,7 @@
 
 **Not dead. Just forgotten.**
 
-<a href="docs/en/scan.md"><img src="assets/badges/platform.svg" alt="GNU/Linux"></a>
+<a href="docs/en/usage.md"><img src="assets/badges/platform.svg" alt="GNU/Linux"></a>
 <a href="pyproject.toml"><img src="assets/badges/python.svg" alt="Python 3.11+"></a>
 <a href="LICENSE"><img src="assets/badges/license.svg" alt="GPL-3.0"></a>
 <img src="assets/badges/runtime.svg" alt="Offline runtime">
@@ -19,66 +19,75 @@
 
 ## About
 
-A personal GNU/Linux toolkit for hardware detection, system assessment and repurposing legacy computers. NMLB inspects hardware, evaluates potential uses and saves reports. It runs offline, without third-party runtime dependencies or automatic system installation.
+No Machine Left Behind (NMLB) is a personal open-source GNU/Linux toolkit for understanding and repurposing old computers. It identifies hardware, highlights limitations and suggests practical uses, from lightweight desktops to home servers, networking and monitoring.
+
+NMLB reads Linux hardware information and compares it with documented requirements and planning estimates. It runs offline as a regular user, with no third-party Python runtime dependencies. It never installs operating systems or applications for you.
 
 ## Quick start
 
-On GNU/Linux with Python 3.11+, Git and pipx installed:
+Open a terminal on the computer you want to examine. You need **Python 3.11 or newer**. Choose only the commands for your distribution.
+
+**Debian 12/13 or Ubuntu 24.04 LTS and newer:**
 
 ```bash
-pipx install git+https://github.com/kayo-willian/no-machine-left-behind.git@main
+sudo apt update
+sudo apt install python3 python3-venv git pipx
+```
+
+**Fedora:**
+
+```bash
+sudo dnf install python3 git pipx
+```
+
+Check the Python version:
+
+```bash
+python3 --version
+```
+
+If it is 3.11 or newer, install the [stable release](https://github.com/kayo-willian/no-machine-left-behind/releases/tag/v0.1.0) as your regular user:
+
+```bash
+pipx install "git+https://github.com/kayo-willian/no-machine-left-behind.git@v0.1.0"
+pipx ensurepath
+```
+
+Close and reopen the terminal, then run:
+
+```bash
 nmlb
 ```
 
-To reinstall the latest development revision:
+Fastfetch is optional. Installation needs Internet access; normal use works offline. If Python is too old, pipx is unavailable, or you prefer to run without installing NMLB, see the [complete installation guide](docs/en/usage.md).
 
-```bash
-pipx uninstall nmlb
-pipx install git+https://github.com/kayo-willian/no-machine-left-behind.git@main
-```
+## What you can do
 
-Use `pipx install .` from a trusted local checkout if developing. Installation may require network access; runtime works offline.
-
-Run `nmlb` for the local inventory, a compact summary and the interactive menu. With redirected input or output it prints the summary and exits. Use `nmlb info` (or menu option 2) for the full technical hardware inventory and `nmlb check` for a noninteractive assessment. Fastfetch is optional. Private IPs can appear on a local terminal. Redirect output before sharing.
-
-[Overview and privacy](docs/en/fetch.md) · [Knowledge records](nmlb/knowledge/sources.json)
-
-[Installation and hardware collection](docs/en/scan.md) · [Assessment](docs/en/assess.md) · [Report library](docs/en/reports.md) · [Recovery workflows](docs/en/recovery.md) · [Verification](docs/verification.md)
-
-[Application reuse catalog](docs/en/reuse-catalog.md)
-
-## What NMLB offers
-
-- Compact hardware overview and a detailed inventory organized by component.
-- 157 reuse profiles in 10 areas and 29 groups, including servers, networking, monitoring and virtualization.
-- Scenario-based capacity estimates, hardware improvements and operating system recommendations.
-- Versioned hardware reports and local report library.
-- Optional upstream documentation and Penguin Scripts references on supported systems.
-
-The estimates are planning guidance, not performance benchmarks or compatibility guarantees. Active SMART is disabled pending physical verification. No software or operating system is installed by NMLB.
-
-## Commands
+- Inspect hardware in 11 categories and identify practical reuse options.
+- Explore hardware upgrades and operating system recommendations.
+- Save, reopen and import detailed hardware reports without scanning the receiving computer.
 
 | Command | Purpose |
 | --- | --- |
-| `nmlb` | Overview and interactive menu |
+| `nmlb` | Interactive menu |
 | `nmlb info` | Complete hardware inventory |
-| `nmlb info --verbose` | Inventory with sources |
 | `nmlb check` | Noninteractive assessment |
-| `nmlb scan` | Save machine JSON |
-| `nmlb assess machine.json` | Evaluate a saved machine |
-| `nmlb --help` | Command help |
+| `nmlb scan` | Save a JSON report |
+| `nmlb assess machine.json` | Assess a saved report |
+| `nmlb --lang pt-BR` | Brazilian Portuguese |
 
-Use `nmlb --lang pt-BR` for Brazilian Portuguese. For a shareable text inventory, run `nmlb --no-color info > hardware.txt` and review it before sharing.
+Tested on physical Fedora 45 and Debian 13 x86-64 systems. Recommendations are estimates, not compatibility guarantees; active SMART collection remains disabled. Review reports before sharing.
+
+## Documentation
+
+[Installation and usage](docs/en/usage.md) · [Reuse catalog](docs/en/reuse-catalog.md) · [Reports](docs/en/reports.md) · [Recovery](docs/en/recovery.md) · [Verification](docs/verification.md)
 
 ## Contributing
 
-Public contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md), [architecture](docs/en/architecture.md), [Code of Conduct](CODE_OF_CONDUCT.md) and [Security policy](SECURITY.md). Coding assistants should follow [AGENTS.md](AGENTS.md) and [CODEX.md](CODEX.md).
-
-Report bugs, hardware observations and feature proposals through [GitHub Issues](https://github.com/kayo-willian/no-machine-left-behind/issues/new/choose). Upstream development is on `main`. See [verification](docs/verification.md) for actual test coverage and remaining limitations.
+[Contribution guide](CONTRIBUTING.md) · [Open an issue](https://github.com/kayo-willian/no-machine-left-behind/issues/new/choose) · [Security policy](SECURITY.md)
 
 ## Inspiration
 
-Old hardware. Kanye West. *Kill Bill*.
+Old hardware. [Fastfetch](https://github.com/fastfetch-cli/fastfetch). Kanye West. *Kill Bill*.
 
-<div align="center"><sub>Work in progress · GNU/Linux only</sub></div>
+<div align="center"><sub>GNU/Linux · GPL-3.0 · Open source</sub></div>
