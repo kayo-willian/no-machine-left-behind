@@ -205,10 +205,40 @@ def parse_extra(data):
     if len(data) > LIMIT:
         raise ValueError
     _check_depth(data)
-    doc = json.loads(data, object_pairs_hook=_unique)
+    duplicates = []
+
+    def fastfetch_object(pairs):
+        # Some Fastfetch versions emit deviceId twice in Vulkan GPU objects.
+        # Permit only two identical integer IDs, and verify their location below.
+        ids = [value for key, value in pairs if key == "deviceId"]
+        if len(ids) != 2:
+            return _unique(pairs)
+        if not (
+            all(type(value) is int and 0 <= value <= 0xFFFFFFFF for value in ids)
+            and ids[0] == ids[1]
+        ):
+            raise ValueError("Invalid duplicate Vulkan deviceId")
+        result = _unique([(key, value) for key, value in pairs if key != "deviceId"])
+        result["deviceId"] = ids[0]
+        duplicates.append(result)
+        return result
+
+    doc = json.loads(data, object_pairs_hook=fastfetch_object)
 
     if not isinstance(doc, list):
         raise ValueError
+    allowed = {
+        id(gpu)
+        for module in doc
+        if isinstance(module, dict)
+        and isinstance(module.get("type"), str)
+        and module["type"].casefold() == "vulkan"
+        and "error" not in module
+        for gpu in sequence(mapping(module.get("result")).get("gpus"))
+        if isinstance(gpu, dict)
+    }
+    if any(id(obj) not in allowed for obj in duplicates):
+        raise ValueError("Unexpected duplicate keys")
     modules = {}
     for item in sequence(doc):
         if not isinstance(item, dict) or not isinstance(item.get("type"), str):

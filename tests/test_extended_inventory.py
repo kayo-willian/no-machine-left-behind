@@ -1,6 +1,8 @@
 import json
 import time
 
+import pytest
+
 from nmlb.cli import messages
 from nmlb.collectors.reader import Reader
 from nmlb.fetch import groups, parse_extra, video_profiles
@@ -196,3 +198,40 @@ def test_graphics_api_json():
     assert ("inv_vulkan", "1.2.354") in rows
     assert ("inv_vulkan_device", "Intel HD Graphics 4000") in rows
     assert ("inv_vulkan_driver", "Intel open-source Mesa driver") in rows
+
+
+def test_fastfetch_duplicate_vulkan_device_id():
+    data = b"""[
+        {"type":"OpenGL","result":{"version":"4.2 (Compatibility Profile) Mesa 26.2.8"}},
+        {"type":"Vulkan","result":{"apiVersion":"1.2.354","gpus":[
+            {"name":"Intel HD Graphics 4000","deviceId":354,"deviceId":354}
+        ]}}
+    ]"""
+    rows = parse_extra(data)
+    assert ("inv_opengl", "4.2 (Compatibility Profile) Mesa 26.2.8") in rows
+    assert ("inv_vulkan", "1.2.354") in rows
+    assert ("inv_vulkan_device", "Intel HD Graphics 4000") in rows
+
+
+@pytest.mark.parametrize(
+    "module, fragment",
+    [
+        ("Vulkan", '"deviceId":354,"deviceId":355'),
+        ("Vulkan", '"deviceId":true,"deviceId":1'),
+        ("Vulkan", '"deviceId":354,"deviceId":354,"deviceId":354'),
+        ("Vulkan", '"name":"one","name":"two"'),
+        ("GPU", '"deviceId":354,"deviceId":354'),
+    ],
+)
+def test_fastfetch_rejects_other_duplicates(module, fragment):
+    data = (
+        '[{"type":"' + module + '","result":{"gpus":[{' + fragment + "}]}}]"
+    ).encode()
+    with pytest.raises(ValueError):
+        parse_extra(data)
+
+
+def test_fastfetch_rejects_duplicate_id_outside_gpu():
+    data = b'[{"type":"Vulkan","result":{"deviceId":354,"deviceId":354}}]'
+    with pytest.raises(ValueError):
+        parse_extra(data)
