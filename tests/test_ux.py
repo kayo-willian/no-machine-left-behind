@@ -44,6 +44,8 @@ def test_keyboard(terminal, private, tree, context, monkeypatch):
             "saved.json",
             "6",
             "1",
+            "1",  # complete saved inventory
+            "0",  # back to dashboard
             "8",
             "1",
             "0",
@@ -58,7 +60,9 @@ def test_keyboard(terminal, private, tree, context, monkeypatch):
     out, err = terminal.readouterr()
     msg = cli.messages("pt-BR")
     assert msg["retry"] in err and err.count(msg["invalid"]) == 2
-    assert out.count(msg["machine_summary"]) == 3 and "\033" not in out + err
+    assert out.count(msg["machine_summary"]) == 2 and "\033" not in out + err
+    assert msg["inv_title"].upper() in out
+    assert msg["saved_snapshot_language"].format(language="pt-BR") in out
     assert "Lab" in out and cli.messages("en")["menu"] in out
     assert len(list((private / "NMLB/reports").glob("nmlb-report-*.json"))) == 1
 
