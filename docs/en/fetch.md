@@ -14,7 +14,7 @@ Run `nmlb` for the local inventory, a compact summary and the interactive menu. 
 - **8** Change language
 - **0** Exit
 
-The first screen contains only hardware, broad light-use roles and concise limitations. Select a category, group and application to view a scenario assessment. Upgrade suggestions and OS advice are separate actions. The hardware snapshot is collected once per session. The legacy `nmlb menu` alias behaves like `nmlb`; `nmlb fetch` prints a one-shot summary. Neither alias is needed for normal use. Use `--verbose` for detailed evidence.
+The first screen contains only hardware, broad light-use roles and concise limitations. Select a category, group and application to view a scenario assessment. Upgrade suggestions and OS advice are separate actions. The initial hardware overview is collected once per interactive session. Saving a report through option 5 performs a fresh collection; reuse and upgrade views can also consult current resource observations. The legacy `nmlb menu` alias behaves like `nmlb`; `nmlb fetch` prints a one-shot summary. Neither alias is needed for normal use. Use `--verbose` for detailed evidence.
 
 ## Privacy and sources
 
