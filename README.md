@@ -18,6 +18,8 @@
 
 </div>
 
+[Quick start](#quick-start) · [Documentation](#documentation) · [Contributing](#contributing)
+
 ## About
 
 No Machine Left Behind (NMLB) is a personal open-source GNU/Linux toolkit for understanding and repurposing old computers. It identifies hardware, highlights limitations and suggests practical uses, from lightweight desktops to home servers, networking and monitoring.
